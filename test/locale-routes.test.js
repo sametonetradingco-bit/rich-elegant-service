@@ -117,7 +117,10 @@ test('listing hreflang is reciprocal across editions; original detail has no fic
   assert.equal(links(head(detail.body)).filter(link => link.hreflang).length, 0);
   assert.equal(links(head(detail.body)).find(link => link.rel === 'canonical').href, seo.escapeHtml(seo.CANONICAL_ORIGIN + seo.articlePath(unusualId)));
   const switcher = detail.body.match(/<[^>]+class="language-switch"[^>]*>([\s\S]*?)<\/(?:nav|div)>/);
-  if (switcher) assert.doesNotMatch(switcher[1], /\?id=/);
+  assert.ok(switcher, 'real linked language picker in the original article');
+  const items = [...switcher[1].matchAll(/<a [^>]*hreflang="([^"]+)" href="([^"]+)"/g)].map(([, lang, href]) => [lang, href]);
+  assert.deepEqual(items, [['zh-Hant', seo.escapeHtml(seo.articlePath(unusualId))], ['en', '/en/articles.html'], ['zh-Hans', '/zh-hans/articles.html']]);
+  assert.match(switcher[1], /本文只有繁體原文/);
 });
 
 test('localized published details redirect only to the correctly encoded original ID', async function () {

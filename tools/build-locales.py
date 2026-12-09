@@ -13,10 +13,11 @@ from home_cases import render_home_cases
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://website-virid-eta-qxoixeg218.vercel.app'
 PAGES = ('index', 'services', 'pricing', 'process', 'faq', 'about', 'articles', 'not-found')
-LANGS = {'zh-Hant': ('', '繁體', '選擇語言'), 'en': ('/en', 'English', 'Choose language'), 'zh-Hans': ('/zh-hans', '简体', '选择语言')}
+LANGS = {'zh-Hant': ('', '繁體中文', '選擇語言'), 'en': ('/en', 'English', 'Choose language'), 'zh-Hans': ('/zh-hans', '简体中文', '选择语言')}
 HAN = re.compile(r'[\u3400-\u9fff]')
 ATTRS = ('aria-label', 'alt', 'title', 'placeholder', 'content')
-CSS = '/css/languages.css?v=20261209-1'
+CSS = '/css/languages.css?v=unified-v1'
+BRAND_STYLE = '    <link rel="stylesheet" href="/css/brand-system-v1.css" />\n'
 
 CASES_BEGIN = '<!-- HOME-CASES:BEGIN -->'
 CASES_END = '<!-- HOME-CASES:END -->'
@@ -29,7 +30,7 @@ def add_home_cases(html, entries, lang):
     body = render_home_cases(entries, lang)
     if not body:
         return html
-    return html.replace(CASES_SLOT, CASES_BEGIN + '\n' + body + '\n' + CASES_END).replace('</head>', CASES_STYLE + '</head>', 1)
+    return html.replace(CASES_SLOT, CASES_BEGIN + '\n' + body + '\n' + CASES_END).replace(BRAND_STYLE, CASES_STYLE + BRAND_STYLE, 1)
 
 def url(stem, lang):
     return LANGS[lang][0] + ('/' if stem == 'index' else '/' + stem + '.html')
@@ -61,18 +62,26 @@ def linkset(stem):
 def switch(stem, lang):
     dest = 'index' if stem == 'not-found' else stem
     links = ''.join(f'<a lang="{code}" hreflang="{code}" href="{url(dest,code)}"'+(' aria-current="true"' if code == lang else '')+f'>{label}</a>' for code,(_,label,_) in LANGS.items())
-    return f'<nav class="language-switch" aria-label="{LANGS[lang][2]}">{links}</nav>'
+    _, label, action = LANGS[lang]
+    globe = '<svg class="language-globe" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>'
+    caret = '<svg class="language-caret" aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2 4 4 4 4-4"/></svg>'
+    return (f'<details class="language-picker"><summary aria-label="{action}: {label}">{globe}'
+            f'<span class="language-current">{label}</span>{caret}</summary>'
+            f'<nav class="language-switch" aria-label="{action}">{links}</nav></details>')
 
 def decorate(raw, stem, lang):
     # Marked fragments allow builds to update the existing root pages without reformatting them.
-    css = '/css/languages.css?v=20261210-links' if stem == 'index' else CSS
-    head = '<!-- LANG-HEAD:BEGIN -->\n' + linkset(stem) + f'    <link rel="stylesheet" href="{css}" />\n<!-- LANG-HEAD:END -->\n'
+    head = ('<!-- LANG-HEAD:BEGIN -->\n' + linkset(stem) + f'    <link rel="stylesheet" href="{CSS}" />\n'
+            + BRAND_STYLE + '    <script defer src="/js/language-picker-v1.js"></script>\n<!-- LANG-HEAD:END -->\n')
     raw = raw.replace('</head>', head + '</head>',1)
-    nav = '<!-- LANG-SWITCH:BEGIN -->' + switch(stem, lang) + '<!-- LANG-SWITCH:END -->\n'
+    widget = switch(stem, lang)
+    if stem == 'not-found': widget = '<header class="language-utility">' + widget + '</header>'
+    nav = '<!-- LANG-SWITCH:BEGIN -->' + widget + '<!-- LANG-SWITCH:END -->\n'
     if stem != 'not-found':
-        pattern=r'<button\b(?=[^>]*class="menu-toggle")'; raw,n=re.subn(pattern,lambda m:nav + m.group(),raw,count=1); assert n==1
+        pattern=r'<button\b(?=[^>]*class="menu-toggle")[^>]*>[\s\S]*?</button\s*>'
+        raw,n=re.subn(pattern,lambda m:m.group() + nav,raw,count=1); assert n==1
     else:
-        raw=raw.replace('</main>',nav+'</main>',1)
+        raw=raw.replace('<main>',nav+'<main>',1)
     return raw
 
 def localize(raw, stem, lang, lex):

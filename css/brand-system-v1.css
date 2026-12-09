@@ -1,0 +1,279 @@
+/*
+ * Public brand system v1 — load LAST, including after editorial-v1.css.
+ * Scope is the existing direct-child public main / site footer, never :root.
+ * Admin's nested .admin-content cannot match; .admin-main is also excluded.
+ * No header, navigation, language
+ * switch, logo, layout, typography size, spacing or responsive overrides.
+ * Existing navy/gold identity is retained; platform / semantic colors are not
+ * reassigned. Component-specific radii and dark hero glass remain intentional.
+ */
+:where(body > main:not(.admin-main), body > .site-footer) {
+  --brand-navy: #102a49;
+  --brand-navy-hover: #173d68;
+  --brand-gold: #d1ad5b;
+  --brand-gold-light: #e1bd68;
+  --brand-gold-ink: #85651f;
+  --brand-tag-bg: #fbf4e5;
+  --brand-pale: #f5f8fb;
+  --brand-panel: #f4f8fc;
+  --brand-surface: #ffffff;
+  --brand-border: #dde6ee;
+  --brand-border-hover: #b8c8d6;
+  --brand-copy: #46596b;
+  --brand-muted: #5c7083;
+  --brand-shadow: 0 2px 8px rgba(16, 42, 73, 0.06);
+  --brand-shadow-hover: 0 10px 30px rgba(16, 42, 73, 0.08);
+  --brand-focus: var(--brand-navy);
+}
+
+/* One pale-section family. White content sections and dark banners stay put. */
+body > main:not(.admin-main) .section-alt:not(.section-dark):not(.section-cta):not(.cta-section),
+body > main:not(.admin-main) #inspection-examples.section,
+body > main:not(.admin-main) #client-cases {
+  background: var(--brand-pale);
+}
+
+/* Section/category labels are brand labels, not success / warning badges.
+ * Keep their existing dimensions; gold tint + navy ink replaces mixed blue.
+ * Example labels retain their gold border and explicit simulated-example text.
+ */
+body > main:not(.admin-main) .section-header .tag,
+body > main:not(.admin-main) .article-card .tag,
+body > main:not(.admin-main) .pricing-badge,
+body > main:not(.admin-main) #inspection-examples .example-label {
+  background: var(--brand-tag-bg);
+  color: var(--brand-navy);
+}
+
+body > main:not(.admin-main) :is(.section-dark, .hero, .page-banner, .cta-section, .section-cta) {
+  --brand-focus: var(--brand-gold-light);
+}
+
+body > main:not(.admin-main) :is(.section-dark, .hero, .page-banner, .cta-section, .section-cta) .section-header .tag {
+  background: rgba(209, 173, 91, 0.12);
+  color: var(--brand-gold-light);
+}
+
+/* Shared gold primary action; leave .btn-whatsapp and semantic variants alone.
+ * Navy text remains readable at both ends of the gold gradient and on hover.
+ * No changes to button dimensions, positioning or the existing motion rules.
+ */
+body > main:not(.admin-main) .btn-primary:not(.btn-whatsapp):not(.btn-danger):not(.btn-success):not(.btn-warning) {
+  background: linear-gradient(135deg, #ddbd70 0%, #c79e45 100%);
+  color: var(--brand-navy);
+  box-shadow: 0 10px 28px rgba(190, 148, 54, 0.28);
+}
+
+body > main:not(.admin-main) .btn-primary:not(.btn-whatsapp):not(.btn-danger):not(.btn-success):not(.btn-warning):hover {
+  background: var(--brand-gold-light);
+  color: var(--brand-navy);
+  box-shadow: 0 10px 28px rgba(190, 148, 54, 0.32);
+}
+
+body > main:not(.admin-main) .btn-dark:not(.btn-whatsapp):not(.btn-danger):not(.btn-success):not(.btn-warning) {
+  background: var(--brand-navy);
+  color: #fff;
+}
+
+body > main:not(.admin-main) .btn-dark:not(.btn-whatsapp):not(.btn-danger):not(.btn-success):not(.btn-warning):hover {
+  background: var(--brand-navy-hover);
+  color: #fff;
+}
+
+/* Light-section secondary actions; later dark-context rules win deliberately.
+ * This also fixes the inherited navy outline treatment inside .section-dark.
+ */
+body > main:not(.admin-main) :is(.section, .section-alt, .card) .btn-outline {
+  background: transparent;
+  border-color: var(--brand-border-hover);
+  color: var(--brand-navy);
+}
+
+body > main:not(.admin-main) :is(.section, .section-alt, .card) .btn-outline:hover {
+  background: var(--brand-navy);
+  border-color: var(--brand-navy);
+  color: #fff;
+}
+
+body > main:not(.admin-main) :is(.hero, .page-banner, .section-dark, .cta-section, .section-cta) .btn-outline {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+body > main:not(.admin-main) :is(.hero, .page-banner, .section-dark, .cta-section, .section-cta) .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #fff;
+  color: #fff;
+}
+
+/* Consistent solid-card finish, retaining existing shapes, padding and grids.
+ * No .inspection-card: the hero's translucent report preview stays dark.
+ * Featured pricing and example/case gold edges are restored below explicitly.
+ */
+body > main:not(.admin-main) :is(.card, .pricing-card, .step, .testimonial, .article-card, .window-pricing-callout),
+body > main:not(.admin-main) #inspection-examples .example-card {
+  background: var(--brand-surface);
+  border-color: var(--brand-border);
+  box-shadow: var(--brand-shadow);
+}
+
+body > main:not(.admin-main) :is(.card, .pricing-card, .step, .testimonial, .article-card):hover {
+  border-color: var(--brand-border-hover);
+  box-shadow: var(--brand-shadow-hover);
+}
+
+body > main:not(.admin-main) .pricing-card.featured {
+  border-color: var(--brand-gold);
+  box-shadow: 0 10px 30px rgba(133, 101, 31, 0.13);
+}
+
+body > main:not(.admin-main) #inspection-examples .example-card,
+body > main:not(.admin-main) #client-cases article.card {
+  border-top-color: var(--brand-gold);
+}
+
+body > main:not(.admin-main) #client-cases .home-case-quote {
+  border-inline-start-color: var(--brand-gold);
+}
+
+/* Pale icon tiles and neutral explanatory panels use the same surface family.
+ * Do not select .info-box.warning or semantic badges / inspection statuses.
+ */
+body > main:not(.admin-main) :is(.card-icon, .window-pricing-icon, .info-box-icon) {
+  background: var(--brand-panel);
+  border-color: var(--brand-border);
+}
+
+body > main:not(.admin-main) .info-box:not(.warning):not(.danger):not(.error):not(.success) {
+  background: var(--brand-panel);
+  border-left-color: var(--brand-navy);
+  color: var(--brand-copy);
+}
+
+body > main:not(.admin-main) .preparation .info-box:not(.warning):not(.danger):not(.error):not(.success) {
+  background: var(--brand-surface);
+  border-color: var(--brand-border);
+}
+
+body > main:not(.admin-main) #inspection-examples .example-next {
+  background: var(--brand-panel);
+  border-inline-start-color: var(--brand-gold);
+}
+
+/* Accordion surfaces / expanded states agree without changing disclosure UI. */
+body > main:not(.admin-main) :is(.faq-item, .home-faq-item) {
+  background: var(--brand-surface);
+  border-color: var(--brand-border);
+}
+
+body > main:not(.admin-main) .faq-item.active,
+body > main:not(.admin-main) .home-faq-item[open] {
+  border-color: var(--brand-navy);
+  box-shadow: var(--brand-shadow);
+}
+
+body > main:not(.admin-main) .faq-question:hover,
+body > main:not(.admin-main) .home-faq-item summary:hover {
+  background: var(--brand-panel);
+}
+
+/* Readable secondary copy, rather than decorative gold or faint blue-gray.
+ * Dark-banner, status, price and footer-logo text are not selected.
+ */
+body > main:not(.admin-main) :is(.section-header p, .section-subtitle, .step > p, .article-card p, .article-card .date, .article-detail .article-meta, .pricing-min, .pricing-amount .unit, .pricing-card .subtitle, .pricing-note, .articles-note) {
+  color: var(--brand-muted);
+}
+
+body > main:not(.admin-main) :is(.section-dark, .hero, .page-banner, .cta-section, .section-cta) :is(.section-header p, .section-subtitle) {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Editorial and explanatory inline links: navy ink, visible underline, gold
+ * hover. Do not target whole-card links, buttons or the 404 language control.
+ * Existing editorial whitespace, list treatment and image sizing are retained.
+ */
+body > main:not(.admin-main) :is(.article-copy, .content-block, .faq-answer-inner, .info-box:not(.warning):not(.danger):not(.error):not(.success), .contact-list) a:not(.btn),
+body > main:not(.admin-main) .inspection-detail-link,
+body > main:not(.admin-main) .article-detail .back-button,
+body > main:not(.admin-main) #inspection-examples a:not(.btn),
+body > main:not(.admin-main) #client-cases .card p a:not(.btn),
+body > main:not(.admin-main) > a:not(.btn) {
+  color: var(--brand-navy);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+body > main:not(.admin-main) :is(.article-copy, .content-block, .faq-answer-inner, .info-box:not(.warning):not(.danger):not(.error):not(.success), .contact-list) a:not(.btn):hover,
+body > main:not(.admin-main) .inspection-detail-link:hover,
+body > main:not(.admin-main) .article-detail .back-button:hover,
+body > main:not(.admin-main) #inspection-examples a:not(.btn):hover,
+body > main:not(.admin-main) #client-cases .card p a:not(.btn):hover,
+body > main:not(.admin-main) > a:not(.btn):hover {
+  color: var(--brand-gold-ink);
+  text-decoration-thickness: 2px;
+}
+
+body > main:not(.admin-main) :is(.hero, .page-banner, .section-dark, .cta-section, .section-cta) .inspection-detail-link {
+  color: var(--brand-gold-light);
+}
+
+body > main:not(.admin-main) :is(.hero, .page-banner, .section-dark, .cta-section, .section-cta) .inspection-detail-link:hover {
+  color: #fff;
+}
+
+body > main:not(.admin-main) .article-card .read-more {
+  color: var(--brand-navy);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+body > main:not(.admin-main) .article-card .article-link:hover :is(h3, .read-more) {
+  color: var(--brand-gold-ink);
+}
+
+body > main:not(.admin-main) .article-filters button:not(.active):hover {
+  background: var(--brand-panel);
+  border-color: var(--brand-border-hover);
+  color: var(--brand-navy);
+}
+
+/* One high-contrast keyboard cue, including editorial/example ID selectors.
+ * White separation keeps a navy ring visible beside navy buttons; dark
+ * containers inherit gold instead. Focus does not move or resize controls.
+ * Exclude language / navigation / logos even on the standalone 404 page.
+ */
+body > main:not(.admin-main) :is(a, button, summary, input, select, textarea):not(:where(.language-switch *, .main-nav *, .menu-toggle, .logo, .footer-logo, .admin-link)):focus-visible,
+body > main:not(.admin-main) #inspection-examples a:focus-visible,
+body > .site-footer a:not(:where(.footer-logo, .logo, .admin-link, [href^="admin"], [href^="/admin"])):focus-visible {
+  outline: 3px solid var(--brand-focus);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Footer contrast only: preserve its dark background, logo and all geometry. */
+body > .site-footer {
+  --brand-focus: var(--brand-gold-light);
+}
+
+body > .site-footer .footer-brand p,
+body > .site-footer .footer-col a:not(:where(.admin-link, [href^="admin"], [href^="/admin"])),
+body > .site-footer .footer-contact li,
+body > .site-footer .footer-bottom {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+body > .site-footer .footer-col a:not(:where(.admin-link, [href^="admin"], [href^="/admin"])):hover {
+  color: var(--brand-gold-light);
+}
+
+/* Respect system high-contrast colors instead of relying on gold/shadows. */
+@media (forced-colors: active) {
+  body > main:not(.admin-main) :is(a, button, summary, input, select, textarea):not(:where(.language-switch *, .main-nav *, .menu-toggle, .logo, .footer-logo, .admin-link)):focus-visible,
+  body > main:not(.admin-main) #inspection-examples a:focus-visible,
+  body > .site-footer a:not(:where(.footer-logo, .logo, .admin-link, [href^="admin"], [href^="/admin"])):focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}
