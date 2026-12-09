@@ -6,9 +6,13 @@ const root = new URL('../', `file://${__filename}`);
 const origin = 'https://homepage.test';
 const whatsapp = 'https://wa.me/85264127082';
 const brand = '雅博工程公司';
+const homeCases = JSON.parse(fs.readFileSync(new URL('data/home-cases.json', root), 'utf8'));
+assert.ok(Array.isArray(homeCases), 'home cases data is a JSON array');
+const hasApprovedCases = homeCases.some(entry => entry !== null && typeof entry === 'object' && entry.publishApproved === true);
 const editions = [
   {
     name: 'Traditional Chinese', route: '/', lang: 'zh-Hant-HK',
+    casesHeading: '客戶個案與評語',
     keyword: '香港驗樓服務', inspection: /驗樓/, property: /新樓收樓.*二手樓驗樓.*裝修驗收/,
     deposit: /毋須訂金/, report: /24\s*小時內.*PDF.*報告/, payment: /收到報告後才付款/,
     headings: [
@@ -21,6 +25,7 @@ const editions = [
   },
   {
     name: 'Simplified Chinese', route: '/zh-hans/', lang: 'zh-Hans',
+    casesHeading: '客户个案与评语',
     keyword: '香港验楼服务', inspection: /验楼|验房/, property: /新房收楼验房.*二手房验房.*装修验收/,
     deposit: /无需订金/, report: /24\s*小时内.*PDF.*报告/, payment: /收到报告后再付款/,
     headings: [
@@ -109,7 +114,27 @@ for (const edition of editions) {
     const h1 = text(only(elements(html, 'h1'), 'exactly one H1').inner);
     assert.match(h1, /香港住宅/);
     assert.match(h1, edition.inspection);
-    const h2 = elements(html, 'h2').map(heading => text(heading.inner));
+    const headingElements = elements(html, 'h2');
+    const allH2 = headingElements.map(heading => text(heading.inner));
+    const expected = [...edition.headings];
+    if (hasApprovedCases) expected.splice(3, 0, edition.casesHeading);
+    assert.deepEqual(allH2, expected, 'only the approved cases H2 may be added, in fourth position');
+    assert.equal(new Set(allH2).size, hasApprovedCases ? 7 : 6, 'all H2s are unique');
+    const sections = elements(html, 'section').filter(section => section.attrs.id === 'client-cases');
+    const labels = headingElements.filter(heading => heading.attrs.id === 'client-cases-title');
+    assert.equal(sections.length, hasApprovedCases ? 1 : 0, 'section follows strict JSON boolean approval');
+    assert.equal(labels.length, hasApprovedCases ? 1 : 0, 'no orphan case heading');
+    if (hasApprovedCases) {
+      const section = only(sections, 'one approved cases section');
+      assert.equal(section.attrs['aria-labelledby'], 'client-cases-title');
+      const title = only(elements(section.inner, 'h2'), 'one H2 inside the cases section');
+      assert.equal(title.attrs.id, 'client-cases-title');
+      assert.equal(text(title.inner), edition.casesHeading, 'renderer contract title');
+      assert.equal(headingElements[3].attrs.id, 'client-cases-title', 'extra H2 is fourth');
+      assert.deepEqual(headingElements[3], title, 'fourth H2 belongs to the labelled section');
+    }
+    const h2 = [...allH2];
+    if (hasApprovedCases) h2.splice(3, 1);
     assert.equal(h2.length, 6, 'exactly six H2s');
     assert.equal(new Set(h2).size, 6, 'H2s are unique');
     for (const heading of h2) assert.match(heading, /[\u3400-\u9fff]/, 'each H2 contains Chinese');

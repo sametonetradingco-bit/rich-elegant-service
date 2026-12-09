@@ -1,0 +1,13 @@
+/* Only requested when a homepage has approved public material. */
+#client-cases { scroll-margin-top: 6rem; background: #f8f9f7; }
+#client-cases .card-grid { max-width: 64rem; margin-inline: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#client-cases article { min-width: 0; overflow-wrap: anywhere; border-top: 3px solid var(--accent); }
+#client-cases article:only-child { grid-column: 1 / -1; width: 100%; max-width: 46rem; justify-self: center; }
+#client-cases .card p { flex: none; white-space: pre-line; }
+#client-cases .home-case-follow-up { margin-top: .75rem; }
+#client-cases .home-case-quote { margin: 0 0 1rem; padding-inline-start: 1rem; border-inline-start: 2px solid #c8a24e; }
+#client-cases .home-case-quote p { color: var(--primary); font-size: 1.125rem; line-height: 1.75; }
+#client-cases .home-case-attribution { margin-top: auto; font-size: .9375rem; }
+@media (max-width: 720px) {
+  #client-cases .card-grid { grid-template-columns: minmax(0, 1fr); }
+}

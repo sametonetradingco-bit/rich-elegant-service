@@ -8,6 +8,12 @@ const editions = { 'zh-Hant':'', en:'/en', 'zh-Hans':'/zh-hans' };
 const pages = ['index','services','pricing','process','faq','about','articles'];
 const source = (code,name) => fs.readFileSync(path.join(root, editions[code].slice(1), name+'.html'), 'utf8');
 const route = (code,name) => editions[code] + (name === 'index' ? '/' : '/'+name+'.html');
+const homeCases = JSON.parse(fs.readFileSync(path.join(root, 'data/home-cases.json'), 'utf8'));
+assert.ok(Array.isArray(homeCases), 'home cases data is a JSON array');
+const hasApprovedCases = homeCases.some(entry => entry !== null && typeof entry === 'object' && entry.publishApproved === true);
+// Literal titles from tools/home_cases.py's SECTION_TITLES contract.
+const caseTitles = { 'zh-Hant': '客戶個案與評語', en: 'Client cases and testimonials', 'zh-Hans': '客户个案与评语' };
+const attr = (raw, name) => raw.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))?.slice(1).find(value => value !== undefined);
 
 test('English homepage contains one local service H1 and its six section headings in the initial HTML', () => {
   const html = source('en', 'index');
@@ -16,8 +22,44 @@ test('English homepage contains one local service H1 and its six section heading
     ([,text]) => text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());
   assert.deepEqual(headings(1), [copy.h1.join(' ')]);
   assert.match(headings(1)[0], /residential property inspection in Hong Kong/i);
-  assert.deepEqual(headings(2), Object.values(copy.h2));
-  assert.equal(new Set(headings(2)).size, 6);
+  const expected = Object.values(copy.h2);
+  assert.deepEqual(expected, [
+    'Home inspection checklist',
+    'Flat handover, resale, renovation and window inspections',
+    'Why choose our independent home inspectors?',
+    'From booking to your inspection report',
+    'Home inspection fees, timing and reports',
+    'Book a home inspection on WhatsApp',
+  ], 'the existing six literal headings remain unchanged');
+  const allHeadings = headings(2);
+  const withCases = [...expected];
+  if (hasApprovedCases) withCases.splice(3, 0, caseTitles.en);
+  assert.deepEqual(allHeadings, withCases, 'only the approved cases H2 may be added, in fourth position');
+  const originalHeadings = [...allHeadings];
+  if (hasApprovedCases) originalHeadings.splice(3, 1);
+  assert.deepEqual(originalHeadings, Object.values(copy.h2));
+  assert.equal(new Set(originalHeadings).size, 6);
+});
+
+test('all three homepages show an accessible client-cases section only for explicitly approved JSON entries', () => {
+  for (const code of Object.keys(editions)) {
+    const html = source(code, 'index');
+    const sections = [...html.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section\s*>/gi)]
+      .filter(([, attrs]) => attr(attrs, 'id') === 'client-cases');
+    const headings = [...html.matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2\s*>/gi)];
+    const labels = headings.filter(([, attrs]) => attr(attrs, 'id') === 'client-cases-title');
+    assert.equal(sections.length, hasApprovedCases ? 1 : 0, `${code}: section follows strict JSON boolean approval`);
+    assert.equal(labels.length, hasApprovedCases ? 1 : 0, `${code}: no orphan case title`);
+    assert.equal(headings.length, hasApprovedCases ? 7 : 6, `${code}: no other H2 additions`);
+    if (!hasApprovedCases) continue;
+    assert.equal(attr(sections[0][1], 'aria-labelledby'), 'client-cases-title', `${code}: section is labelled`);
+    const sectionHeadings = [...sections[0][2].matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2\s*>/gi)];
+    assert.equal(sectionHeadings.length, 1, `${code}: exactly one case-section H2`);
+    assert.equal(attr(sectionHeadings[0][1], 'id'), 'client-cases-title');
+    assert.equal(sectionHeadings[0][2].replace(/<[^>]*>/g, '').trim(), caseTitles[code]);
+    assert.equal(attr(headings[3][1], 'id'), 'client-cases-title', `${code}: extra H2 is fourth`);
+    assert.equal(headings[3][0], sectionHeadings[0][0], `${code}: fourth H2 belongs to the cases section`);
+  }
 });
 
 test('English homepage links each service card and the fee answer to the right English destination', () => {

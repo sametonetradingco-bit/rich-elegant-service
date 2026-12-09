@@ -36,9 +36,15 @@ npm start
 
 `assets/logo-icon.jpeg` 及 `assets/logo-full.jpeg` 是使用者提供的原始標誌，未修改圖片。頁面以顯示範圍調整四周空白，保留標誌比例。
 
-新樓驗收每呎 $3.5，二手樓及裝修驗收每呎 $4.0，最低消費均為 $1,500。預約毋須訂金。驗樓完成後 24 小時內交付報告，客人收到報告後才支付全費。花園、天台及覆驗另行報價。暫時沒有已核實的客戶評語，因此首頁不顯示評語區。
+新樓驗收每呎 $3.5，二手樓及裝修驗收每呎 $4.0，最低消費均為 $1,500。預約毋須訂金。驗樓完成後 24 小時內交付報告，客人收到報告後才支付全費。花園、天台及覆驗另行報價。
 
 電話及 WhatsApp：6412 7082。電郵：stcy0707@yahoo.com.hk。傳真：3007 0677。服務採預約制，24 小時接聽電話及 WhatsApp。
+
+### 首頁客戶見證及驗樓個案
+
+`data/home-cases.json` 只收錄已核實、獲准在三語網站公開的雅博客戶原話或自家驗樓個案。沒有所需授權時保持 `[]`；首頁不顯示空區塊。請勿提交客戶電話、完整地址、原始對話或授權書。授權憑證另行保存，不隨網站發佈。
+
+每項資料設 `kind`（`case` 或 `testimonial`）及 `copy`，內含 `zh-Hant`、`en`、`zh-Hans` 三份文字。個案填 `title` 和 `finding`，如有確實跟進才填 `followUp`；客評填 `quote` 和經同意的 `attribution`。先確認原話及譯文範圍，再設 `publishApproved: true`。更新或撤下時，修改或移除記錄，執行 `python3 tools/build-locales.py`、`python3 -m unittest discover -s tools -p 'test_home_cases.py'` 及 `npm test`，將來源和生成的首頁一起發佈；不需更動網誌後台。
 
 ## 檢查
 
