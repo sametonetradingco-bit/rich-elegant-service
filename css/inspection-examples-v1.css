@@ -1,0 +1,174 @@
+/* Simulated inspection examples: deliberately isolated from other sections.
+   Uses the site's navy/gold tokens; gold is decorative, not body text.
+   The existing .container retains its site-wide gutters and width. */
+#inspection-examples.section {
+  padding-block: clamp(3.5rem, 6vw, 5.333rem);
+  background: var(--bg-warm, #fdfcfa);
+  color: var(--text, #18283a);
+  /* Fixed header is 76px desktop / 68px mobile, plus breathing room. */
+  scroll-margin-top: 100px;
+}
+
+#inspection-examples .section-header {
+  max-width: 44rem;
+  margin: 0 auto clamp(1.75rem, 3vw, 2.5rem);
+  text-align: center;
+}
+
+#inspection-examples .section-header h2 {
+  margin: 0 0 0.75rem;
+  color: var(--primary, #102a49);
+  font-size: clamp(1.556rem, 3vw, 2.222rem);
+  font-weight: 900;
+  line-height: 1.4;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+#inspection-examples .section-header p {
+  max-width: 38rem;
+  margin: 0 auto;
+  color: var(--text-mid, #46596b);
+  font-size: 0.972rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+#inspection-examples .examples-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 1.333rem;
+  max-width: var(--max-width, 1220px);
+  margin-inline: auto;
+}
+
+#inspection-examples .example-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: clamp(1.111rem, 2.1vw, 1.667rem);
+  border: 1px solid var(--border, #dde6ee);
+  border-top: 3px solid var(--accent, #d1ad5b);
+  border-radius: var(--radius-lg, 22px);
+  background: var(--bg, #ffffff);
+  box-shadow: 0 2px 8px rgba(16, 42, 73, 0.04);
+  overflow-wrap: anywhere;
+}
+
+#inspection-examples .example-label {
+  display: inline-block;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 1rem;
+  padding: 0.333rem 0.667rem;
+  border: 1px solid var(--accent, #d1ad5b);
+  border-radius: 6px;
+  background: var(--accent-light, #fbf4e5);
+  color: var(--primary, #102a49);
+  font-size: 0.778rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: normal;
+}
+
+#inspection-examples .example-card h3 {
+  margin: 0 0 0.778rem;
+  color: var(--primary, #102a49);
+  font-size: 1.111rem;
+  font-weight: 800;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+#inspection-examples .example-observation {
+  margin: 0 0 1.333rem;
+  color: var(--text-mid, #46596b);
+  font-size: 0.944rem;
+  line-height: 1.9;
+}
+
+#inspection-examples .example-next {
+  margin-top: auto;
+  padding: 1rem;
+  border-inline-start: 3px solid var(--accent, #d1ad5b);
+  border-radius: 0 10px 10px 0;
+  background: var(--primary-ghost, #f4f8fc);
+}
+
+#inspection-examples .example-next h4 {
+  margin: 0 0 0.444rem;
+  color: var(--primary, #102a49);
+  font-size: 0.889rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+#inspection-examples .example-next p {
+  margin: 0;
+  color: var(--text-mid, #46596b);
+  font-size: 0.889rem;
+  line-height: 1.85;
+}
+
+/* Shares content rows where supported: follow-up panels start and end
+   together even when translated titles and observations vary in length.
+   Flex above remains the equal-height, bottom-aligned fallback. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 1040px) {
+    #inspection-examples .example-card {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 4;
+      row-gap: 0;
+    }
+
+    #inspection-examples .example-next {
+      margin-top: 0;
+    }
+  }
+}
+
+/* One centered column keeps three examples balanced at tablet widths,
+   rather than leaving an orphan card in a two-column arrangement. */
+@media (max-width: 1039px) {
+  #inspection-examples .examples-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 38rem;
+    gap: 1.111rem;
+  }
+}
+
+@media (max-width: 600px) {
+  #inspection-examples.section {
+    scroll-margin-top: 92px;
+  }
+
+  #inspection-examples .section-header p {
+    font-size: 0.917rem;
+  }
+
+  #inspection-examples .example-card {
+    padding: 1.111rem;
+    border-radius: 16px;
+  }
+}
+
+/* Preserve familiar keyboard access if example copy contains a link. */
+#inspection-examples a {
+  color: var(--primary, #102a49);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+#inspection-examples a:hover {
+  text-decoration-thickness: 2px;
+}
+
+#inspection-examples a:focus-visible {
+  outline: 3px solid var(--primary, #102a49);
+  outline-offset: 4px;
+}
