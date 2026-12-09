@@ -29,6 +29,9 @@
     <link rel="alternate" hreflang="x-default" href="https://website-virid-eta-qxoixeg218.vercel.app/pricing.html" />
     <link rel="stylesheet" href="/css/languages.css?v=unified-v1" />
     <link rel="stylesheet" href="/css/brand-system-v1.css" />
+<link rel="stylesheet" href="/css/fieldbook-v1.css" />
+<link rel="stylesheet" href="/css/fee-estimator-v1.css" />
+<script defer src="/js/fee-estimator-v1.js"></script>
     <script defer src="/js/language-picker-v1.js"></script>
 <!-- LANG-HEAD:END -->
 </head>
@@ -50,6 +53,40 @@
 <div class="container">
 <h1>收费标准</h1>
 <p>按实用面积计费，预约前确认报价。</p>
+</div>
+</section>
+<section aria-labelledby="fee-title" class="fee-estimator" hidden="" id="fee-estimator">
+<div class="container fee-estimator__layout">
+<div class="fee-estimator__intro">
+<p class="fee-estimator__eyebrow">预约前，先了解费用</p>
+<h2 id="fee-title">验楼费用估算</h2>
+<p id="fee-intro">选择验收类型，输入单位实用面积，即可查看估算。</p>
+<p class="fee-estimator__policy">新楼每平方呎 HK$3.5；二手楼及装修每平方呎 HK$4。最低收费 HK$1,500。</p>
+</div>
+<div class="fee-estimator__panel">
+<div class="fee-estimator__fields">
+<div class="fee-estimator__field">
+<label for="fee-service">验收类型（必填）</label>
+<select id="fee-service" required="">
+<option value="">请选择验收类型</option>
+<option value="new">新房验收</option>
+<option value="secondhand">二手房验收</option>
+<option value="renovation">装修验收</option>
+</select>
+</div>
+<div class="fee-estimator__field">
+<label for="fee-area">实用面积（平方呎，必填）</label>
+<input aria-describedby="fee-area-help" id="fee-area" inputmode="decimal" min="0" required="" step="any" type="number"/>
+<p class="fee-estimator__help" id="fee-area-help">请填写实用面积，并非建筑面积；可输入小数。</p>
+</div>
+</div>
+<button class="fee-estimator__button" id="fee-calculate" type="button">计算估算费用<span aria-hidden="true"> →</span></button>
+<div class="fee-estimator__result">
+<p id="fee-prompt">填妥资料后，按“计算估算费用”。</p>
+<p aria-atomic="true" aria-live="polite" id="fee-status" role="status"></p>
+</div>
+<p class="fee-estimator__note" id="fee-note">估算仅供参考，并非正式报价。花园、天台、复验及验窗另行报价。预约前会确认费用。</p>
+</div>
 </div>
 </section>
 <section class="section">

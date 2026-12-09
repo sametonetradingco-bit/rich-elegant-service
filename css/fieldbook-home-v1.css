@@ -1,0 +1,578 @@
+/* Homepage fieldbook. Load after fieldbook-v1.css and all legacy sheets.
+ * Deliberately scoped: the masthead and floating WhatsApp control are untouched.
+ */
+body > main:not(.admin-main) .hero.fb-hero {
+  --fb-paper: #f5f2ea;
+  --fb-ink: #173c35;
+  --fb-copper: #965537;
+  --fb-rule: #c8cbbd;
+  --brand-focus: #173c35;
+  position: relative;
+  min-height: 0;
+  height: auto;
+  padding: calc(var(--masthead-height, 124px) + clamp(28px, 4vw, 58px)) 0 0;
+  overflow: visible;
+  isolation: auto;
+  background: var(--fb-paper);
+  color: var(--fb-ink);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body > main:not(.admin-main) .hero.fb-hero::before,
+body > main:not(.admin-main) .hero.fb-hero::after {
+  content: none;
+  display: none;
+  background: none;
+  border: 0;
+}
+
+body > main:not(.admin-main) :is(.fb-hero, .fb-scope) > .container {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4.5vw, 64px);
+}
+
+body > main:not(.admin-main) .fb-hero .hero-layout.fb-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 60px);
+  padding-bottom: clamp(28px, 4vw, 54px);
+  border-bottom: 1px solid var(--fb-rule);
+}
+
+body > main:not(.admin-main) .fb-hero .hero-copy {
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  text-align: start;
+}
+
+body > main:not(.admin-main) .fb-hero .hero-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--fb-copper);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.65;
+  letter-spacing: 0.12em;
+  white-space: normal;
+}
+
+body > main:not(.admin-main) .fb-hero .hero-badge::before {
+  content: "";
+  display: block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 12px;
+  border: 0;
+  border-inline-start: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* More specific than html[lang="en"] .hero h1, including mobile rules. */
+body > main:not(.admin-main) .hero.fb-hero h1 {
+  max-width: none;
+  margin: 0 0 24px;
+  color: var(--fb-ink);
+  font-family: var(--fb-display-font, "Noto Serif TC", "Noto Serif SC", "Songti TC", "PMingLiU", Georgia, serif);
+  font-size: clamp(38px, 4.2vw, 62px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.045em;
+  text-align: start;
+  text-shadow: none;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+body > main:not(.admin-main) .hero.fb-hero .hero-title-line {
+  display: block;
+  white-space: normal;
+}
+
+body > main:not(.admin-main) .hero.fb-hero h1 .highlight {
+  color: var(--fb-copper);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+
+body > main:not(.admin-main) .fb-hero .hero-copy > p {
+  max-width: 36em;
+  margin: 0 0 26px;
+  color: #4e6057;
+  font-size: 16px;
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+
+body > main:not(.admin-main) .fb-hero .hero-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 14px;
+  margin: 0;
+}
+
+/* High specificity counters the brand system's multi-:not gold button. */
+body > main:not(.admin-main) .hero.fb-hero .hero-actions .btn.btn-primary,
+body > main:not(.admin-main) .hero.fb-hero .hero-actions .btn.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 11px 18px;
+  border: 1px solid var(--fb-ink);
+  border-radius: 2px;
+  background: var(--fb-ink);
+  color: var(--fb-paper);
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  transform: none;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+body > main:not(.admin-main) .hero.fb-hero .hero-actions .btn.btn-outline {
+  border-color: var(--fb-rule);
+  background: transparent;
+  color: var(--fb-ink);
+}
+
+body > main:not(.admin-main) .hero.fb-hero .hero-actions .btn.btn-primary:hover {
+  border-color: var(--fb-copper);
+  background: var(--fb-copper);
+  color: var(--fb-paper);
+  box-shadow: none;
+  transform: none;
+}
+
+body > main:not(.admin-main) .hero.fb-hero .hero-actions .btn.btn-outline:hover {
+  border-color: var(--fb-ink);
+  background: var(--fb-ink);
+  color: var(--fb-paper);
+  box-shadow: none;
+  transform: none;
+}
+
+body > main:not(.admin-main) .fb-hero .fb-plate {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--fb-rule);
+  border-radius: 0;
+  background: var(--fb-paper);
+  box-shadow: none;
+  overflow: visible;
+}
+
+body > main:not(.admin-main) .fb-hero .fb-plate::before {
+  content: "+";
+  position: absolute;
+  inset-block-start: -12px;
+  inset-inline-end: 0;
+  padding-inline-start: 8px;
+  background: var(--fb-paper);
+  color: var(--fb-copper);
+  font: 20px/1 ui-monospace, monospace;
+}
+
+body > main:not(.admin-main) .fb-hero .fb-plate picture {
+  display: block;
+  width: 100%;
+}
+
+body > main:not(.admin-main) .fb-hero .fb-plate img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  object-position: center;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+  transform: none;
+}
+
+body > main:not(.admin-main) .fb-hero .fb-plate figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fb-rule);
+  color: #536359;
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.09em;
+}
+
+body > main:not(.admin-main) .fb-hero .fb-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding-block: 24px 28px;
+  border-bottom: 1px solid var(--fb-rule);
+}
+
+body > main:not(.admin-main) .fb-hero .fb-fact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding-inline: 24px;
+  border-inline-start: 1px solid var(--fb-rule);
+  color: var(--fb-ink);
+}
+
+body > main:not(.admin-main) .fb-hero .fb-fact:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+body > main:not(.admin-main) .fb-hero .fb-fact strong {
+  font-family: Georgia, "Noto Serif TC", serif;
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+body > main:not(.admin-main) .fb-hero .fb-fact span {
+  color: #536359;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Retired glass statistics must not reappear through old responsive sheets. */
+body > main:not(.admin-main) .hero.fb-hero .hero-stats {
+  display: none;
+  background: none;
+  box-shadow: none;
+}
+
+/* Spread 02: annotation column and a ruled, genuinely visible checklist. */
+body > main:not(.admin-main) .fb-scope {
+  padding-block: clamp(36px, 5vw, 68px);
+  background: #f5f2ea;
+  color: #173c35;
+  scroll-margin-top: calc(var(--masthead-height, 124px) + 20px);
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.4fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 26px clamp(28px, 5vw, 76px);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-card-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 18px;
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0;
+  border: 0;
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-kicker {
+  margin-bottom: 14px;
+  color: #965537;
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.13em;
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-card h2 {
+  margin: 0;
+  color: #173c35;
+  font-family: var(--fb-display-font, "Noto Serif TC", "Noto Serif SC", "Songti TC", Georgia, serif);
+  font-size: clamp(26px, 2.7vw, 36px);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-status {
+  padding: 0 0 0 12px;
+  border: 0;
+  border-inline-start: 2px solid #965537;
+  border-radius: 0;
+  background: none;
+  color: #536359;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-list {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #aab4a7;
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-list > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding-block: 14px;
+  border-bottom: 1px solid #d5d7cd;
+  color: #173c35;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+body > main:not(.admin-main) .fb-scope .check-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 16px;
+  width: 16px;
+  height: auto;
+  margin-top: 1px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #965537;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-note {
+  display: flex;
+  grid-column: 1;
+  grid-row: 2;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 0;
+  padding: 20px 0 0;
+  border: 0;
+  border-top: 1px solid #c8cbbd;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-note-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #965537;
+  font: 400 32px/1.15 Georgia, serif;
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-note p {
+  margin: 0;
+  color: #536359;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-note strong {
+  color: #173c35;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+body > main:not(.admin-main) .fb-scope .inspection-detail-link {
+  color: #965537;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 900px) {
+  body > main:not(.admin-main) .hero.fb-hero {
+    padding-top: calc(var(--masthead-height, 68px) + 28px);
+  }
+
+  body > main:not(.admin-main) .fb-hero .hero-layout.fb-spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  body > main:not(.admin-main) .hero.fb-hero h1 {
+    font-size: clamp(34px, 6vw, 52px);
+  }
+
+  body > main:not(.admin-main) .fb-hero .fb-plate {
+    max-width: 680px;
+    justify-self: center;
+  }
+
+  body > main:not(.admin-main) .fb-scope .inspection-card {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    column-gap: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  body > main:not(.admin-main) .hero.fb-hero {
+    padding-top: calc(var(--masthead-height, 68px) + 22px);
+  }
+
+  body > main:not(.admin-main) :is(.fb-hero, .fb-scope) > .container {
+    padding-inline: 20px;
+  }
+
+  body > main:not(.admin-main) .fb-hero .hero-layout.fb-spread {
+    gap: 24px;
+    padding-bottom: 22px;
+  }
+
+  body > main:not(.admin-main) .fb-hero .hero-badge {
+    margin-bottom: 16px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  body > main:not(.admin-main) .hero.fb-hero h1 {
+    margin-bottom: 16px;
+    font-size: clamp(29px, 7.7vw, 44px);
+    line-height: 1.25;
+    letter-spacing: -0.04em;
+  }
+
+  body > main:not(.admin-main) .fb-hero .hero-copy > p {
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  body > main:not(.admin-main) .fb-hero .hero-actions {
+    gap: 8px;
+  }
+
+  body > main:not(.admin-main) .hero.fb-hero .hero-actions .btn.btn-primary,
+  body > main:not(.admin-main) .hero.fb-hero .hero-actions .btn.btn-outline {
+    flex: 1 1 auto;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  body > main:not(.admin-main) .fb-hero .fb-plate {
+    padding-top: 10px;
+  }
+
+  body > main:not(.admin-main) .fb-hero .fb-facts {
+    padding-block: 20px 24px;
+  }
+
+  body > main:not(.admin-main) .fb-hero .fb-fact {
+    gap: 7px;
+    padding-inline: 12px;
+  }
+
+  body > main:not(.admin-main) .fb-hero .fb-fact strong {
+    font-size: clamp(19px, 5.3vw, 27px);
+  }
+
+  body > main:not(.admin-main) .fb-hero .fb-fact span {
+    font-size: 10px;
+    line-height: 1.65;
+  }
+
+  body > main:not(.admin-main) .fb-scope .inspection-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 24px;
+  }
+
+  body > main:not(.admin-main) .fb-scope .inspection-card-header {
+    grid-column: 1;
+    grid-row: auto;
+    gap: 14px;
+  }
+
+  body > main:not(.admin-main) .fb-scope .inspection-list {
+    grid-column: 1;
+    grid-row: auto;
+    gap: 0 18px;
+  }
+
+  body > main:not(.admin-main) .fb-scope .inspection-list > div {
+    gap: 6px;
+    padding-block: 12px;
+    font-size: 12px;
+  }
+
+  body > main:not(.admin-main) .fb-scope .inspection-note {
+    grid-column: 1;
+    grid-row: auto;
+    padding-top: 18px;
+  }
+}
+
+/* Long translated checklist entries retain readable measure on narrow phones. */
+@media (max-width: 380px) {
+  html[lang="en"] body > main:not(.admin-main) .fb-scope .inspection-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body > main:not(.admin-main) .fb-hero .hero-actions .btn {
+    transition: none;
+  }
+}

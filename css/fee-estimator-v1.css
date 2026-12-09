@@ -1,0 +1,129 @@
+/* Scoped enhancement: never hides or restyles the existing static rate table. */
+.fee-estimator {
+  --fee-forest: #183e35;
+  --fee-copper: #895138;
+  --fee-bone: #f5f1e8;
+  --fee-muted: #52605a;
+  --fee-line: #c8cec5;
+  --brand-focus: var(--fee-forest);
+  background: var(--fee-bone);
+  color: var(--fee-forest);
+  padding-block: clamp(2rem, 5vw, 4rem);
+  border-block-end: 1px solid var(--fee-line);
+}
+.fee-estimator[hidden], .fee-estimator [hidden] { display: none !important; }
+.fee-estimator .fee-estimator__layout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: start;
+}
+.fee-estimator p { margin: 0; }
+.fee-estimator .fee-estimator__eyebrow {
+  color: var(--fee-copper);
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  margin-block-end: .8rem;
+}
+.fee-estimator h2 {
+  color: var(--fee-forest);
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.3;
+  margin: 0 0 1rem;
+}
+.fee-estimator__intro > p:not(.fee-estimator__eyebrow) { line-height: 1.8; }
+.fee-estimator .fee-estimator__policy {
+  color: var(--fee-muted);
+  font-size: .9375rem;
+  margin-block-start: 1.25rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--fee-copper);
+}
+.fee-estimator__panel { min-width: 0; }
+.fee-estimator__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.fee-estimator__field { min-width: 0; }
+.fee-estimator label {
+  display: block;
+  font-size: .9375rem;
+  font-weight: 600;
+  margin-block-end: .5rem;
+  line-height: 1.5;
+}
+.fee-estimator :is(input, select) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 3.25rem;
+  box-sizing: border-box;
+  padding: .75rem;
+  border: 1px solid #7f9287;
+  border-radius: 3px;
+  background: #fffdf8;
+  color: var(--fee-forest);
+  font: inherit;
+  font-size: 1rem;
+  /* Native number/select controls and 16px text prevent iPhone focus zoom. */
+}
+.fee-estimator :is(input, select)[aria-invalid="true"] { border: 2px solid #9a3025; }
+.fee-estimator .fee-estimator__help {
+  margin-block-start: .5rem;
+  color: var(--fee-muted);
+  font-size: .8125rem;
+  line-height: 1.6;
+}
+.fee-estimator__button {
+  min-height: 3.25rem;
+  margin-block-start: 1.15rem;
+  padding: .75rem 1.3rem;
+  border: 1px solid var(--fee-forest);
+  border-radius: 3px;
+  background: var(--fee-forest);
+  color: #fffdf8;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fee-estimator__button:hover { background: #285448; }
+.fee-estimator :is(input, select, button):focus-visible { outline: 3px solid var(--fee-copper); outline-offset: 3px; }
+.fee-estimator__result {
+  margin-block-start: 1.5rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--fee-line);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.fee-estimator__label, .fee-estimator__amount, .fee-estimator__detail { display: block; }
+.fee-estimator__label { font-size: .875rem; font-weight: 600; }
+.fee-estimator__amount {
+  color: var(--fee-forest);
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
+  margin-block: .35rem;
+}
+.fee-estimator__detail { color: var(--fee-muted); font-size: .875rem; }
+.fee-estimator--error #fee-status { color: #9a3025; }
+.fee-estimator .fee-estimator__note {
+  margin-block-start: .85rem;
+  font-size: .8125rem;
+  line-height: 1.8;
+  color: var(--fee-muted);
+}
+@media (max-width: 800px) {
+  .fee-estimator .fee-estimator__layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 540px) {
+  .fee-estimator__fields { grid-template-columns: minmax(0, 1fr); }
+  .fee-estimator__button { width: 100%; }
+}
+@media (forced-colors: active) {
+  .fee-estimator :is(input, select, button):focus-visible { outline-color: Highlight; }
+  .fee-estimator :is(input, select)[aria-invalid="true"] { border-style: dashed; }
+}

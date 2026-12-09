@@ -29,6 +29,9 @@
     <link rel="alternate" hreflang="x-default" href="https://website-virid-eta-qxoixeg218.vercel.app/pricing.html" />
     <link rel="stylesheet" href="/css/languages.css?v=unified-v1" />
     <link rel="stylesheet" href="/css/brand-system-v1.css" />
+<link rel="stylesheet" href="/css/fieldbook-v1.css" />
+<link rel="stylesheet" href="/css/fee-estimator-v1.css" />
+<script defer src="/js/fee-estimator-v1.js"></script>
     <script defer src="/js/language-picker-v1.js"></script>
 <!-- LANG-HEAD:END -->
 </head>
@@ -50,6 +53,40 @@
 <div class="container">
 <h1>Pricing</h1>
 <p>Pricing is based on saleable area. Confirm the quotation before booking.</p>
+</div>
+</section>
+<section aria-labelledby="fee-title" class="fee-estimator" hidden="" id="fee-estimator">
+<div class="container fee-estimator__layout">
+<div class="fee-estimator__intro">
+<p class="fee-estimator__eyebrow">Know the cost before booking</p>
+<h2 id="fee-title">Inspection fee estimator</h2>
+<p id="fee-intro">Choose an inspection type and enter the property’s saleable area to estimate the fee.</p>
+<p class="fee-estimator__policy">New homes: HK$3.5 per saleable sq ft. Second-hand homes and renovations: HK$4 per saleable sq ft. Minimum fee: HK$1,500.</p>
+</div>
+<div class="fee-estimator__panel">
+<div class="fee-estimator__fields">
+<div class="fee-estimator__field">
+<label for="fee-service">Inspection type (required)</label>
+<select id="fee-service" required="">
+<option value="">Choose an inspection type</option>
+<option value="new">New-build inspection</option>
+<option value="secondhand">Resale home inspection</option>
+<option value="renovation">Renovation inspection</option>
+</select>
+</div>
+<div class="fee-estimator__field">
+<label for="fee-area">Saleable area (sq ft, required)</label>
+<input aria-describedby="fee-area-help" id="fee-area" inputmode="decimal" min="0" required="" step="any" type="number"/>
+<p class="fee-estimator__help" id="fee-area-help">Use saleable area, not gross floor area. Decimals are accepted.</p>
+</div>
+</div>
+<button class="fee-estimator__button" id="fee-calculate" type="button">Estimate the fee<span aria-hidden="true"> →</span></button>
+<div class="fee-estimator__result">
+<p id="fee-prompt">Complete both fields, then select “Estimate the fee”.</p>
+<p aria-atomic="true" aria-live="polite" id="fee-status" role="status"></p>
+</div>
+<p class="fee-estimator__note" id="fee-note">This is a non-binding estimate, not a confirmed quote. Gardens, rooftops, re-inspections and window inspections are quoted separately. Fees are confirmed before booking.</p>
+</div>
 </div>
 </section>
 <section class="section">

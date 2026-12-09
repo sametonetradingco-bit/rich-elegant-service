@@ -29,6 +29,7 @@
     <link rel="alternate" hreflang="x-default" href="https://website-virid-eta-qxoixeg218.vercel.app/faq.html" />
     <link rel="stylesheet" href="/css/languages.css?v=unified-v1" />
     <link rel="stylesheet" href="/css/brand-system-v1.css" />
+<link rel="stylesheet" href="/css/fieldbook-v1.css" />
     <script defer src="/js/language-picker-v1.js"></script>
 <!-- LANG-HEAD:END -->
 </head>
@@ -50,12 +51,18 @@
 <div class="container">
 <h1>常见问题</h1>
 <p>验房、窗户检查及收费的常见疑问。</p>
+<nav aria-label="本页索引" class="fb-index">
+<a href="#faq-inspection"><span aria-hidden="true">01</span> 验房问题</a>
+<a href="#faq-fees"><span aria-hidden="true">02</span> 收费问题</a>
+<a href="#faq-windows"><span aria-hidden="true">03</span> 窗户问题</a>
+<a href="#faq-other"><span aria-hidden="true">04</span> 其他问题</a>
+</nav>
 </div>
 </section>
 <section class="section">
 <div class="container">
 <div class="faq-list">
-<h2 class="faq-category">验房相关</h2>
+<h2 class="faq-category" id="faq-inspection">验房相关</h2>
 <div class="faq-item">
 <button aria-expanded="false" class="faq-question" type="button">
 <span>验房需要多久？</span><span aria-hidden="true" class="faq-icon"></span>
@@ -128,7 +135,7 @@
 </div>
 </div>
 </div>
-<h2 class="faq-category">收费相关</h2>
+<h2 class="faq-category" id="faq-fees">收费相关</h2>
 <div class="faq-item">
 <button aria-expanded="false" class="faq-question" type="button">
 <span>验房费用如何计算？</span><span aria-hidden="true" class="faq-icon"></span>
@@ -177,7 +184,7 @@
 </div>
 </div>
 </div>
-<h2 class="faq-category">窗户检查相关</h2>
+<h2 class="faq-category" id="faq-windows">窗户检查相关</h2>
 <div class="faq-item">
 <button aria-expanded="false" class="faq-question" type="button">
 <span>窗户检查包括哪些项目？</span><span aria-hidden="true" class="faq-icon"></span>
@@ -210,7 +217,7 @@
 </div>
 </div>
 </div>
-<h2 class="faq-category">其他</h2>
+<h2 class="faq-category" id="faq-other">其他</h2>
 <div class="faq-item">
 <button aria-expanded="false" class="faq-question" type="button">
 <span>服务涵盖哪些地区？</span><span aria-hidden="true" class="faq-icon"></span>

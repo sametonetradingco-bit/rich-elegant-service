@@ -28,6 +28,7 @@
     <link rel="alternate" hreflang="x-default" href="https://website-virid-eta-qxoixeg218.vercel.app/faq.html" />
     <link rel="stylesheet" href="/css/languages.css?v=unified-v1" />
     <link rel="stylesheet" href="/css/brand-system-v1.css" />
+<link rel="stylesheet" href="/css/fieldbook-v1.css" />
     <script defer src="/js/language-picker-v1.js"></script>
 <!-- LANG-HEAD:END -->
 </head>
@@ -72,12 +73,18 @@
         <div class="container">
           <h1>常見問題</h1>
           <p>驗樓、驗窗及收費的常見疑問。</p>
+          <nav class="fb-index" aria-label="本頁索引">
+            <a href="#faq-inspection"><span aria-hidden="true">01</span> 驗樓問題</a>
+            <a href="#faq-fees"><span aria-hidden="true">02</span> 收費問題</a>
+            <a href="#faq-windows"><span aria-hidden="true">03</span> 驗窗問題</a>
+            <a href="#faq-other"><span aria-hidden="true">04</span> 其他問題</a>
+          </nav>
         </div>
       </section>
       <section class="section">
         <div class="container">
           <div class="faq-list">
-            <h2 class="faq-category">驗樓相關</h2>
+            <h2 class="faq-category" id="faq-inspection">驗樓相關</h2>
             <div class="faq-item">
               <button class="faq-question" type="button" aria-expanded="false">
                 <span>驗樓需要多久？</span
@@ -158,7 +165,7 @@
                 </div>
               </div>
             </div>
-            <h2 class="faq-category">收費相關</h2>
+            <h2 class="faq-category" id="faq-fees">收費相關</h2>
             <div class="faq-item">
               <button class="faq-question" type="button" aria-expanded="false">
                 <span>驗樓費用如何計算？</span
@@ -213,7 +220,7 @@
                 </div>
               </div>
             </div>
-            <h2 class="faq-category">驗窗相關</h2>
+            <h2 class="faq-category" id="faq-windows">驗窗相關</h2>
             <div class="faq-item">
               <button class="faq-question" type="button" aria-expanded="false">
                 <span>驗窗包括哪些項目？</span
@@ -249,7 +256,7 @@
                 </div>
               </div>
             </div>
-            <h2 class="faq-category">其他</h2>
+            <h2 class="faq-category" id="faq-other">其他</h2>
             <div class="faq-item">
               <button class="faq-question" type="button" aria-expanded="false">
                 <span>服務涵蓋哪些地區？</span

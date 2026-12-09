@@ -30,6 +30,8 @@
     <link rel="alternate" hreflang="x-default" href="https://website-virid-eta-qxoixeg218.vercel.app/" />
     <link rel="stylesheet" href="/css/languages.css?v=unified-v1" />
     <link rel="stylesheet" href="/css/brand-system-v1.css" />
+<link rel="stylesheet" href="/css/fieldbook-v1.css" />
+<link rel="stylesheet" href="/css/fieldbook-home-v1.css" />
     <script defer src="/js/language-picker-v1.js"></script>
 <!-- LANG-HEAD:END -->
 </head>
@@ -70,16 +72,16 @@
       </div>
     </header>
     <main>
-      <section class="hero">
+      <section class="hero fb-hero">
         <div class="container">
-          <div class="hero-layout">
+          <div class="hero-layout fb-spread">
             <div class="hero-copy">
-              <div class="hero-badge">專業認可 · 經驗豐富 · 詳細報告</div>
+              <div class="hero-badge">香港住宅驗收手冊</div>
               <h1>
                 <span class="hero-title-line">香港住宅<span class="highlight">驗樓服務</span></span><span class="hero-title-line">及一般驗窗</span>
               </h1>
               <p>
-                雅博工程公司為新樓、二手樓及裝修物業提供全面驗收服務。專業團隊使用精密儀器逐項檢測，以清晰的圖文報告說明問題，讓您安心入住。
+                由新樓收樓到裝修完工，逐項檢查門窗、地磚同去水。發現問題，就用相片同位置標記寫入報告，方便你交畀師傅跟進。
               </p>
               <div class="hero-actions">
                 <a href="https://wa.me/85264127082" class="btn btn-primary"
@@ -89,11 +91,25 @@
                 >
               </div>
             </div>
+            <figure class="fb-plate">
+              <img src="/assets/fieldbook/apartment-960.webp" srcset="/assets/fieldbook/apartment-480.webp 480w, /assets/fieldbook/apartment-960.webp 960w" sizes="(max-width: 800px) 93vw, (max-width: 1440px) 49vw, 700px" width="960" height="720" fetchpriority="high" decoding="async" alt="住宅剖面插畫，展示窗戶、浴室及地板的相對位置" />
+              <figcaption><span>圖版 01 ／ 住宅構造</span><span>建築插畫</span></figcaption>
+            </figure>
+          </div>
+          <div class="fb-facts">
+            <div class="fb-fact"><strong>HK$1,500</strong><span>住宅驗樓最低收費</span><a class="fb-fee-link" href="pricing.html">睇收費及試算</a></div>
+            <div class="fb-fact"><strong>免訂金</strong><span>收到報告後才付款</span></div>
+            <div class="fb-fact"><strong>24 小時內</strong><span>驗樓後交付 PDF 圖文報告</span></div>
+          </div>
+        </div>
+      </section>
+      <section class="fb-scope" id="inspection-scope" aria-labelledby="field-scope-title">
+        <div class="container">
             <aside class="inspection-card" aria-label="驗樓服務重點">
               <div class="inspection-card-header">
                 <div>
                   <span class="inspection-kicker">INSPECTION CHECKLIST</span>
-                  <h2>住宅驗樓檢查清單</h2>
+                  <h2 id="field-scope-title">住宅驗樓檢查清單</h2>
                 </div>
                 <span class="inspection-status">全面檢查</span>
               </div>
@@ -151,32 +167,9 @@
                 </p>
               </div>
             </aside>
-          </div>
-          <div class="hero-stats">
-            <div class="hero-stat">
-              <div class="number">3,000+</div>
-              <div class="label">完成個案</div>
-              <p class="stat-detail">熟悉整套驗收及執修程序</p>
-            </div>
-            <div class="hero-stat">
-              <div class="number">10+</div>
-              <div class="label">年行業經驗</div>
-              <p class="stat-detail">
-                熟悉修繕團隊工作方式<br />協助業主加快執修進度
-              </p>
-            </div>
-            <div class="hero-stat">
-              <div class="number">99%</div>
-              <div class="label">客戶滿意度</div>
-            </div>
-            <div class="hero-stat">
-              <div class="number">24hr</div>
-              <div class="label">報告交付</div>
-            </div>
-          </div>
         </div>
       </section>
-      <section class="section">
+      <section class="fb-services section">
         <div class="container">
           <div class="section-header fade-in">
             <span class="tag">OUR SERVICES</span>
@@ -208,7 +201,7 @@
           </div>
         </div>
       </section>
-      <section class="section section-alt">
+      <section class="fb-why section section-alt">
         <div class="container">
           <div class="section-header fade-in">
             <span class="tag">WHY CHOOSE US</span>
@@ -263,7 +256,7 @@
         </div>
       </section>
       <!-- HOME-CASES:BEGIN --><!-- HOME-CASES:END -->
-      <section class="section">
+      <section class="fb-process section">
         <div class="container">
           <div class="section-header fade-in">
             <span class="tag">HOW IT WORKS</span>
