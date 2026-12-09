@@ -10,6 +10,7 @@ const os = require('os');
 const path = require('path');
 
 const { createArticleStorage } = require('./lib/article-storage');
+const seo = require('./lib/seo');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const IS_VERCEL = process.env.VERCEL === '1' || process.env.VERCEL === 'true';
@@ -48,7 +49,10 @@ app.use(function (req, res, next) {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  if (req.path.indexOf('/api/') === 0) res.setHeader('Cache-Control', 'no-store');
+  if (/^\/(admin|api)/i.test(req.path)) {
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
+    res.setHeader('Cache-Control', 'no-store');
+  }
   next();
 });
 app.use(express.json({ limit: '1mb' }));
@@ -74,9 +78,42 @@ function sendPublicPage(page, res, next) {
     res.set('Cache-Control', 'public, no-cache').type('html').send(html);
   });
 }
+app.get('/robots.txt', function (req, res) {
+  res.set('Cache-Control', 'public, no-cache').type('text/plain').send(seo.robotsTxt());
+});
+app.get('/sitemap.xml', asyncRoute(async function (req, res) {
+  let articles = [];
+  try { articles = seo.publicArticles(await articleStorage.read()); }
+  catch (_) { /* Keep the marketing sitemap available if the catalog is unavailable. */ }
+  res.set('Cache-Control', 'public, no-cache').type('application/xml').send(seo.sitemapXml(articles));
+}));
+app.get('/articles.html', asyncRoute(async function (req, res) {
+  const template = await fs.promises.readFile(path.join(__dirname, 'articles.html'), 'utf8');
+  let articles;
+  try { articles = seo.publicArticles(await articleStorage.read()); }
+  catch (_) {
+    res.set('X-Robots-Tag', 'noindex, follow').set('Cache-Control', 'no-store');
+    return res.status(503).type('html').send(seo.renderArticlesPage(template, [], {
+      unavailable: true, noindex: true, title: '文章暫時無法載入 | 雅博工程公司'
+    }));
+  }
+  const hasId = Object.prototype.hasOwnProperty.call(req.query, 'id');
+  const id = typeof req.query.id === 'string' ? req.query.id : null;
+  const article = hasId && id ? articles.find(function (item) { return item.id === id; }) : null;
+  const notFound = hasId && !article;
+  const noindex = notFound || (!article && !articles.length);
+  if (noindex) res.set('X-Robots-Tag', 'noindex, follow');
+  res.set('Cache-Control', 'no-store').status(notFound ? 404 : 200).type('html').send(
+    seo.renderArticlesPage(template, articles, {
+      article, notFound, noindex,
+      ...(notFound ? { title: '文章不存在或尚未發佈 | 雅博工程公司', description: '文章不存在或尚未發佈，請返回網誌查看已發佈文章。' } : {})
+    })
+  );
+}));
 app.get('/', function (req, res, next) { sendPublicPage('index.html', res, next); });
 app.get('/:page', function (req, res, next) {
   if (!publicFiles.has(req.params.page)) return next();
+  if (req.params.page === 'not-found.html') res.status(404).set('X-Robots-Tag', 'noindex, follow');
   sendPublicPage(req.params.page, res, next);
 });
 
@@ -274,9 +311,7 @@ function buildArticle(body, existing) {
 
 async function getVisibleArticles(req) {
   const articles = await articleStorage.read();
-  return hasAdminSession(req) ? articles : articles.filter(function (article) {
-    return article.status !== 'draft';
-  });
+  return hasAdminSession(req) ? articles : seo.publicArticles(articles);
 }
 
 function uploadFileFromUrl(url) {
@@ -403,7 +438,9 @@ app.get('/admin/*', function (req, res) {
   res.sendFile(path.join(__dirname, 'admin', 'index.html'));
 });
 
-app.use(function (req, res) { res.status(404).sendFile(path.join(__dirname, 'not-found.html')); });
+app.use(function (req, res) {
+  res.set('X-Robots-Tag', 'noindex, follow').status(404).sendFile(path.join(__dirname, 'not-found.html'));
+});
 
 // ---- 錯誤處理 ----
 app.use(function (err, req, res, next) {
@@ -411,6 +448,7 @@ app.use(function (err, req, res, next) {
   const isUploadError = err instanceof multer.MulterError || err.code === 'LIMIT_FILE_SIZE' || err.status === 400;
   const status = err.status || (isUploadError ? 400 : 500);
   console.error(err.message);
+  res.set('X-Robots-Tag', 'noindex, follow');
   res.status(status).json({ error: err.code === 'LIMIT_FILE_SIZE' ? '每張圖片請勿超過 3MB。' : status >= 500 ? '服務暫時無法使用，請稍後再試。' : err.message });
 });
 

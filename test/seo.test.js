@@ -1,0 +1,191 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+const seo = require('../lib/seo');
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'yabo-seo-test-'));
+const dataDir = path.join(root, 'data');
+const catalog = path.join(dataDir, 'articles.json');
+fs.mkdirSync(dataDir);
+const unusualId = 'case/&?"\'<>香港';
+const records = [
+  { id: unusualId, title: '驗樓 <script>alert("x")</script> & 資訊', content: '第一段 <img src=x onerror=alert(1)>\n\n第二段：窗戶檢查。', excerpt: '摘要 " & <測試>', category: '網誌', status: 'published', image: 'javascript:alert(1)', images: ['//evil.test/x', '/data/articles.json', '/assets/logo-icon.jpeg'], date: '2026-12-09', secret: 'PRIVATE-EXTRA-FIELD' },
+  { id: 'offer-1', title: '屋苑驗樓優惠', content: '公開驗樓優惠詳情。', category: '最新優惠', status: 'published', image: '/assets/logo-full.jpeg' },
+  { id: 'draft-secret', title: 'PRIVATE-DRAFT-TITLE', content: 'PRIVATE-DRAFT-BODY', status: 'draft' },
+  { id: 'unknown-status', title: 'PRIVATE-UNKNOWN', content: 'PRIVATE-UNKNOWN-BODY', status: 'archived' },
+  { id: 'empty', title: 'EMPTY-NOT-PUBLISHED-CONTENT', content: ' ', status: 'published' },
+  { id: '\ud800', title: 'INVALID-ID', content: 'Invalid surrogate ID', status: 'published' }
+];
+function resetCatalog(items = records) { fs.writeFileSync(catalog, JSON.stringify(items)); }
+resetCatalog();
+process.env.DATA_DIR = dataDir;
+process.env.UPLOAD_DIR = path.join(root, 'uploads');
+process.env.NODE_ENV = 'production';
+process.env.ADMIN_PASSWORD = 'seo-test-password';
+delete process.env.VERCEL;
+delete process.env.ARTICLE_READ_WRITE_TOKEN;
+delete process.env.BLOB_READ_WRITE_TOKEN;
+const app = require('../server');
+let server;
+let base;
+
+test.before(async function () {
+  server = app.listen(0);
+  await new Promise(function (resolve) { server.once('listening', resolve); });
+  base = 'http://127.0.0.1:' + server.address().port;
+});
+test.after(async function () {
+  await new Promise(function (resolve) { server.close(resolve); });
+  fs.rmSync(root, { recursive: true, force: true });
+});
+async function get(route, headers = {}) {
+  const response = await fetch(base + route, { headers });
+  return { response, body: await response.text() };
+}
+function metadata(body, property, value) {
+  return body.includes('<meta ' + property + '="' + value + '"');
+}
+function assertNoPrivate(body) {
+  assert.doesNotMatch(body, /PRIVATE-|draft-secret|unknown-status|EMPTY-NOT|INVALID-ID/);
+}
+
+test('robots allows discovery of noindex responses and public assets', async function () {
+  const { response, body } = await get('/robots.txt');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /text\/plain/);
+  assert.equal(body, 'User-agent: *\nAllow: /\n\nSitemap: ' + seo.CANONICAL_ORIGIN + '/sitemap.xml\n');
+  assert.doesNotMatch(body, /Disallow/);
+  for (const route of ['/css/style.css', '/js/articles.js', '/assets/favicon.svg']) {
+    assert.equal((await get(route)).response.status, 200);
+  }
+});
+
+test('valid escaped sitemap includes precisely marketing and substantive published URLs', async function () {
+  const { response, body } = await get('/sitemap.xml', { Host: 'untrusted.example' });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /application\/xml/);
+  assert.match(body, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
+  const locations = Array.from(body.matchAll(/<loc>([^<]+)<\/loc>/g), function (match) { return match[1]; });
+  assert.deepEqual(locations, seo.MARKETING_PATHS.concat(['/articles.html', seo.articlePath(unusualId), seo.articlePath('offer-1')]).map(function (route) { return seo.escapeHtml(seo.CANONICAL_ORIGIN + route); }));
+  assert.equal((body.match(/<url>/g) || []).length, 9);
+  assertNoPrivate(body);
+  assert.doesNotMatch(body, /untrusted\.example|index\.html|admin|\/api\//);
+});
+
+test('article index has visible crawlable safe published cards and one metadata set', async function () {
+  const { response, body } = await get('/articles.html?tracking=anything');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-robots-tag'), null);
+  assert.match(body, /data-ssr="true" data-article-view="list"/);
+  assert.match(body, /class="article-card" data-category="blog"/);
+  assert.match(body, /class="article-card" data-category="最新優惠"/);
+  assert.ok(body.includes('href="' + seo.escapeHtml(seo.articlePath(unusualId)) + '"'));
+  assert.match(body, /驗樓 &lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt; &amp; 資訊/);
+  assert.match(body, /<title>香港驗樓網誌及最新優惠｜雅博工程公司<\/title>/);
+  assert.ok(body.includes('<link rel="canonical" href="' + seo.CANONICAL_ORIGIN + '/articles.html">'));
+  assert.equal((body.match(/<title>/g) || []).length, 1);
+  assert.equal((body.match(/name="description"/g) || []).length, 1);
+  assert.equal((body.match(/rel="canonical"/g) || []).length, 1);
+  assert.ok(metadata(body, 'name', 'robots'));
+  assertNoPrivate(body);
+  assert.doesNotMatch(body, /javascript:|<script>alert|<img src=x/);
+});
+
+test('published detail is visible before JS with item metadata, canonical and safe full content', async function () {
+  const { response, body } = await get(seo.articlePath(unusualId) + '&tracking=ignored');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-robots-tag'), null);
+  assert.match(body, /data-article-view="detail"/);
+  assert.match(body, /<div id="article-detail" class="article-detail">/);
+  assert.ok(body.includes('<h1>' + seo.escapeHtml(records[0].title) + '</h1>'));
+  assert.equal((body.match(/<h1>/g) || []).length, 1);
+  assert.ok(!body.includes('<h2>' + seo.escapeHtml(records[0].title) + '</h2>'));
+  assert.match(body, /href="articles.html">← 返回網誌／最新優惠/);
+  assert.match(body, /第二段：窗戶檢查。/);
+  assert.match(body, /第一段 &lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.ok(body.includes('<link rel="canonical" href="' + seo.escapeHtml(seo.CANONICAL_ORIGIN + seo.articlePath(unusualId)) + '">'));
+  assert.ok(body.includes('<meta property="og:type" content="article">'));
+  for (const property of ['og:title', 'og:description', 'og:url', 'og:image']) {
+    assert.equal((body.match(new RegExp('property="' + property + '"', 'g')) || []).length, 1);
+  }
+  for (const name of ['twitter:title', 'twitter:description', 'twitter:image', 'twitter:card']) {
+    assert.equal((body.match(new RegExp('name="' + name + '"', 'g')) || []).length, 1);
+  }
+  assert.ok(body.includes('<meta name="twitter:title" content="' + seo.escapeHtml(records[0].title + ' | 雅博工程公司') + '">'));
+  assert.ok(body.includes('<meta name="twitter:description" content="' + seo.escapeHtml(records[0].excerpt) + '">'));
+  assertNoPrivate(body);
+  assert.doesNotMatch(body, /javascript:|evil\.test|\/data\/articles\.json|<img src=x/);
+});
+
+test('unknown, draft, empty and malformed IDs are 404/noindex without private data even with admin cookie', async function () {
+  const login = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: 'seo-test-password' }) });
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  const adminList = await get('/api/articles', { Cookie: cookie });
+  assert.deepEqual(JSON.parse(adminList.body), records);
+  const adminDetail = await get('/api/articles/draft-secret', { Cookie: cookie });
+  assert.deepEqual(JSON.parse(adminDetail.body), records[2]);
+  for (const query of ['id=missing', 'id=draft-secret', 'id=empty', 'id=unknown-status', 'id=', 'id=offer-1&id=draft-secret', 'id[x]=offer-1', 'id=%3Cscript%3E']) {
+    const { response, body } = await get('/articles.html?' + query, { Cookie: cookie });
+    assert.equal(response.status, 404, query);
+    assert.match(response.headers.get('x-robots-tag'), /noindex/);
+    assert.match(body, /name="robots" content="noindex, follow"/);
+    assert.match(body, /data-article-view="not-found"/);
+    assertNoPrivate(body);
+  }
+  const list = await get('/articles.html', { Cookie: cookie });
+  const sitemap = await get('/sitemap.xml', { Cookie: cookie });
+  assertNoPrivate(list.body);
+  assertNoPrivate(sitemap.body);
+});
+
+test('public API uses safe published-only projection without arbitrary private properties', async function () {
+  const { response, body } = await get('/api/articles');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('x-robots-tag'), /noindex/);
+  const items = JSON.parse(body);
+  assert.deepEqual(items.map(function (item) { return item.id; }), [unusualId, 'offer-1']);
+  assertNoPrivate(body);
+  assert.equal(items[0].image, '');
+  assert.equal(items[0].images.length, 1);
+  assert.equal((await get('/api/articles/draft-secret')).response.status, 404);
+});
+
+test('empty and unavailable catalog preserve marketing discovery without indexing an empty list', async function () {
+  try {
+    resetCatalog(records.filter(function (item) { return item.status !== 'published'; }));
+    let sitemap = await get('/sitemap.xml');
+    assert.equal((sitemap.body.match(/<url>/g) || []).length, 6);
+    assert.doesNotMatch(sitemap.body, /articles\.html/);
+    const empty = await get('/articles.html');
+    assert.equal(empty.response.status, 200);
+    assert.match(empty.response.headers.get('x-robots-tag'), /noindex/);
+    assert.match(empty.body, /暫無文章或優惠/);
+    fs.writeFileSync(catalog, '{broken private storage data');
+    sitemap = await get('/sitemap.xml');
+    assert.equal(sitemap.response.status, 200);
+    assert.equal((sitemap.body.match(/<url>/g) || []).length, 6);
+    assert.doesNotMatch(sitemap.body, /broken|private storage/);
+    for (const route of ['/articles.html', '/articles.html?id=offer-1']) {
+      const unavailable = await get(route);
+      assert.equal(unavailable.response.status, 503);
+      assert.match(unavailable.response.headers.get('x-robots-tag'), /noindex/);
+      assert.match(unavailable.body, /data-article-view="unavailable"/);
+      assert.doesNotMatch(unavailable.body, /broken|private storage/);
+    }
+  } finally { resetCatalog(); }
+});
+
+test('admin/API and all 404 responses carry noindex, without blocking marketing', async function () {
+  for (const route of ['/admin', '/admin/', '/admin/settings', '/api/health', '/api/auth/session', '/api', '/admin-does-not-exist', '/does-not-exist', '/not-found.html', '/data/articles.json']) {
+    const { response } = await get(route);
+    assert.match(response.headers.get('x-robots-tag'), /noindex/, route);
+  }
+  for (const route of seo.MARKETING_PATHS.concat(['/index.html'])) {
+    const { response } = await get(route);
+    assert.equal(response.status, 200, route);
+    assert.equal(response.headers.get('x-robots-tag'), null, route);
+  }
+});
