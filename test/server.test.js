@@ -154,3 +154,17 @@ test('草稿全文及原始資料不會公開，圖片會驗證內容及大小',
   oversized.append('image', new Blob([Buffer.alloc(3 * 1024 * 1024 + 1)], { type: 'image/png' }), 'big.png');
   assert.equal((await fetch(baseUrl + '/api/upload', { method: 'POST', headers: { Cookie: cookie }, body: oversized })).status, 400);
 });
+
+
+test('公開頁面的快取標記取決於內容，舊版標記會收到完整新版', async function () {
+  for (const route of ['/', '/index.html', '/faq.html']) {
+    const filename = route === '/' ? 'index.html' : route.slice(1);
+    const bytes = fs.readFileSync(path.join(__dirname, '..', filename));
+    const current = await fetch(baseUrl + route, { headers: { 'If-None-Match': 'W/"4201-1668f272800"' } });
+    assert.equal(current.status, 200);
+    assert.deepEqual(Buffer.from(await current.arrayBuffer()), bytes);
+    assert.match(current.headers.get('cache-control'), /no-cache/);
+    assert.equal(current.headers.get('etag'), app.get('etag fn')(bytes));
+    assert.equal(current.headers.get('last-modified'), null);
+  }
+});

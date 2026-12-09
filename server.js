@@ -59,10 +59,18 @@ app.use('/assets', express.static(path.join(__dirname, 'assets'), { dotfiles: 'd
 app.use('/css', express.static(path.join(__dirname, 'css'), { dotfiles: 'deny' }));
 app.use('/js', express.static(path.join(__dirname, 'js'), { dotfiles: 'deny' }));
 if (!IS_VERCEL) app.use('/uploads', express.static(UPLOAD_DIR, { dotfiles: 'deny' }));
-app.get('/', function (req, res) { res.sendFile(path.join(__dirname, 'index.html')); });
+// Deployment archives can preserve the same timestamp and size across content edits.
+// res.send computes its ETag from the actual bytes instead of filesystem metadata.
+function sendPublicPage(page, res, next) {
+  fs.readFile(path.join(__dirname, page), function (error, html) {
+    if (error) return next(error);
+    res.set('Cache-Control', 'public, no-cache').type('html').send(html);
+  });
+}
+app.get('/', function (req, res, next) { sendPublicPage('index.html', res, next); });
 app.get('/:page', function (req, res, next) {
   if (!publicFiles.has(req.params.page)) return next();
-  res.sendFile(path.join(__dirname, req.params.page));
+  sendPublicPage(req.params.page, res, next);
 });
 
 // ---- 後台登入 ----
