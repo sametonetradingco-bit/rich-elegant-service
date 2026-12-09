@@ -1,0 +1,141 @@
+/* Load after style.css, updates.css and any page-specific styles. */
+:root { --masthead-height: 76px; }
+html { scroll-padding-top: calc(var(--masthead-height) + 20px); }
+
+/* Never request the Traditional Chinese subset for English or Simplified UI. */
+html[lang="en"] {
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+html[lang="zh-Hans"] {
+  --font: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+.language-switch {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  font-family: system-ui, -apple-system, "PingFang HK", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.language-switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--text-mid);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.language-switch a:hover { background: var(--primary-ghost); color: var(--primary); }
+.language-switch a[aria-current="true"] {
+  color: var(--primary);
+  background: var(--primary-lighter);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+.language-switch a:focus-visible, .menu-toggle:focus-visible {
+  outline: 3px solid var(--accent-dark);
+  outline-offset: 2px;
+}
+.header-inner > .logo { min-width: 0; }
+.menu-toggle { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* A short second navigation row avoids squeezing the existing brand or labels. */
+@media (min-width: 1121px) {
+  :root { --masthead-height: 124px; }
+  .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 76px 48px;
+    height: var(--masthead-height);
+  }
+  .header-inner > .logo { grid-column: 1; grid-row: 1; justify-self: start; }
+  .language-switch { grid-column: 2; grid-row: 1; }
+  .main-nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-end; min-width: 0; }
+  .main-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+  .hero { padding-top: 210px; }
+  .page-banner { padding-top: 200px; }
+}
+@media (max-width: 1120px) {
+  .header-inner { gap: 12px; }
+  .language-switch { margin-left: auto; }
+  .main-nav {
+    top: var(--masthead-height);
+    max-height: calc(100vh - var(--masthead-height));
+    max-height: calc(100dvh - var(--masthead-height));
+    overscroll-behavior: contain;
+  }
+  .main-nav a { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (min-width: 601px) and (max-width: 768px) {
+  :root { --masthead-height: 68px; }
+}
+@media (max-width: 600px) {
+  :root { --masthead-height: 112px; }
+  .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-rows: 68px 44px;
+    column-gap: 8px;
+    row-gap: 0;
+    height: var(--masthead-height);
+  }
+  .header-inner > .logo { grid-column: 1; grid-row: 1; justify-self: start; }
+  .menu-toggle { grid-column: 2; grid-row: 1; }
+  .language-switch { grid-column: 1 / -1; grid-row: 2; justify-content: center; margin: 0; }
+  .language-switch a { padding-inline: 14px; }
+  .hero { padding-top: 156px; }
+  .page-banner { padding-top: 160px; }
+}
+.article-detail, .article-filters, #article-status, #article-list, section[id], #payment {
+  scroll-margin-top: calc(var(--masthead-height) + 20px);
+}
+/* This callout has an older inline scroll offset. */
+#payment { scroll-margin-top: calc(var(--masthead-height) + 20px) !important; }
+
+/* Localized copy may wrap; do not truncate service names, prices or actions. */
+html[lang="en"] body { line-height: 1.7; }
+html[lang="en"] :is(.hero-copy, .inspection-card, .card, .pricing-card, .step, .footer-col, .window-pricing-content),
+html[lang="zh-Hans"] :is(.hero-copy, .inspection-card, .card, .pricing-card, .step, .footer-col, .window-pricing-content) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[lang="en"] :is(.hero h1, .page-banner h1) { letter-spacing: -0.035em; line-height: 1.16; }
+html[lang="en"] .hero h1 { font-size: clamp(36px, 3.7vw, 54px); }
+html[lang="en"] :is(.hero-badge, .inspection-status, .pricing-badge, .pricing-card .minimum) { max-width: 100%; white-space: normal; }
+html[lang="en"] .hero-badge { letter-spacing: 0.025em; }
+html[lang="en"] .hero-badge::before { flex: 0 0 7px; }
+html[lang="en"] .inspection-card-header { flex-wrap: wrap; }
+html[lang="en"] .inspection-card-header > div { min-width: 0; flex: 1 1 170px; }
+html[lang="en"] .inspection-status { flex-shrink: 1; }
+html[lang="en"] .inspection-list > div { align-items: flex-start; }
+html[lang="en"] .hero-stat .label { line-height: 1.5; }
+html[lang="en"] .hero-stat .stat-detail { line-height: 1.65; }
+html[lang="en"] :is(.btn, .pricing-amount) { flex-wrap: wrap; }
+html[lang="en"] .btn { text-align: center; line-height: 1.5; max-width: 100%; }
+html[lang="en"] .pricing-amount { gap: 4px 0; }
+html[lang="en"] .pricing-amount .unit { white-space: normal; }
+html[lang="en"] .main-nav a { font-size: 13px; padding-inline: 9px; }
+html[lang="en"] .nav-cta { font-size: 13px !important; }
+html[lang="en"] .logo-text .zh { font-size: 16px; }
+html[lang="en"] .logo-text .en { white-space: normal; }
+html[lang="en"] .article-filters button,
+html[lang="zh-Hans"] .article-filters button { min-height: 44px; line-height: 1.5; }
+@media (max-width: 1120px) {
+  html[lang="en"] .main-nav a { font-size: 15px; padding: 12px 14px; }
+}
+@media (max-width: 768px) {
+  html[lang="en"] .hero h1 { font-size: clamp(30px, 8vw, 40px); line-height: 1.2; }
+  html[lang="en"] .page-banner h1 { font-size: clamp(28px, 7vw, 34px); }
+  html[lang="en"] .inspection-list { grid-template-columns: 1fr; }
+  html[lang="en"] .hero-stat { padding-right: 8px; }
+  html[lang="en"] .logo-text .zh { font-size: 14px; }
+  html[lang="en"] .logo-text .en { font-size: 8px; }
+  html[lang="en"] .pricing-card .pricing-amount .price { font-size: 46px; }
+}

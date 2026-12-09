@@ -11,6 +11,7 @@ const path = require('path');
 
 const { createArticleStorage } = require('./lib/article-storage');
 const seo = require('./lib/seo');
+const { getLocale } = require('./lib/locale');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const IS_VERCEL = process.env.VERCEL === '1' || process.env.VERCEL === 'true';
@@ -87,14 +88,16 @@ app.get('/sitemap.xml', asyncRoute(async function (req, res) {
   catch (_) { /* Keep the marketing sitemap available if the catalog is unavailable. */ }
   res.set('Cache-Control', 'public, no-cache').type('application/xml').send(seo.sitemapXml(articles));
 }));
-app.get('/articles.html', asyncRoute(async function (req, res) {
-  const template = await fs.promises.readFile(path.join(__dirname, 'articles.html'), 'utf8');
+app.get(['/articles.html', '/en/articles.html', '/zh-hans/articles.html'], asyncRoute(async function (req, res) {
+  const localeKey = req.path.toLowerCase().startsWith('/en/') ? 'en' : req.path.toLowerCase().startsWith('/zh-hans/') ? 'zh-hans' : 'zh-Hant';
+  const locale = getLocale(localeKey);
+  const template = await fs.promises.readFile(path.join(__dirname, locale.prefix.slice(1), 'articles.html'), 'utf8');
   let articles;
   try { articles = seo.publicArticles(await articleStorage.read()); }
   catch (_) {
     res.set('X-Robots-Tag', 'noindex, follow').set('Cache-Control', 'no-store');
     return res.status(503).type('html').send(seo.renderArticlesPage(template, [], {
-      unavailable: true, noindex: true, title: '文章暫時無法載入 | 雅博工程公司'
+      locale: localeKey, unavailable: true, noindex: true, title: locale.unavailableTitle
     }));
   }
   const hasId = Object.prototype.hasOwnProperty.call(req.query, 'id');
@@ -102,14 +105,32 @@ app.get('/articles.html', asyncRoute(async function (req, res) {
   const article = hasId && id ? articles.find(function (item) { return item.id === id; }) : null;
   const notFound = hasId && !article;
   const noindex = notFound || (!article && !articles.length);
+  // Localized editions translate site chrome, not editorial article bodies.
+  // Only real published records can redirect; never forward arbitrary query data.
+  if (article && locale.prefix) return res.set('Cache-Control', 'no-store').redirect(302, seo.articlePath(article.id));
   if (noindex) res.set('X-Robots-Tag', 'noindex, follow');
   res.set('Cache-Control', 'no-store').status(notFound ? 404 : 200).type('html').send(
     seo.renderArticlesPage(template, articles, {
-      article, notFound, noindex,
-      ...(notFound ? { title: '文章不存在或尚未發佈 | 雅博工程公司', description: '文章不存在或尚未發佈，請返回網誌查看已發佈文章。' } : {})
+      locale: localeKey, article, notFound, noindex,
+      ...(notFound ? { title: locale.notFoundTitle, description: locale.notFoundDescription } : {})
     })
   );
 }));
+app.get(['/en', '/zh-hans'], function (req, res, next) {
+  if (req.path.endsWith('/')) return next();
+  // Preserve query text, but normalize the directory for relative page links.
+  const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+  res.set('Cache-Control', 'public, no-cache').redirect(308, req.path + '/' + query);
+});
+app.get(['/en/', '/zh-hans/', '/en/:page', '/zh-hans/:page'], function (req, res, next) {
+  const page = req.params.page || 'index.html';
+  if (!publicFiles.has(page)) return next();
+  const locale = req.path.toLowerCase().startsWith('/en/') ? 'en' : 'zh-hans';
+  const file = locale + '/' + page;
+  if (!fs.existsSync(path.join(__dirname, file))) return next();
+  if (page === 'not-found.html') res.status(404).set('X-Robots-Tag', 'noindex, follow');
+  sendPublicPage(file, res, next);
+});
 app.get('/', function (req, res, next) { sendPublicPage('index.html', res, next); });
 app.get('/:page', function (req, res, next) {
   if (!publicFiles.has(req.params.page)) return next();
@@ -439,7 +460,14 @@ app.get('/admin/*', function (req, res) {
 });
 
 app.use(function (req, res) {
-  res.set('X-Robots-Tag', 'noindex, follow').status(404).sendFile(path.join(__dirname, 'not-found.html'));
+  res.set('X-Robots-Tag', 'noindex, follow').set('Cache-Control', 'no-store').status(404);
+  const match = req.path.toLowerCase().match(/^\/(en|zh-hans)(?:\/|$)/);
+  if (!match) return res.sendFile(path.join(__dirname, 'not-found.html'));
+  const locale = getLocale(match[1]);
+  const file = path.join(__dirname, match[1], 'not-found.html');
+  if (fs.existsSync(file)) return res.sendFile(file);
+  // Safe translated fallback until an optional checked-in 404 template exists.
+  return res.type('html').send('<!doctype html><html lang="' + locale.lang + '"><head><meta charset="UTF-8"><meta name="robots" content="noindex, follow"><title>' + seo.escapeHtml(locale.pageNotFound) + '</title></head><body><h1>' + seo.escapeHtml(locale.pageNotFound) + '</h1><a href="' + locale.prefix + '/">' + seo.escapeHtml(locale.home) + '</a></body></html>');
 });
 
 // ---- 錯誤處理 ----

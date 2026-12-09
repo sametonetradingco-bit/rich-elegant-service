@@ -7,6 +7,13 @@ document.documentElement.classList.add('js');
 
 document.addEventListener('DOMContentLoaded', function () {
 
+  const language = document.documentElement.lang.toLowerCase();
+  const menuLabels = language.indexOf('en') === 0
+    ? { open: 'Open menu', close: 'Close menu' }
+    : language.indexOf('zh-hans') === 0
+      ? { open: '打开菜单', close: '关闭菜单' }
+      : { open: '開啟選單', close: '關閉選單' };
+
   // ---- Mobile menu toggle ----
   const menuToggle = document.querySelector('.menu-toggle');
   const mainNav = document.querySelector('.main-nav');
@@ -14,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function setMenuState(isOpen) {
       mainNav.classList.toggle('open', isOpen);
       menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      menuToggle.setAttribute('aria-label', isOpen ? '關閉選單' : '開啟選單');
+      menuToggle.setAttribute('aria-label', isOpen ? menuLabels.close : menuLabels.open);
       document.body.classList.toggle('menu-open', isOpen);
 
       const spans = menuToggle.querySelectorAll('span');
@@ -42,6 +49,15 @@ document.addEventListener('DOMContentLoaded', function () {
         menuToggle.focus();
       }
     });
+
+    // The desktop menu must not inherit mobile scroll locking after a resize.
+    const compactMenu = window.matchMedia('(max-width: 1120px)');
+    function onMenuBreakpointChange() { setMenuState(false); }
+    if (compactMenu.addEventListener) {
+      compactMenu.addEventListener('change', onMenuBreakpointChange);
+    } else if (compactMenu.addListener) {
+      compactMenu.addListener(onMenuBreakpointChange);
+    }
   }
 
   // ---- Header scroll effect ----
@@ -94,11 +110,16 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ---- Active nav link ----
-  const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+  function pagePath(pathname) {
+    return pathname.replace(/\/index\.html$/, '/');
+  }
+  const currentPath = pagePath(window.location.pathname);
   document.querySelectorAll('.main-nav a').forEach(function (link) {
-    const href = link.getAttribute('href');
-    if (href === currentPage || (currentPage === 'index.html' && href === '/')) {
+    const destination = new URL(link.href, window.location.href);
+    if (destination.origin === window.location.origin && !destination.hash &&
+        pagePath(destination.pathname) === currentPath) {
       link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
     }
   });
 

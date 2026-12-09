@@ -3,7 +3,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 30,
-      "includeFiles": "{*.html,css/**,js/**,assets/**,data/articles.json,admin/index.html}"
+      "includeFiles": "{*.html,en/**,zh-hans/**,lib/**,css/**,js/**,assets/**,data/articles.json,admin/index.html}"
     }
   },
   "routes": [

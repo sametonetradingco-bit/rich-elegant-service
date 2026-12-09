@@ -69,8 +69,9 @@ test('valid escaped sitemap includes precisely marketing and substantive publish
   assert.match(response.headers.get('content-type'), /application\/xml/);
   assert.match(body, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
   const locations = Array.from(body.matchAll(/<loc>([^<]+)<\/loc>/g), function (match) { return match[1]; });
-  assert.deepEqual(locations, seo.MARKETING_PATHS.concat(['/articles.html', seo.articlePath(unusualId), seo.articlePath('offer-1')]).map(function (route) { return seo.escapeHtml(seo.CANONICAL_ORIGIN + route); }));
-  assert.equal((body.match(/<url>/g) || []).length, 9);
+  const marketing = ['', '/zh-hans', '/en'].flatMap(function (prefix) { return seo.MARKETING_PATHS.map(function (route) { return prefix + route; }); });
+  assert.deepEqual(locations, marketing.concat(['/articles.html', '/zh-hans/articles.html', '/en/articles.html', seo.articlePath(unusualId), seo.articlePath('offer-1')]).map(function (route) { return seo.escapeHtml(seo.CANONICAL_ORIGIN + route); }));
+  assert.equal((body.match(/<url>/g) || []).length, 23);
   assertNoPrivate(body);
   assert.doesNotMatch(body, /untrusted\.example|index\.html|admin|\/api\//);
 });
@@ -157,7 +158,7 @@ test('empty and unavailable catalog preserve marketing discovery without indexin
   try {
     resetCatalog(records.filter(function (item) { return item.status !== 'published'; }));
     let sitemap = await get('/sitemap.xml');
-    assert.equal((sitemap.body.match(/<url>/g) || []).length, 6);
+    assert.equal((sitemap.body.match(/<url>/g) || []).length, 18);
     assert.doesNotMatch(sitemap.body, /articles\.html/);
     const empty = await get('/articles.html');
     assert.equal(empty.response.status, 200);
@@ -166,7 +167,7 @@ test('empty and unavailable catalog preserve marketing discovery without indexin
     fs.writeFileSync(catalog, '{broken private storage data');
     sitemap = await get('/sitemap.xml');
     assert.equal(sitemap.response.status, 200);
-    assert.equal((sitemap.body.match(/<url>/g) || []).length, 6);
+    assert.equal((sitemap.body.match(/<url>/g) || []).length, 18);
     assert.doesNotMatch(sitemap.body, /broken|private storage/);
     for (const route of ['/articles.html', '/articles.html?id=offer-1']) {
       const unavailable = await get(route);
