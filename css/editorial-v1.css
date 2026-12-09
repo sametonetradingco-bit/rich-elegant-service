@@ -1,0 +1,7 @@
+.article-detail .article-copy { max-width: 43rem; margin-inline: auto; white-space: normal; }
+.article-copy p, .article-copy ul, .article-copy ol { margin-block: 0 1em; }
+.article-copy li + li { margin-top: .65em; }
+.article-copy ul, .article-copy ol { padding-inline-start: 1.7em; }
+.article-copy h3 { margin: 1.6em 0 .5em; color: var(--primary); }
+.article-copy a { color: var(--primary); text-decoration: underline; text-underline-offset: .18em; }
+.article-copy a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

@@ -183,5 +183,14 @@ test('localized unknown and private paths use translated noindex 404s; deploymen
   const config = JSON.parse(fs.readFileSync(path.join(repo, 'vercel.json'), 'utf8'));
   assert.ok(config.functions['api/index.js'].includeFiles.includes('en/**'));
   assert.ok(config.functions['api/index.js'].includeFiles.includes('zh-hans/**'));
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(repo, 'data/articles.json'), 'utf8')), []);
+  // The bundled catalog may seed published editorial pieces; it must never seed drafts or hidden fields.
+  assert.ok(config.functions['api/index.js'].includeFiles.includes('data/articles.json'));
+  const seed = JSON.parse(fs.readFileSync(path.join(repo, 'data/articles.json'), 'utf8'));
+  assert.ok(Array.isArray(seed));
+  assert.equal(seo.publicArticles(seed).length, seed.length);
+  const publicFields = new Set(['id', 'status', 'title', 'category', 'excerpt', 'date', 'image', 'images', 'content', 'createdAt']);
+  for (const entry of seed) {
+    assert.equal(entry.status, 'published');
+    assert.ok(Object.keys(entry).every(key => publicFields.has(key)));
+  }
 });
