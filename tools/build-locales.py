@@ -59,6 +59,17 @@ def decorate(raw, stem, lang):
 
 def localize(raw, stem, lang, lex):
     s=BeautifulSoup(raw,'html.parser'); s.html['lang']=lang
+    if lang == 'en' and stem == 'index':
+        # These headings are page-specific: other pages reuse some of the same Chinese text.
+        copy = json.loads((ROOT / 'locales/en-home-headings.json').read_text())
+        first, second = s.select('main h1 .hero-title-line')
+        first.string = copy['h1'][0]
+        first.insert_after(' ')
+        accent = s.new_tag('span', attrs={'class': 'highlight'})
+        accent.string = copy['h1'][1]
+        second.clear(); second.append(accent)
+        for heading in s.select('main h2'):
+            heading.string = copy['h2'][plain(heading.get_text(strip=True))]
     for node,attr,value in list(slots(s)):
         key=plain(value)
         if key not in lex or not lex[key].strip(): raise ValueError(f'{lang}: missing translation for {key!r}')
@@ -80,9 +91,7 @@ def localize(raw, stem, lang, lex):
     for n in s.select('meta[property="og:url"]'): n['content']=ORIGIN+url(stem,lang)
     for n in s.select('meta[property="og:locale"]'): n['content']={'en':'en_HK','zh-Hans':'zh_CN'}[lang]
     if lang=='en':
-        # The original hero splits a Chinese noun phrase across five adjacent inline nodes.
         if stem=='index':
-            line=s.select_one('.hero-title-line');line.clear();line.append('Home and window '); h=s.new_tag('span',attrs={'class':'highlight'});h.string='inspections';line.append(h)
             if s.select_one('.inspection-note strong'): s.select_one('.inspection-note strong').string='hours to receive your report after inspection'
         if s.select_one('.logo-text .zh'): s.select_one('.logo-text .zh').string='Rich Elegant'
         for n in s.find_all(string=True):

@@ -9,6 +9,17 @@ const pages = ['index','services','pricing','process','faq','about','articles'];
 const source = (code,name) => fs.readFileSync(path.join(root, editions[code].slice(1), name+'.html'), 'utf8');
 const route = (code,name) => editions[code] + (name === 'index' ? '/' : '/'+name+'.html');
 
+test('English homepage contains one local service H1 and its six section headings in the initial HTML', () => {
+  const html = source('en', 'index');
+  const copy = require('../locales/en-home-headings.json');
+  const headings = level => Array.from(html.matchAll(new RegExp(`<h${level}\\b[^>]*>([\\s\\S]*?)</h${level}>`, 'gi')),
+    ([,text]) => text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());
+  assert.deepEqual(headings(1), [copy.h1.join(' ')]);
+  assert.match(headings(1)[0], /residential property inspection in Hong Kong/i);
+  assert.deepEqual(headings(2), Object.values(copy.h2));
+  assert.equal(new Set(headings(2)).size, 6);
+});
+
 test('all public templates have reciprocal, page-specific language choices; the default stays Traditional Chinese', () => {
   for (const code of Object.keys(editions)) for (const name of pages) {
     const html = source(code,name);
