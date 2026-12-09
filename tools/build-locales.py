@@ -48,7 +48,8 @@ def switch(stem, lang):
 
 def decorate(raw, stem, lang):
     # Marked fragments allow builds to update the existing root pages without reformatting them.
-    head = '<!-- LANG-HEAD:BEGIN -->\n' + linkset(stem) + f'    <link rel="stylesheet" href="{CSS}" />\n<!-- LANG-HEAD:END -->\n'
+    css = '/css/languages.css?v=20261210-links' if (lang, stem) == ('en', 'index') else CSS
+    head = '<!-- LANG-HEAD:BEGIN -->\n' + linkset(stem) + f'    <link rel="stylesheet" href="{css}" />\n<!-- LANG-HEAD:END -->\n'
     raw = raw.replace('</head>', head + '</head>',1)
     nav = '<!-- LANG-SWITCH:BEGIN -->' + switch(stem, lang) + '<!-- LANG-SWITCH:END -->\n'
     if stem != 'not-found':
@@ -56,6 +57,37 @@ def decorate(raw, stem, lang):
     else:
         raw=raw.replace('</main>',nav+'</main>',1)
     return raw
+
+def english_home_links(s):
+    """Create real, keyboard-accessible anchors only on the English landing page."""
+    def link(href, text):
+        a = s.new_tag('a', href=href, attrs={'class': 'inspection-detail-link'})
+        a.string = text
+        return a
+
+    brand = s.select_one('header a.logo')
+    brand.img['alt'] = ''  # Brand text is already visible in the same home link.
+    brand['aria-label'] = 'Rich Elegant Service Co. homepage'
+    s.select_one('.hero-actions a[href="/en/services.html"]').string = 'Explore our property inspection services'
+
+    cards = {
+        'New-build inspection': [('new', 'New flat handover inspection')],
+        'Resale / renovation inspection': [('secondhand', 'Resale home inspection'), ('renovation', 'Renovation inspection')],
+        'Window inspection service': [('window', 'Window inspection service')],
+    }
+    service_url = url('services', 'en')
+    for original, targets in cards.items():
+        heading, = [h for h in s.select('main .card h3') if h.get_text(strip=True) == original]
+        heading.clear()
+        for i, (fragment, label) in enumerate(targets):
+            if i: heading.append(' / ')
+            heading.append(link(f'{service_url}#{fragment}', label))
+
+    question, = [q for q in s.select('#faq details summary') if q.get_text(strip=True) == 'How are home inspection fees calculated?']
+    answer = question.parent.select_one('.faq-answer-inner p')
+    answer.append(' ')
+    answer.append(link(url('pricing', 'en'), 'See home inspection fees and examples'))
+    answer.append('.')
 
 def localize(raw, stem, lang, lex):
     s=BeautifulSoup(raw,'html.parser'); s.html['lang']=lang
@@ -92,6 +124,7 @@ def localize(raw, stem, lang, lex):
     for n in s.select('meta[property="og:locale"]'): n['content']={'en':'en_HK','zh-Hans':'zh_CN'}[lang]
     if lang=='en':
         if stem=='index':
+            english_home_links(s)
             if s.select_one('.inspection-note strong'): s.select_one('.inspection-note strong').string='hours to receive your report after inspection'
         if s.select_one('.logo-text .zh'): s.select_one('.logo-text .zh').string='Rich Elegant'
         for n in s.find_all(string=True):

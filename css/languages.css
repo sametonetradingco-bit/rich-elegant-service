@@ -1,6 +1,8 @@
 /* Load after style.css, updates.css and any page-specific styles. */
 :root { --masthead-height: 76px; }
 html { scroll-padding-top: calc(var(--masthead-height) + 20px); }
+.inspection-detail-link { color: var(--primary); text-decoration: underline; text-underline-offset: 0.17em; }
+.inspection-detail-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* Never request the Traditional Chinese subset for English or Simplified UI. */
 html[lang="en"] {

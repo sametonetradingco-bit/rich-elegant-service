@@ -20,6 +20,23 @@ test('English homepage contains one local service H1 and its six section heading
   assert.equal(new Set(headings(2)).size, 6);
 });
 
+test('English homepage links each service card and the fee answer to the right English destination', () => {
+  const html = source('en','index');
+  const main = html.match(/<main\b[^>]*>([\s\S]+?)<\/main>/)[1];
+  const cards = main.match(/<div class="card-grid">([\s\S]+?)<\/section>/)[1];
+  const services = source('en','services');
+  for (const [id,label] of Object.entries({new:'New flat handover inspection',secondhand:'Resale home inspection',renovation:'Renovation inspection',window:'Window inspection service'})) {
+    assert.ok(cards.includes(`href="/en/services.html#${id}">${label}</a>`));
+    assert.ok(services.includes(`id="${id}"`));
+  }
+  const feeAnswer = main.match(/<summary>How are home inspection fees calculated\?<\/summary>([\s\S]*?)<\/details>/)[1];
+  assert.ok(feeAnswer.includes('href="/en/pricing.html">See home inspection fees and examples</a>'));
+  assert.ok(main.includes('href="/en/services.html">Explore our property inspection services</a>'));
+  assert.ok(main.includes('href="https://wa.me/85264127082">Book a home inspection now</a>'));
+  assert.match(html, /<header\b[\s\S]*?<a aria-label="Rich Elegant Service Co\. homepage" class="logo"[^>]*>[\s\S]*?<img alt=""[^>]*src="\/assets\/logo-icon.jpeg"/);
+  assert.match(html, /<footer\b[\s\S]*?<img alt="Rich Elegant Service Co\."/);
+});
+
 test('all public templates have reciprocal, page-specific language choices; the default stays Traditional Chinese', () => {
   for (const code of Object.keys(editions)) for (const name of pages) {
     const html = source(code,name);
