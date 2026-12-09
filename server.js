@@ -55,7 +55,14 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 // Serve only the public assets; data, source, tests and environment files remain private.
 const publicFiles = new Set(['index.html', 'services.html', 'pricing.html', 'process.html', 'articles.html', 'faq.html', 'about.html', 'not-found.html']);
-app.use('/assets', express.static(path.join(__dirname, 'assets'), { dotfiles: 'deny' }));
+app.use('/assets', express.static(path.join(__dirname, 'assets'), {
+  dotfiles: 'deny',
+  setHeaders: function (res, file) {
+    if (/^noto-tc-[a-f0-9]{12}\.woff2$/.test(path.basename(file))) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    }
+  }
+}));
 app.use('/css', express.static(path.join(__dirname, 'css'), { dotfiles: 'deny' }));
 app.use('/js', express.static(path.join(__dirname, 'js'), { dotfiles: 'deny' }));
 if (!IS_VERCEL) app.use('/uploads', express.static(UPLOAD_DIR, { dotfiles: 'deny' }));
