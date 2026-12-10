@@ -176,6 +176,9 @@ function setupMobileActionClearance() {
     nearby.clear();
     document.querySelectorAll(selector).forEach(function (el) {
       if (el === floating || floating.contains(el)) return;
+      // The full-bleed photo link covers the whole hero in landscape. Its centre
+      // still opens the photo; it must not hide the booking shortcut in the corner.
+      if (el.matches('a.fb-banner-link')) return;
       nearby.add(el);
       if (observer) observer.observe(el);
     });

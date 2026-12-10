@@ -38,6 +38,7 @@ function harness({ compact = true, intersection = true } = {}) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/main.js'), 'utf8'), context);
   function control(rect = { left: 260, right: 310, top: 500, bottom: 548, width: 50, height: 48 }) {
     const el = { isConnected: true, disabled: false, rect,
+      matches: selector => selector === 'a.fb-banner-link' && el.heroPhoto === true,
       getClientRects: () => el.hidden ? [] : [el.rect],
       getBoundingClientRect: () => { geometryReads++; return el.rect; }
     };
@@ -58,6 +59,13 @@ test('actual collision yields; measurable hidden footprint does not oscillate; c
   action.rect.top = 300; action.rect.bottom = 348;
   h.windowEvents.scroll(); h.flush(); assert.ok(!h.styles.has('is-yielding'));
   assert.equal(h.pending(), 0, 'no steady-state polling');
+});
+
+test('full-bleed photo and floating booking shortcut coexist; a separate overlapping action still wins', () => {
+  const h = harness(), photo = h.control(); photo.heroPhoto = true;
+  h.start(); h.flush(); assert.ok(!h.styles.has('is-yielding'));
+  h.control(); h.mutation([{ type: 'childList', target: {} }]); h.flush();
+  assert.ok(h.styles.has('is-yielding'));
 });
 
 test('scroll bursts coalesce; observer ledger excludes offscreen controls', () => {
