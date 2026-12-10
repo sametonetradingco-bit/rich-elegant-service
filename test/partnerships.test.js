@@ -8,22 +8,68 @@ const editions = [
   { directory: '', label: '尋求合作', collaboration: /合作/, audiences: [/地產|代理/, /清潔/, /滅蟲|除蟲/, /搬運|搬屋|搬家/, /維修|修繕|執修/, /防水|防漏/],
     incoming: /(?:歡迎|可以)[^。]*雅博[^。]*(?:聯絡方法|聯絡資料|轉介)/,
     outgoing: /(?:雅博|我們|我哋)[^。]*(?:轉介|介紹|推薦)[^。]*(?:夥伴|服務商|你嘅服務)/,
-    choice: /(?:客戶|客人)[^。]*(?:選擇|自行決定|自己決定)/, consent: /同意/, independent: /獨立[^。]*報告|報告[^。]*獨立/ },
+    choice: /(?:客戶|客人)[^。]*(?:選擇|自行決定|自己決定)/, consent: /同意/, independent: /獨立[^。]*報告|報告[^。]*獨立/,
+    learning: /學|了解|認識|入行/, inspection: /驗樓|驗房|檢驗/, referral: /轉介|介紹|推薦/ },
   { directory: 'zh-hans', label: '寻求合作', collaboration: /合作/, audiences: [/地产|代理|房产中介/, /清洁/, /灭虫|除虫|虫害防治/, /搬运|搬屋|搬家/, /维修|修缮/, /防水/],
     incoming: /(?:欢迎|可以)[^。]*雅博[^。]*(?:联系方式|联系信息|转介)/,
     outgoing: /(?:雅博|我们)[^。]*(?:转介|介绍|推荐)[^。]*(?:伙伴|服务商|你的团队)/,
-    choice: /(?:客户|客人)[\s\S]*?(?:选择|自行决定)/, consent: /同意/, independent: /独立[\s\S]*?报告|报告[\s\S]*?独立/ },
+    choice: /(?:客户|客人)[\s\S]*?(?:选择|自行决定)/, consent: /同意/, independent: /独立[\s\S]*?报告|报告[\s\S]*?独立/,
+    learning: /学|了解|认识|入行/, inspection: /验楼|验房|检验/, referral: /转介|介绍|推荐/ },
   { directory: 'en', label: 'Partnerships', collaboration: /collaborat|partner/i,
     audiences: [/agents?/i, /clean/i, /pest/i, /mov(?:er|ing|al)/i, /repair/i, /waterproof/i],
     incoming: /(?:client|customer)[^.]*inspection[^.]*pass on our contact details/i,
     outgoing: /(?:we|Rich Elegant)[^.]*(?:refer|introduc)[^.]*(?:partners?|providers?|your team)/i,
     choice: /(?:clients?|customers?)[\s\S]*?(?:choos|choice|decid|select)/i, consent: /consent|permission|agree/i,
-    independent: /independent[\s\S]*?reports?|reports?[\s\S]*?independent/i },
+    independent: /independent[\s\S]*?reports?|reports?[\s\S]*?independent/i,
+    learning: /learn|train|enter(?:ing)?\s+(?:the\s+)?(?:trade|profession|industry)|becom(?:e|ing)\s+(?:an?\s+)?(?:home\s+)?inspector/i,
+    inspection: /inspect/i, referral: /refer|introduc|recommend/i },
 ];
 const source = edition => fs.readFileSync(path.join(root, edition.directory, 'about.html'), 'utf8');
 const attr = (raw, name) => raw.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'))?.slice(1).find(value => value !== undefined);
+const hasAttr = (raw, name) => new RegExp(`(?:^|\\s)${name}(?=\\s|=|$)`, 'i').test(raw);
 const text = markup => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const anchors = markup => [...markup.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)];
+const whatsappLinks = markup => anchors(markup).filter(([, attrs]) => /^https:\/\/wa\.me\//i.test(attr(attrs, 'href') || ''));
+
+// Match balanced tags so nested layout divs do not truncate the FAQ or hide misplaced CTAs.
+const elementById = (markup, tag, id) => {
+  const tokens = [...markup.matchAll(new RegExp(`<(/?)${tag}\\b([^>]*)>`, 'gi'))];
+  const start = tokens.findIndex(([, closing, attrs]) => !closing && attr(attrs, 'id') === id);
+  assert.notEqual(start, -1, `${id} belongs to a native ${tag} element`);
+  let depth = 0;
+  for (let index = start; index < tokens.length; index += 1) {
+    depth += tokens[index][1] ? -1 : 1;
+    if (depth === 0) {
+      const opening = tokens[start];
+      const closing = tokens[index];
+      return { attrs: opening[2], index: opening.index,
+        inner: markup.slice(opening.index + opening[0].length, closing.index) };
+    }
+  }
+  assert.fail(`${id} has a closing ${tag} tag`);
+};
+const partnerships = edition => elementById(source(edition), 'section', 'partnerships').inner;
+const faqIn = section => elementById(section, 'div', 'partnership-faq');
+const localized = (copy, edition, role) => {
+  if (edition.directory === 'en') assert.doesNotMatch(copy, /[\u3400-\u9fff]/, `English ${role} is localized`);
+  if (edition.directory === '') assert.doesNotMatch(copy, /寻|们|转|验|产|洁|维|学|欢|联|识/, `Traditional ${role} is not Simplified Chinese`);
+  if (edition.directory === 'zh-hans') assert.doesNotMatch(copy, /尋|們|轉|驗|產|潔|維|學|歡|聯|識/, `Simplified ${role} is not Traditional Chinese`);
+};
+const whatsappMessage = (link, edition, role) => {
+  assert.ok(link, `${role} WhatsApp action exists`);
+  const [, attrs, label] = link;
+  const url = new URL(attr(attrs, 'href').replace(/&amp;/g, '&'));
+  assert.equal(url.origin, 'https://wa.me', `${role} uses the WhatsApp host`);
+  assert.equal(url.pathname, '/85291843154', `${role} uses the existing Hong Kong phone number`);
+  assert.equal(url.hash, '', `${role} has no fragment`);
+  assert.deepEqual([...url.searchParams.keys()], ['text'], `${role} action has just its own prefill`);
+  const prefill = url.searchParams.get('text');
+  assert.ok(prefill?.trim(), `${role} prefill is not empty`);
+  assert.ok(text(label), `${role} WhatsApp action has visible link text`);
+  localized(prefill, edition, `${role} prefill`);
+  localized(text(label), edition, `${role} link text`);
+  return prefill;
+};
 
 for (const edition of editions) {
   const filename = path.join(edition.directory, 'about.html');
@@ -41,52 +87,95 @@ for (const edition of editions) {
     assert.equal(text(links[3][2].replace(/<span\b[^>]*>[\s\S]*?<\/span>/i, '')), edition.label);
   });
 
-  test(`${filename}: unique Partnerships section explains reciprocal referrals and client safeguards`, () => {
+  test(`${filename}: unique Partnerships section preserves reciprocal referrals and safeguards before the FAQ`, () => {
     const html = source(edition);
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main\s*>/i);
     assert.ok(main, 'About main landmark remains');
     assert.equal([...html.matchAll(/<[a-z][a-z0-9:-]*\b([^>]*)>/gi)].filter(([, attrs]) => attr(attrs, 'id') === 'partnerships').length, 1, 'fragment ID is unique in the whole document');
-    const sections = [...main[1].matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section\s*>/gi)]
-      .filter(([, attrs]) => attr(attrs, 'id') === 'partnerships');
-    assert.equal(sections.length, 1, 'fragment belongs to a real main-content section, not a dummy anchor');
-    const section = sections[0][2];
+    const section = elementById(main[1], 'section', 'partnerships').inner;
+    assert.doesNotMatch(section, /<\/?section\b/i, 'partnerships contains no nested section tags');
     const headings = [...section.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2\s*>/gi)];
-    assert.deepEqual(headings.map(([, inner]) => text(inner)), [edition.label]);
-    const copy = text(section);
-    for (const audience of edition.audiences) assert.match(copy, audience, 'invitation names each intended partner audience');
-    assert.match(copy, edition.incoming, 'partners can introduce clients to the inspection service');
-    assert.match(copy, edition.outgoing, 'the inspection service can introduce clients to partners');
-    assert.match(copy, edition.choice, 'clients retain choice');
-    assert.match(copy, edition.consent, 'referrals require consent');
-    assert.match(copy, edition.independent, 'inspection reports remain independent');
+    assert.deepEqual(headings.map(([, inner]) => text(inner)), [edition.label], 'existing H2 remains unchanged and is not duplicated by the FAQ');
+    const faq = faqIn(section);
+    const original = section.slice(0, faq.index);
+    const copy = text(original);
+    for (const audience of edition.audiences) assert.match(copy, audience, 'original invitation names each intended partner audience before the FAQ');
+    assert.match(copy, edition.incoming, 'partners can introduce clients to the inspection service before the FAQ');
+    assert.match(copy, edition.outgoing, 'the inspection service can introduce clients to partners before the FAQ');
+    assert.match(copy, edition.choice, 'original copy retains client choice');
+    assert.match(copy, edition.consent, 'original copy retains consent for referrals');
+    assert.match(copy, edition.independent, 'original copy retains independent inspection reports');
     assert.ok(main[1].includes('id="contact"'), 'existing contact section is retained');
 
-    const whatsappLinks = anchors(section).filter(([, attrs]) => /^https:\/\/wa\.me\//.test(attr(attrs, 'href') || ''));
-    assert.equal(whatsappLinks.length, 1, 'one dedicated WhatsApp collaboration action in the section');
-    const [, attrs, label] = whatsappLinks[0];
-    const url = new URL(attr(attrs, 'href').replace(/&amp;/g, '&'));
-    assert.equal(url.origin, 'https://wa.me');
-    assert.equal(url.pathname, '/85291843154');
-    assert.equal(url.hash, '');
-    assert.deepEqual([...url.searchParams.keys()], ['text'], 'dedicated action has just the collaboration prefill');
-    const prefill = url.searchParams.get('text');
-    assert.ok(prefill?.trim(), 'collaboration prefill is not empty');
-    assert.match(prefill, edition.collaboration, 'prefill concerns collaboration, not a generic booking');
-    assert.ok(text(label), 'WhatsApp action has visible link text');
-    if (edition.directory === 'en') assert.doesNotMatch(prefill, /[\u3400-\u9fff]/, 'English collaboration prefill is localized');
-    if (edition.directory === '') assert.doesNotMatch(prefill, /寻|们|转|验|产|洁|维/, 'Traditional prefill is not Simplified Chinese');
-    if (edition.directory === 'zh-hans') assert.doesNotMatch(prefill, /尋|們|轉|驗|產|潔|維/, 'Simplified prefill is not Traditional Chinese');
+    const links = whatsappLinks(section);
+    assert.equal(links.length, 2, 'section has separate referral and learning WhatsApp actions');
+    const originalLinks = whatsappLinks(original);
+    assert.equal(originalLinks.length, 1, 'original referral CTA stays before the new FAQ');
+    assert.equal(links[0][0], originalLinks[0][0], 'the first section-wide WhatsApp action is still the original referral CTA');
+    const referral = whatsappMessage(links[0], edition, 'referral');
+    assert.match(referral, edition.collaboration, 'original prefill concerns collaboration, not a generic booking');
+    assert.match(referral, edition.referral, 'original prefill retains its referral role');
+    assert.match(text(links[0][2]), edition.collaboration, 'original CTA still visibly offers collaboration');
+    const learningLinks = whatsappLinks(faq.inner);
+    assert.equal(learningLinks.length, 1, 'the new FAQ supplies only the learning action');
+    assert.equal(links[1][0], learningLinks[0][0], 'the second section-wide WhatsApp action is the FAQ learning CTA');
+    const learning = whatsappMessage(links[1], edition, 'learning');
+    assert.match(learning, edition.learning, 'learning prefill expresses interest in learning or entering the trade');
+    assert.match(learning, edition.inspection, 'learning prefill concerns inspection');
+    assert.notEqual(learning, referral, 'learning and referral actions have distinct prefilled messages');
+  });
+
+  test(`${filename}: FAQ has a localized H3 and five native questions, with only the first answer initially open`, () => {
+    const html = source(edition);
+    assert.equal([...html.matchAll(/<[a-z][a-z0-9:-]*\b([^>]*)>/gi)].filter(([, attrs]) => attr(attrs, 'id') === 'partnership-faq').length, 1, 'FAQ fragment ID is unique in the whole document');
+    const faq = faqIn(partnerships(edition));
+    const headings = [...faq.inner.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3\s*>/gi)];
+    assert.equal(headings.length, 1, 'FAQ adds one H3 instead of replacing the section H2');
+    assert.ok(text(headings[0][1]), 'FAQ heading has visible text');
+    localized(text(headings[0][1]), edition, 'FAQ heading');
+    const items = [...faq.inner.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details\s*>/gi)];
+    assert.equal(items.length, 5, 'FAQ contains exactly five native details elements');
+    assert.equal([...faq.inner.matchAll(/<details\b/gi)].length, 5, 'FAQ questions are not nested details');
+    assert.ok(headings[0].index < items[0].index, 'FAQ heading precedes its questions');
+    items.forEach(([, attrs, inner], index) => {
+      assert.equal(hasAttr(attrs, 'open'), index === 0, `question ${index + 1} has the intended initial disclosure state`);
+      assert.doesNotMatch(inner, /<details\b/i, 'questions are not nested');
+      const summaries = [...inner.matchAll(/<summary\b[^>]*>([\s\S]*?)<\/summary\s*>/gi)];
+      assert.equal(summaries.length, 1, `question ${index + 1} has one native summary`);
+      assert.match(inner, /^\s*<summary\b/i, 'summary is the first child of each details element');
+      assert.ok(text(summaries[0][1]), 'question summary has visible text');
+      const answers = [...inner.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)];
+      assert.ok(answers.length >= 1, `question ${index + 1} has an answer paragraph`);
+      for (const answer of answers) {
+        assert.ok(answer.index > summaries[0].index + summaries[0][0].length - 1, 'answer paragraphs follow the summary');
+        assert.ok(text(answer[1]), 'answer paragraphs are not empty');
+      }
+      localized(text(inner), edition, `FAQ question ${index + 1}`);
+      if (index === 0) {
+        const answer = answers.map(([, paragraph]) => paragraph).join(' ');
+        assert.match(text(answer), edition.learning, 'first answer invites readers interested in learning');
+        assert.match(text(answer), edition.inspection, 'first answer discusses inspection');
+        const links = whatsappLinks(answer);
+        assert.equal(links.length, 1, 'learning WhatsApp link is inside an answer paragraph of the first item');
+        assert.equal(whatsappLinks(inner).length, 1, 'learning link is not duplicated in the first summary or elsewhere in the first item');
+        assert.match(text(links[0][2]), edition.learning, 'learning CTA visibly distinguishes itself from referral collaboration');
+        whatsappMessage(links[0], edition, 'first-answer learning');
+      } else {
+        assert.equal(whatsappLinks(inner).length, 0, 'later answers do not duplicate or relocate the learning CTA');
+      }
+    });
   });
 }
 
-test('collaboration WhatsApp prefills are distinct across all three locales', () => {
-  const messages = editions.map(edition => {
-    const section = [...source(edition).matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section\s*>/gi)]
-      .find(([, attrs]) => attr(attrs, 'id') === 'partnerships');
-    assert.ok(section, `${edition.directory || 'Traditional'}: partnerships section exists`);
-    const link = anchors(section[2]).find(([, attrs]) => /^https:\/\/wa\.me\//.test(attr(attrs, 'href') || ''));
-    assert.ok(link, 'dedicated collaboration action exists');
-    return new URL(attr(link[1], 'href').replace(/&amp;/g, '&')).searchParams.get('text');
+for (const role of ['referral', 'learning']) {
+  test(`${role} WhatsApp prefills are distinct across all three locales`, () => {
+    const messages = editions.map(edition => {
+      const section = partnerships(edition);
+      const faq = faqIn(section);
+      const links = whatsappLinks(role === 'referral' ? section.slice(0, faq.index) : faq.inner);
+      assert.equal(links.length, 1, `${edition.directory || 'Traditional'}: dedicated ${role} action exists`);
+      return whatsappMessage(links[0], edition, role);
+    });
+    assert.equal(new Set(messages).size, 3, `each locale supplies its own ${role} message`);
   });
-  assert.equal(new Set(messages).size, 3, 'each locale supplies its own collaboration message');
-});
+}
