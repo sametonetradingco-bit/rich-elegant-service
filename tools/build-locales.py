@@ -13,7 +13,7 @@ from home_cases import render_home_experiences
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://website-virid-eta-qxoixeg218.vercel.app'
-PAGES = ('index', 'services', 'pricing', 'process', 'faq', 'about', 'articles', 'not-found')
+PAGES = ('index', 'services', 'pricing', 'process', 'faq', 'about', 'partnerships', 'articles', 'not-found')
 LANGS = {'zh-Hant': ('', '繁體中文', '選擇語言'), 'en': ('/en', 'English', 'Choose language'), 'zh-Hans': ('/zh-hans', '简体中文', '选择语言')}
 HAN = re.compile(r'[\u3400-\u9fff]')
 ATTRS = ('aria-label', 'alt', 'title', 'placeholder', 'content')

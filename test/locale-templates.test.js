@@ -5,7 +5,7 @@ const path = require('node:path');
 const { CANONICAL_ORIGIN } = require('../lib/seo');
 const root = path.join(__dirname, '..');
 const editions = { 'zh-Hant':'', en:'/en', 'zh-Hans':'/zh-hans' };
-const pages = ['index','services','pricing','process','faq','about','articles'];
+const pages = ['index','services','pricing','process','faq','about','partnerships','articles'];
 const source = (code,name) => fs.readFileSync(path.join(root, editions[code].slice(1), name+'.html'), 'utf8');
 const route = (code,name) => editions[code] + (name === 'index' ? '/' : '/'+name+'.html');
 const homeCases = JSON.parse(fs.readFileSync(path.join(root, 'data/home-cases.json'), 'utf8'));
@@ -139,9 +139,9 @@ for (const code of Object.keys(editions)) {
       return url.pathname + url.hash;
     }), [route(code, 'index'), route(code, 'services'), `${route(code, 'index')}#why-choose-us`,
       ...['pricing', 'process', 'articles', 'faq', 'about'].map(page => route(code, page)),
-      `${route(code, 'about')}#partnerships`,
+      route(code, 'partnerships'),
       `${route(code, 'about')}#contact`],
-    'header navigation includes localized partnerships before the unchanged about-page contact action');
+    'header navigation includes localized partnerships page before the unchanged about-page contact action');
     const whatsapp = 'https://wa.me/85291843154';
     for (const [markup, name] of [[section('cta-section'), 'btn-whatsapp'], [html, 'whatsapp-float']]) {
       const matches = links(markup).filter(([, raw]) => hasClass(raw, name));

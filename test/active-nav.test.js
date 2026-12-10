@@ -11,7 +11,7 @@ function navAt(prefix, pathAndHash) {
   const windowEvents = {}, documentEvents = {};
   const location = new URL(home + pathAndHash, origin);
   const links = [home, home + 'services.html', home + '#why-choose-us',
-    home + 'about.html', home + 'about.html#partnerships', home + 'about.html#contact'].map((href, i) => {
+    home + 'about.html', home + 'partnerships.html', home + 'about.html#contact'].map((href, i) => {
     const a = new URL(href, origin);
     a.active = i === 0; a.current = a.active ? 'page' : null;
     a.classList = { toggle: (_, flag) => { a.active = flag; } };
@@ -41,13 +41,9 @@ for (const prefix of ['', '/en', '/zh-hans']) {
     navAt(prefix, '#why-choose-us').expect(2, 'location');
     navAt(prefix, 'services.html#supervision').expect(1, 'page');
   });
-  test(`Main navigation gives Partnerships its own current marker without selecting the booking CTA in ${prefix || '/'}`, () => {
+  test(`Main navigation gives Partnerships its own page marker without selecting the booking CTA in ${prefix || '/'}`, () => {
+    navAt(prefix, 'partnerships.html').expect(4, 'page');
     const n = navAt(prefix, 'about.html'); n.expect(3, 'page');
-    n.location.hash = 'partnerships'; n.events.hashchange(); n.expect(4, 'location');
-    n.location.hash = 'contact'; n.events.hashchange(); n.expect(3, 'page');
-    n.location.hash = 'partnerships'; n.events.pageshow(); n.expect(4, 'location');
-    n.location.hash = ''; n.events.hashchange(); n.expect(3, 'page');
-    navAt(prefix, 'about.html#partnerships').expect(4, 'location');
     navAt(prefix, 'about.html#contact').expect(3, 'page');
     navAt(prefix, 'about.html#coverage').expect(3, 'page');
   });

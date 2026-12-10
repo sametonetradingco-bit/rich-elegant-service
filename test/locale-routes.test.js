@@ -76,7 +76,7 @@ function assertBenefitsNavigation(body, prefix, route) {
   assert.deepEqual(destinations, [
     prefix + '/', prefix + '/services.html', prefix + '/#why-choose-us',
     ...['pricing', 'process', 'articles', 'faq', 'about'].map(page => prefix + '/' + page + '.html'),
-    prefix + '/about.html#partnerships',
+    prefix + '/partnerships.html',
     prefix + '/about.html#contact',
   ], `${route}: served header preserves all ten destinations and their order`);
   assert.equal(urls[2].origin, current.origin, `${route}: benefits stays on this site`);
@@ -86,7 +86,7 @@ function assertBenefitsNavigation(body, prefix, route) {
   assert.equal(partnerships.length, 1, `${route}: exactly one localized partnerships link`);
   assert.equal(anchors.indexOf(partnerships[0]), 8, `${route}: partnerships is between About and booking`);
   assert.equal(urls[8].origin, current.origin, `${route}: partnerships stays on this site`);
-  assert.equal(urls[8].search, '', `${route}: partnerships links to a clean About fragment`);
+  assert.equal(urls[8].search, '', `${route}: partnerships links to a clean dedicated page`);
 }
 
 test('all served normal templates and original article details retain localized benefits navigation', async function () {
@@ -213,7 +213,7 @@ test('localized empty lists stay 200/noindex and catalog failure stays translate
   try {
     reset([]);
     const sitemap = await get('/sitemap.xml');
-    assert.equal((sitemap.body.match(/<url>/g) || []).length, 18);
+    assert.equal((sitemap.body.match(/<url>/g) || []).length, 21);
     assert.doesNotMatch(sitemap.body, /articles\.html/);
     for (const key of ['en', 'zh-hans']) {
       const locale = getLocale(key);

@@ -42,7 +42,8 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
     const about=file(prefix+'about.html');
     const banner=about.match(/<section\b[^>]*class="[^"]*page-banner[^"]*"[^>]*>([\s\S]*?)<\/section>/);
     assert.ok(banner); assert.doesNotMatch(banner[1],/class="[^"]*\bfb-index\b/);
-    for(const id of ['company','coverage','contact','partnerships']) assert.equal((about.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
+    for(const id of ['company','coverage','contact']) assert.equal((about.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
+    assert.doesNotMatch(about,/id="partnerships"/);
   });
 }
 test('supplied inspection photo is a responsive, lightweight local WebP asset and never loaded by admin',()=>{

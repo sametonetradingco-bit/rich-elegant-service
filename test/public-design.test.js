@@ -9,7 +9,7 @@ const editions = [
   { code: 'en', directory: 'en', prefix: '/en', label: 'English', native: /English/ },
   { code: 'zh-Hans', directory: 'zh-hans', prefix: '/zh-hans', label: '简体中文', native: /简体/ },
 ];
-const pages = ['index', 'services', 'about', 'pricing', 'faq', 'process', 'articles', 'not-found'];
+const pages = ['index', 'services', 'about', 'partnerships', 'pricing', 'faq', 'process', 'articles', 'not-found'];
 const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 
 // A small source-HTML tree keeps containment assertions independent of indentation,
@@ -99,7 +99,7 @@ for (const edition of editions) for (const page of pages) {
     assert.deepEqual(urls.map(url => url.pathname + url.hash), [
       home, destination(edition, 'services'), home + '#why-choose-us',
       ...['pricing', 'process', 'articles', 'faq', 'about'].map(name => destination(edition, name)),
-      destination(edition, 'about') + '#partnerships',
+      destination(edition, 'partnerships'),
       destination(edition, 'about') + '#contact',
     ], 'all ten navigation destinations preserve the existing order, with partnerships between About and booking');
     const benefits = one(links.filter(link => normalizedText(link) === benefitsLabels[edition.code]), 'one localized benefits link');
@@ -110,11 +110,11 @@ for (const edition of editions) for (const page of pages) {
     if (page !== 'index') assert.ok(!benefits.attrs.href.startsWith('#'), 'inner pages navigate back to the localized homepage');
     const partnerships = one(links.filter(link => normalizedText(link) === partnershipsLabels[edition.code]), 'one localized partnerships link');
     assert.equal(links.indexOf(partnerships), 8, 'partnerships immediately follows the separate About page link');
-    assert.equal(partnerships.attrs.href, edition.prefix ? `${edition.prefix}/about.html#partnerships` : 'about.html#partnerships', 'literal canonical locale href, including on About itself');
+    assert.equal(partnerships.attrs.href, edition.prefix ? `${edition.prefix}/partnerships.html` : 'partnerships.html', 'literal canonical locale href, including on the partnerships page itself');
     assert.equal(urls[8].origin, current.origin, 'partnerships stays on this site');
     assert.equal(urls[8].search, '', 'partnerships has no query parameters');
     assert.equal(partnerships.attrs.onclick, undefined, 'partnerships is a native link');
-    assert.ok(!hasClass(partnerships, 'nav-cta'), 'partnerships is a section tab, not the booking action');
+    assert.ok(!hasClass(partnerships, 'nav-cta'), 'partnerships is a page link, not the booking action');
     assert.ok(hasClass(links[9], 'nav-cta'), 'booking remains the final contact action');
   });
 

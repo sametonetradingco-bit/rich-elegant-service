@@ -5,17 +5,17 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const editions = [
-  { directory: '', label: '尋求合作', collaboration: /合作/, audiences: [/地產|代理/, /清潔/, /滅蟲|除蟲/, /搬運|搬屋|搬家/, /維修|修繕|執修/, /防水|防漏/],
+  { directory: '', label: '尋求合作', sectionHeading: '合作對象及安排', collaboration: /合作/, audiences: [/地產|代理/, /清潔/, /滅蟲|除蟲/, /搬運|搬屋|搬家/, /維修|修繕|執修/, /防水|防漏/],
     incoming: /(?:歡迎|可以)[^。]*雅博[^。]*(?:聯絡方法|聯絡資料|轉介)/,
     outgoing: /(?:雅博|我們|我哋)[^。]*(?:轉介|介紹|推薦)[^。]*(?:夥伴|服務商|你嘅服務)/,
     choice: /(?:客戶|客人)[^。]*(?:選擇|自行決定|自己決定)/, consent: /同意/, independent: /獨立[^。]*報告|報告[^。]*獨立/,
     learning: /學|了解|認識|入行/, inspection: /驗樓|驗房|檢驗/, referral: /轉介|介紹|推薦/ },
-  { directory: 'zh-hans', label: '寻求合作', collaboration: /合作/, audiences: [/地产|代理|房产中介/, /清洁/, /灭虫|除虫|虫害防治/, /搬运|搬屋|搬家/, /维修|修缮/, /防水/],
+  { directory: 'zh-hans', label: '寻求合作', sectionHeading: '合作对象及安排', collaboration: /合作/, audiences: [/地产|代理|房产中介/, /清洁/, /灭虫|除虫|虫害防治/, /搬运|搬屋|搬家/, /维修|修缮/, /防水/],
     incoming: /(?:欢迎|可以)[^。]*雅博[^。]*(?:联系方式|联系信息|转介)/,
     outgoing: /(?:雅博|我们)[^。]*(?:转介|介绍|推荐)[^。]*(?:伙伴|服务商|你的团队)/,
     choice: /(?:客户|客人)[\s\S]*?(?:选择|自行决定)/, consent: /同意/, independent: /独立[\s\S]*?报告|报告[\s\S]*?独立/,
     learning: /学|了解|认识|入行/, inspection: /验楼|验房|检验/, referral: /转介|介绍|推荐/ },
-  { directory: 'en', label: 'Partnerships', collaboration: /collaborat|partner/i,
+  { directory: 'en', label: 'Partnerships', sectionHeading: 'Who we work with and how', collaboration: /collaborat|partner/i,
     audiences: [/agents?/i, /clean/i, /pest/i, /mov(?:er|ing|al)/i, /repair/i, /waterproof/i],
     incoming: /(?:client|customer)[^.]*inspection[^.]*pass on our contact details/i,
     outgoing: /(?:we|Rich Elegant)[^.]*(?:refer|introduc)[^.]*(?:partners?|providers?|your team)/i,
@@ -24,7 +24,8 @@ const editions = [
     learning: /learn|train|enter(?:ing)?\s+(?:the\s+)?(?:trade|profession|industry)|becom(?:e|ing)\s+(?:an?\s+)?(?:home\s+)?inspector/i,
     inspection: /inspect/i, referral: /refer|introduc|recommend/i },
 ];
-const source = edition => fs.readFileSync(path.join(root, edition.directory, 'about.html'), 'utf8');
+const source = edition => fs.readFileSync(path.join(root, edition.directory, 'partnerships.html'), 'utf8');
+const aboutSource = edition => fs.readFileSync(path.join(root, edition.directory, 'about.html'), 'utf8');
 const attr = (raw, name) => raw.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'))?.slice(1).find(value => value !== undefined);
 const hasAttr = (raw, name) => new RegExp(`(?:^|\\s)${name}(?=\\s|=|$)`, 'i').test(raw);
 const text = markup => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -72,25 +73,27 @@ const whatsappMessage = (link, edition, role) => {
 };
 
 for (const edition of editions) {
-  const filename = path.join(edition.directory, 'about.html');
-  test(`${filename}: About banner keeps its title and tagline without the chapter index`, () => {
+  const filename = path.join(edition.directory, 'partnerships.html');
+  test(`${filename}: dedicated partnerships page has its own localized title`, () => {
     const html = source(edition);
     const banner = [...html.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section\s*>/gi)]
       .find(([, attrs]) => (attr(attrs, 'class') || '').split(/\s+/).includes('page-banner'));
-    assert.ok(banner, 'existing About banner remains');
-    assert.match(banner[2], /<h1\b[^>]*>[\s\S]*?<\/h1>/i, 'About page heading remains');
+    assert.ok(banner, 'partnerships banner remains');
+    const h1 = banner[2].match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+    assert.ok(h1, 'partnerships page heading remains');
+    assert.equal(text(h1[1]), edition.label, 'partnerships page heading is localized');
     assert.doesNotMatch(banner[2], /class=["'][^"']*\bfb-index\b/i, 'numbered chapter links are removed');
   });
 
   test(`${filename}: unique Partnerships section preserves reciprocal referrals and safeguards before the FAQ`, () => {
     const html = source(edition);
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main\s*>/i);
-    assert.ok(main, 'About main landmark remains');
+    assert.ok(main, 'partnerships main landmark remains');
     assert.equal([...html.matchAll(/<[a-z][a-z0-9:-]*\b([^>]*)>/gi)].filter(([, attrs]) => attr(attrs, 'id') === 'partnerships').length, 1, 'fragment ID is unique in the whole document');
     const section = elementById(main[1], 'section', 'partnerships').inner;
     assert.doesNotMatch(section, /<\/?section\b/i, 'partnerships contains no nested section tags');
     const headings = [...section.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2\s*>/gi)];
-    assert.deepEqual(headings.map(([, inner]) => text(inner)), [edition.label], 'existing H2 remains unchanged and is not duplicated by the FAQ');
+    assert.deepEqual(headings.map(([, inner]) => text(inner)), [edition.sectionHeading], 'partnerships section has one descriptive H2 before the FAQ');
     const faq = faqIn(section);
     const original = section.slice(0, faq.index);
     const copy = text(original);
@@ -100,7 +103,6 @@ for (const edition of editions) {
     assert.match(copy, edition.choice, 'original copy retains client choice');
     assert.match(copy, edition.consent, 'original copy retains consent for referrals');
     assert.match(copy, edition.independent, 'original copy retains independent inspection reports');
-    assert.ok(main[1].includes('id="contact"'), 'existing contact section is retained');
 
     const links = whatsappLinks(section);
     assert.equal(links.length, 2, 'section has separate referral and learning WhatsApp actions');
@@ -159,6 +161,13 @@ for (const edition of editions) {
         assert.equal(whatsappLinks(inner).length, 0, 'later answers do not duplicate or relocate the learning CTA');
       }
     });
+  });
+
+  test(`${filename}: partnership content is absent from About and linked as a separate page`, () => {
+    const about = aboutSource(edition);
+    assert.doesNotMatch(about, /<section\b(?=[^>]*\bid=["']partnerships["'])/i, 'About has no embedded partnership section');
+    assert.doesNotMatch(about, /id=["']partnership-faq["']/, 'About has no embedded partnership FAQ');
+    assert.match(about, /href=["'][^"']*partnerships\.html["']/, 'main navigation leads to the standalone partnerships page');
   });
 }
 
