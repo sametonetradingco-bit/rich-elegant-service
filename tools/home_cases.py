@@ -138,7 +138,7 @@ EXPERIENCE_COPY = {
         "prefill": "您好，我想分享找雅博验房的经历。",
     },
 }
-BUSINESS_WHATSAPP = "https://wa.me/85264127082"
+BUSINESS_WHATSAPP = "https://wa.me/85291843154"
 
 
 def render_home_experiences(entries, lang: str) -> str:

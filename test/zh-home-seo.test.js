@@ -4,7 +4,7 @@ const fs = require('node:fs');
 
 const root = new URL('../', `file://${__filename}`);
 const origin = 'https://homepage.test';
-const whatsapp = 'https://wa.me/85264127082';
+const whatsapp = 'https://wa.me/85291843154';
 const brand = '雅博工程公司';
 const homeCases = JSON.parse(fs.readFileSync(new URL('data/home-cases.json', root), 'utf8'));
 assert.ok(Array.isArray(homeCases), 'home cases data is a JSON array');

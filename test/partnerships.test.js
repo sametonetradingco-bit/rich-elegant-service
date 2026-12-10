@@ -66,7 +66,7 @@ for (const edition of editions) {
     const [, attrs, label] = whatsappLinks[0];
     const url = new URL(attr(attrs, 'href').replace(/&amp;/g, '&'));
     assert.equal(url.origin, 'https://wa.me');
-    assert.equal(url.pathname, '/85264127082');
+    assert.equal(url.pathname, '/85291843154');
     assert.equal(url.hash, '');
     assert.deepEqual([...url.searchParams.keys()], ['text'], 'dedicated action has just the collaboration prefill');
     const prefill = url.searchParams.get('text');

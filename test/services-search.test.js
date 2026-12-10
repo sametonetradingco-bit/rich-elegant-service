@@ -92,7 +92,7 @@ for (const locale of locales) {
     const enquiryLinks = [...supervision.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)]
       .filter(m => {
         const url = new URL(attrs(m[1]).href, origin + route);
-        return url.protocol === 'https:' && url.hostname === 'wa.me' && url.pathname === '/85264127082';
+        return url.protocol === 'https:' && url.hostname === 'wa.me' && url.pathname === '/85291843154';
       });
     assert.ok(enquiryLinks.length > 0, 'fourth section itself contains the WhatsApp enquiry link');
     assert.ok(enquiryLinks.some(m => locale.enquiry.test(text(m[2]))), 'enquiry link has a meaningful localized label');
@@ -101,7 +101,7 @@ for (const locale of locales) {
     assert.ok(tags(supervision, 'a').every(a => !new URL(a.href, origin + route).pathname.endsWith('/pricing.html')),
       'supervision is an enquiry, not a standard priced inspection');
     const contacts = tags(main, 'a').map(a => a.href);
-    assert.ok(contacts.includes('https://wa.me/85264127082'), 'Preserve WhatsApp CTA in main');
-    assert.ok(contacts.includes('tel:+85264127082'), 'Preserve phone CTA in main');
+    assert.ok(contacts.includes('https://wa.me/85291843154'), 'Preserve WhatsApp CTA in main');
+    assert.ok(contacts.includes('tel:+85291843154'), 'Preserve phone CTA in main');
   });
 }

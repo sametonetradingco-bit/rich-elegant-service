@@ -28,7 +28,7 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
     assert.equal((html.match(/class="fb-fact"/g)||[]).length,3);
     assert.match(html,/HK\$1,500/); assert.match(html,/id="inspection-scope"/);
     assert.match(html,/id="field-scope-title"/); assert.doesNotMatch(html,/class="hero-stats"|id="inspection-examples"/);
-    assert.ok(html.includes('https://wa.me/85264127082'));
+    assert.ok(html.includes('https://wa.me/85291843154'));
   });
   test(`${prefix || 'Traditional'} each chapter index jumps to a real section on the same page`, () => {
     for(const page of ['services','faq','about']) {

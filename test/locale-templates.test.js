@@ -90,7 +90,7 @@ test('English homepage links each service card and the fee answer to the right E
   assert.ok(feeAnswer.includes('href="/en/pricing.html">See home inspection fees and examples</a>'));
   const hero = main.match(/<section\b[^>]*class="[^"]*\bfb-hero\b[^"]*"[^>]*>([\s\S]*?)<\/section>/)[1];
   assert.doesNotMatch(hero, /hero-actions|Explore our (?:home|property|residential) inspection services/);
-  assert.doesNotMatch(hero, /https:\/\/wa\.me\/85264127082|Book a home inspection now/);
+  assert.doesNotMatch(hero, /https:\/\/wa\.me\/85291843154|Book a home inspection now/);
   assert.match(html, /<header\b[\s\S]*?<a aria-label="Rich Elegant Service Co\. homepage" class="logo"[^>]*>[\s\S]*?<img alt=""[^>]*src="\/assets\/logo-icon.jpeg"/);
   assert.match(html, /<footer\b[\s\S]*?<img alt="Rich Elegant Service Co\."/);
 });
@@ -142,7 +142,7 @@ for (const code of Object.keys(editions)) {
       `${route(code, 'about')}#partnerships`,
       `${route(code, 'about')}#contact`],
     'header navigation includes localized partnerships before the unchanged about-page contact action');
-    const whatsapp = 'https://wa.me/85264127082';
+    const whatsapp = 'https://wa.me/85291843154';
     for (const [markup, name] of [[section('cta-section'), 'btn-whatsapp'], [html, 'whatsapp-float']]) {
       const matches = links(markup).filter(([, raw]) => hasClass(raw, name));
       assert.equal(matches.length, 1, `${name} is retained outside the hero`);
@@ -166,7 +166,7 @@ test('all public templates have reciprocal, page-specific language choices; the 
     const nav = html.match(/<nav class="language-switch"[^>]*>([\s\S]*?)<\/nav>/)[1];
     assert.equal((nav.match(/<a\s/g)||[]).length,3);
     assert.ok(nav.includes('href="'+route(code,name)+'" aria-current="true"'));
-    assert.ok(html.includes('https://wa.me/85264127082'));
+    assert.ok(html.includes('https://wa.me/85291843154'));
     assert.match(html, /<html lang="(?:en|zh-Hans|zh-Hant-HK)"/);
     if (code!=='zh-Hant') assert.doesNotMatch(html, /as="font"/);
   }

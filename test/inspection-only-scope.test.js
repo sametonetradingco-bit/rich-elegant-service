@@ -133,7 +133,7 @@ test('scope guard detects retired offers in visible copy, metadata, schema, fees
     '<p>Window inspections are quoted separately.</p>',
     '<p>按窗戶數量及類型另行報價。</p>',
     '<a href="/services.html#&#119;indow">Details</a>',
-    '<a href="https://wa.me/85264127082?text=Request%20a%20window%20inspection%20quote">WhatsApp</a>',
+    '<a href="https://wa.me/85291843154?text=Request%20a%20window%20inspection%20quote">WhatsApp</a>',
     '<p>Request a window inspection quote</p>',
   ];
   for (const html of retired) assert.throws(() => assertInspectionOnly(html, 'regression fixture'), assert.AssertionError, html);

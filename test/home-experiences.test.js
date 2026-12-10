@@ -31,7 +31,7 @@ for (const edition of editions) {
     assert.equal(links[0][2], edition.action);
     const href = links[0][1].match(/href="([^"]+)"/)[1].replace(/&amp;/g, '&');
     const url = new URL(href);
-    assert.equal(url.origin + url.pathname, 'https://wa.me/85264127082');
+    assert.equal(url.origin + url.pathname, 'https://wa.me/85291843154');
     assert.deepEqual([...url.searchParams], [['text', edition.prefill]], 'short unsent localized feedback draft only');
     assert.equal(url.hash, '');
     assert.match(section, edition.types, 'includes resale, not only handover/renovation');

@@ -35,8 +35,8 @@ test('all marketing pages identify their own canonical URL and share meaningful 
       assert.equal(site.url, canonical);
       assert.equal(site.publisher['@id'], company['@id']);
       assert.equal(company.name, '雅博工程公司');
-      assert.match(html, /href="tel:\+85264127082"/);
-      assert.equal(company.telephone, '+85264127082');
+      assert.match(html, /href="tel:\+85291843154"/);
+      assert.equal(company.telephone, '+85291843154');
     }
   }
   assert.equal(titles.size, MARKETING_PATHS.length);

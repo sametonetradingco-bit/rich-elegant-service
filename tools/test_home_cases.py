@@ -213,7 +213,7 @@ class HomeExperiencesTests(unittest.TestCase):
         self.assertEqual(links[0]["class"], "home-experience-share")
         href = urlsplit(links[0]["href"])
         self.assertEqual((href.scheme, href.netloc, href.path),
-                         ("https", "wa.me", "/85264127082"))
+                         ("https", "wa.me", "/85291843154"))
         self.assertEqual(parse_qs(href.query), {"text": [EXPERIENCE_COPY[lang]["prefill"]]})
         self.assertNotIn("target", links[0])
         self.assertIn(escape(EXPERIENCE_COPY[lang]["action"]), html)
