@@ -287,8 +287,8 @@ body > main:not(.admin-main) .fb-why .card { counter-increment: fb-reason; backg
 body > main:not(.admin-main) .fb-why .card::before { content: counter(fb-reason, decimal-leading-zero); font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #965537; margin-bottom: 14px; }
 
 /* 05 / Fees: clear comparable columns, visible minimums, no floating badges. */
-body > main:not(.admin-main) .pricing-grid { max-width: none; gap: 0; border: 1px solid #bdc7b9; background: #fff; }
-body > main:not(.admin-main) .pricing-card { padding: 36px 40px; border: none; border-radius: 0; text-align: left; display: flex; flex-direction: column; }
+body > main:not(.admin-main) .pricing-grid { max-width: none; gap: 0; border: 1px solid #bdc7b9; background: #f5f2ea; }
+body > main:not(.admin-main) .pricing-card { padding: 36px 40px; border: none; border-radius: 0; text-align: left; display: flex; flex-direction: column; background: #f5f2ea; }
 body > main:not(.admin-main) .pricing-card + .pricing-card { border-left: 1px solid #bdc7b9; }
 body > main:not(.admin-main) .pricing-card.featured { border: none; border-top: 4px solid #965537; padding-top: 32px; background: #f5f2ea; box-shadow: none; }
 body > main:not(.admin-main) .pricing-card.featured::before { content: none; }
