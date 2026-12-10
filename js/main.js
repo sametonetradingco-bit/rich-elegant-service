@@ -72,6 +72,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  setupMobileActionClearance();
+
   // ---- FAQ Accordion ----
   document.querySelectorAll('.faq-question').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -142,4 +144,109 @@ function safeImageUrl(url) {
   if (typeof url !== 'string') return '';
   if (url.indexOf('/uploads/') === 0 || /^https?:\/\//i.test(url)) return url;
   return '';
+}
+
+// Keep the persistent booking shortcut except where it covers a foreground action.
+function setupMobileActionClearance() {
+  const floating = document.querySelector('.whatsapp-float');
+  if (!floating) return;
+  const compact = window.matchMedia('(max-width: 1120px)');
+  const selector = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [tabindex]';
+  const nearby = new Set();
+  let frame = 0;
+  let settlingUntil = 0;
+
+  function schedule() {
+    if (!frame) frame = window.requestAnimationFrame(check);
+  }
+  // IntersectionObserver keeps the ledger viewport-sized instead of measuring
+  // every link on a long FAQ page on each scroll. Initial/new entries are checked
+  // immediately, before the observer's asynchronous first notification.
+  const observer = typeof window.IntersectionObserver === 'function'
+    ? new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) nearby.add(entry.target);
+        else nearby.delete(entry.target);
+      });
+      schedule();
+    }, { rootMargin: '100px 0px' }) : null;
+
+  function refresh() {
+    if (observer) observer.disconnect();
+    nearby.clear();
+    document.querySelectorAll(selector).forEach(function (el) {
+      if (el === floating || floating.contains(el)) return;
+      nearby.add(el);
+      if (observer) observer.observe(el);
+    });
+    schedule();
+  }
+
+  function check() {
+    frame = 0;
+    let collision = false;
+    if (compact.matches) {
+      // visibility:hidden remains measurable, so yielding never causes oscillation.
+      const f = floating.getBoundingClientRect();
+      for (const el of nearby) {
+        if (!el.isConnected || el.disabled || !el.getClientRects().length) continue;
+        const r = el.getBoundingClientRect();
+        // Include a small focus-outline clearance, not viewport-specific offsets.
+        if (r.width && r.height && r.left < f.right + 4 && r.right > f.left - 4 &&
+            r.top < f.bottom + 4 && r.bottom > f.top - 4) {
+          const style = window.getComputedStyle(el);
+          if (style.visibility !== 'hidden' && style.visibility !== 'collapse') {
+            collision = true;
+            break;
+          }
+        }
+      }
+    }
+    floating.classList.toggle('is-yielding', collision);
+    // Short layout/transform transitions may move controls without a scroll event.
+    // No polling is left running on a settled page or at desktop widths.
+    if (compact.matches && performance.now() < settlingUntil) schedule();
+  }
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', schedule, { passive: true });
+    window.visualViewport.addEventListener('scroll', schedule, { passive: true });
+  }
+  if (compact.addEventListener) compact.addEventListener('change', schedule);
+  else if (compact.addListener) compact.addListener(schedule);
+  document.addEventListener('toggle', schedule, true);
+  document.addEventListener('focusin', schedule);
+  document.addEventListener('load', schedule, true);
+  ['transitionrun', 'animationstart'].forEach(function (type) {
+    document.addEventListener(type, function (event) {
+      if (event.target === floating || floating.contains(event.target)) return;
+      settlingUntil = performance.now() + 700;
+      schedule();
+    }, true);
+  });
+  ['transitionend', 'transitioncancel', 'animationend'].forEach(function (type) {
+    document.addEventListener(type, schedule, true);
+  });
+  if (typeof window.ResizeObserver === 'function') {
+    const resizeObserver = new window.ResizeObserver(schedule);
+    document.querySelectorAll('main, .site-header, .site-footer').forEach(function (el) {
+      resizeObserver.observe(el);
+    });
+  }
+  if (typeof window.MutationObserver === 'function') {
+    const mutations = new window.MutationObserver(function (records) {
+      const relevant = records.filter(function (record) {
+        return record.target !== floating && !floating.contains(record.target);
+      });
+      if (relevant.some(function (record) { return record.type === 'childList'; })) refresh();
+      else if (relevant.length) schedule();
+    });
+    mutations.observe(document.body, {
+      subtree: true, childList: true, attributes: true,
+      attributeFilter: ['class', 'style', 'hidden', 'open', 'disabled', 'aria-expanded']
+    });
+  }
+  refresh();
 }

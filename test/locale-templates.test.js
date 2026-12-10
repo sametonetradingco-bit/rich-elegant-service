@@ -11,11 +11,11 @@ const route = (code,name) => editions[code] + (name === 'index' ? '/' : '/'+name
 const homeCases = JSON.parse(fs.readFileSync(path.join(root, 'data/home-cases.json'), 'utf8'));
 assert.ok(Array.isArray(homeCases), 'home cases data is a JSON array');
 const hasApprovedCases = homeCases.some(entry => entry !== null && typeof entry === 'object' && entry.publishApproved === true);
-// Literal titles from tools/home_cases.py's SECTION_TITLES contract.
-const caseTitles = { 'zh-Hant': '客戶個案與評語', en: 'Client cases and testimonials', 'zh-Hans': '客户个案与评语' };
+// Site-owned composition headings, separate from the strict record renderer.
+const caseTitles = { 'zh-Hant': '客戶驗樓分享', en: 'Client inspection experiences', 'zh-Hans': '客户验房分享' };
 const attr = (raw, name) => raw.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))?.slice(1).find(value => value !== undefined);
 
-test('English homepage contains one local service H1 and its six section headings in the initial HTML', () => {
+test('English homepage contains one local service H1 and seven section headings in the initial HTML', () => {
   const html = source('en', 'index');
   const copy = require('../locales/en-home-headings.json');
   const headings = level => Array.from(html.matchAll(new RegExp(`<h${level}\\b[^>]*>([\\s\\S]*?)</h${level}>`, 'gi')),
@@ -42,25 +42,24 @@ test('English homepage contains one local service H1 and its six section heading
   assert.doesNotMatch(attr(heroImage[1], 'alt'), /window/i);
   const allHeadings = headings(2);
   const withCases = [...expected];
-  if (hasApprovedCases) withCases.splice(3, 0, caseTitles.en);
-  assert.deepEqual(allHeadings, withCases, 'only the approved cases H2 may be added, in fourth position');
+  withCases.splice(3, 0, caseTitles.en);
+  assert.deepEqual(allHeadings, withCases, 'experience invitation H2 is fourth, with or without approved cards');
   const originalHeadings = [...allHeadings];
-  if (hasApprovedCases) originalHeadings.splice(3, 1);
+  originalHeadings.splice(3, 1);
   assert.deepEqual(originalHeadings, expected);
   assert.equal(new Set(originalHeadings).size, 6);
 });
 
-test('all three homepages show an accessible client-cases section only for explicitly approved JSON entries', () => {
+test('all three homepages show one accessible invitation, with cards only for explicitly approved JSON entries', () => {
   for (const code of Object.keys(editions)) {
     const html = source(code, 'index');
     const sections = [...html.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section\s*>/gi)]
       .filter(([, attrs]) => attr(attrs, 'id') === 'client-cases');
     const headings = [...html.matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2\s*>/gi)];
     const labels = headings.filter(([, attrs]) => attr(attrs, 'id') === 'client-cases-title');
-    assert.equal(sections.length, hasApprovedCases ? 1 : 0, `${code}: section follows strict JSON boolean approval`);
-    assert.equal(labels.length, hasApprovedCases ? 1 : 0, `${code}: no orphan case title`);
-    assert.equal(headings.length, hasApprovedCases ? 7 : 6, `${code}: no other H2 additions`);
-    if (!hasApprovedCases) continue;
+    assert.equal(sections.length, 1, `${code}: one useful experience invitation`);
+    assert.equal(labels.length, 1, `${code}: no orphan or duplicate case title`);
+    assert.equal(headings.length, 7, `${code}: no other H2 additions`);
     assert.equal(attr(sections[0][1], 'aria-labelledby'), 'client-cases-title', `${code}: section is labelled`);
     const sectionHeadings = [...sections[0][2].matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2\s*>/gi)];
     assert.equal(sectionHeadings.length, 1, `${code}: exactly one case-section H2`);
@@ -68,6 +67,13 @@ test('all three homepages show an accessible client-cases section only for expli
     assert.equal(sectionHeadings[0][2].replace(/<[^>]*>/g, '').trim(), caseTitles[code]);
     assert.equal(attr(headings[3][1], 'id'), 'client-cases-title', `${code}: extra H2 is fourth`);
     assert.equal(headings[3][0], sectionHeadings[0][0], `${code}: fourth H2 belongs to the cases section`);
+    const cards = [...sections[0][2].matchAll(/<article\b/g)];
+    assert.equal(cards.length, homeCases.filter(entry => entry?.publishApproved === true).length,
+      `${code}: only approved records have cards`);
+    if (!hasApprovedCases) assert.doesNotMatch(sections[0][2], /home-cases-grid|home-case--|<blockquote\b|<article\b/,
+      `${code}: no empty record grid or placeholder`);
+    assert.equal((sections[0][2].match(/class="home-experience-share"/g) || []).length, 1,
+      `${code}: invitation action is not an extra booking CTA`);
   }
 });
 

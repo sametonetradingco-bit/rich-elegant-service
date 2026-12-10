@@ -12,7 +12,7 @@ const hasApprovedCases = homeCases.some(entry => entry !== null && typeof entry 
 const editions = [
   {
     name: 'Traditional Chinese', route: '/', lang: 'zh-Hant-HK',
-    casesHeading: '客戶個案與評語',
+    casesHeading: '客戶驗樓分享',
     keyword: /^香港(?:住宅)?驗樓服務/, inspection: /驗樓/, property: /新樓收樓.*二手樓驗樓.*裝修驗收/,
     deposit: /毋須訂金/, report: /24\s*小時內.*PDF.*報告/, payment: /收到報告後才付款/,
     headings: [
@@ -24,7 +24,7 @@ const editions = [
   },
   {
     name: 'Simplified Chinese', route: '/zh-hans/', lang: 'zh-Hans',
-    casesHeading: '客户个案与评语',
+    casesHeading: '客户验房分享',
     keyword: /^香港(?:住宅)?(?:验楼|验房)服务/, inspection: /验楼|验房/, property: /新房(?:收楼验房|交付|验收).*二手房验房.*装修验收/,
     deposit: /无需订金/, report: /24\s*小时内.*PDF.*报告/, payment: /收到报告后(?:再|才)付款/,
     headings: [
@@ -107,7 +107,7 @@ for (const edition of editions) {
     }
   });
 
-  test(`${edition.name} home exposes one local H1 and six distinct Chinese section headings in initial HTML`, () => {
+  test(`${edition.name} home exposes one local H1 and seven distinct Chinese section headings in initial HTML`, () => {
     const html = read(edition, 'index');
     const h1 = only(elements(html, 'h1'), 'exactly one H1').inner;
     assert.equal(text(h1), '', 'no separately printed heading');
@@ -118,26 +118,28 @@ for (const edition of editions) {
     const headingElements = elements(html, 'h2');
     const allH2 = headingElements.map(heading => text(heading.inner));
     const expected = [...edition.headings];
-    if (hasApprovedCases) expected.splice(3, 0, edition.casesHeading);
-    assert.equal(allH2.length, expected.length, 'only the approved cases H2 may be added');
+    expected.splice(3, 0, edition.casesHeading);
+    assert.equal(allH2.length, expected.length, 'only the experience invitation H2 may be added');
     expected.forEach((value, index) => value instanceof RegExp
       ? assert.match(allH2[index], value) : assert.equal(allH2[index], value));
-    assert.equal(new Set(allH2).size, hasApprovedCases ? 7 : 6, 'all H2s are unique');
+    assert.equal(new Set(allH2).size, 7, 'all H2s are unique');
     const sections = elements(html, 'section').filter(section => section.attrs.id === 'client-cases');
     const labels = headingElements.filter(heading => heading.attrs.id === 'client-cases-title');
-    assert.equal(sections.length, hasApprovedCases ? 1 : 0, 'section follows strict JSON boolean approval');
-    assert.equal(labels.length, hasApprovedCases ? 1 : 0, 'no orphan case heading');
-    if (hasApprovedCases) {
-      const section = only(sections, 'one approved cases section');
-      assert.equal(section.attrs['aria-labelledby'], 'client-cases-title');
-      const title = only(elements(section.inner, 'h2'), 'one H2 inside the cases section');
-      assert.equal(title.attrs.id, 'client-cases-title');
-      assert.equal(text(title.inner), edition.casesHeading, 'renderer contract title');
-      assert.equal(headingElements[3].attrs.id, 'client-cases-title', 'extra H2 is fourth');
-      assert.deepEqual(headingElements[3], title, 'fourth H2 belongs to the labelled section');
-    }
+    assert.equal(sections.length, 1, 'one experience invitation section');
+    assert.equal(labels.length, 1, 'no orphan case heading');
+    const section = only(sections, 'one experience section');
+    assert.equal(section.attrs['aria-labelledby'], 'client-cases-title');
+    const title = only(elements(section.inner, 'h2'), 'one H2 inside the experience section');
+    assert.equal(title.attrs.id, 'client-cases-title');
+    assert.equal(text(title.inner), edition.casesHeading, 'composition title');
+    assert.equal(headingElements[3].attrs.id, 'client-cases-title', 'extra H2 is fourth');
+    assert.deepEqual(headingElements[3], title, 'fourth H2 belongs to the labelled section');
+    assert.equal(elements(section.inner, 'article').length,
+      homeCases.filter(entry => entry?.publishApproved === true).length, 'only approved records have cards');
+    if (!hasApprovedCases) assert.doesNotMatch(section.inner, /home-cases-grid|home-case--|<blockquote\b/,
+      'no empty record list or fabricated quote');
     const h2 = [...allH2];
-    if (hasApprovedCases) h2.splice(3, 1);
+    h2.splice(3, 1);
     assert.equal(h2.length, 6, 'exactly six H2s');
     assert.equal(new Set(h2).size, 6, 'H2s are unique');
     for (const heading of h2) assert.match(heading, /[\u3400-\u9fff]/, 'each H2 contains Chinese');

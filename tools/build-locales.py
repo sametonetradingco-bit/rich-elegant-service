@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 from bs4 import BeautifulSoup, Comment
-from home_cases import render_home_cases
+from home_cases import render_home_experiences
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://website-virid-eta-qxoixeg218.vercel.app'
@@ -27,7 +27,7 @@ CASES_STYLE = '<link rel="stylesheet" href="/css/home-cases-v1.css" />\n'
 def add_home_cases(html, entries, lang):
     if html.count(CASES_SLOT) != 1:
         raise ValueError('Homepage must have exactly one empty case slot')
-    body = render_home_cases(entries, lang)
+    body = render_home_experiences(entries, lang)
     if not body:
         return html
     return html.replace(CASES_SLOT, CASES_BEGIN + '\n' + body + '\n' + CASES_END).replace(BRAND_STYLE, CASES_STYLE + BRAND_STYLE, 1)

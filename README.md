@@ -40,11 +40,13 @@ npm start
 
 電話及 WhatsApp：6412 7082。電郵：stcy0707@yahoo.com.hk。傳真：3007 0677。服務採預約制，24 小時接聽電話及 WhatsApp。
 
-### 首頁客戶見證及驗樓個案
+### 首頁客戶驗樓分享
 
-`data/home-cases.json` 只收錄已核實、獲准在三語網站公開的雅博客戶原話或自家驗樓個案。沒有所需授權時保持 `[]`；首頁不顯示空區塊。請勿提交客戶電話、完整地址、原始對話或授權書。授權憑證另行保存，不隨網站發佈。
+`data/home-cases.json` 只收錄已核實、獲准在三語網站公開的雅博客戶原話或自家驗樓個案。沒有所需授權時保持 `[]`。首頁在服務優點之後、驗樓流程之前顯示三語「客戶驗樓分享」邀請，歡迎分享新樓、二手樓及裝修驗收經驗；不顯示空評語列表、虛構個案、評分或「即將推出」佔位內容。WhatsApp 按鈕只開啟發往原有商業號碼的短訊草稿，不自動傳送，也不代表同意公開。刊登前須另行取得同意。請勿提交客戶電話、完整地址、原始對話或授權書。授權憑證另行保存，不隨網站發佈。
 
 每項資料設 `kind`（`case` 或 `testimonial`）及 `copy`，內含 `zh-Hant`、`en`、`zh-Hans` 三份文字。個案填 `title` 和 `finding`，如有確實跟進才填 `followUp`；客評填 `quote` 和經同意的 `attribution`。先確認原話及譯文範圍，再設 `publishApproved: true`。更新或撤下時，修改或移除記錄，執行 `python3 tools/build-locales.py`、`python3 -m unittest discover -s tools -p 'test_home_cases.py'` 及 `npm test`，將來源和生成的首頁一起發佈；不需更動網誌後台。
+
+`render_home_cases` 仍只渲染獲准記錄，沒有獲准記錄時回傳空字串。`render_home_experiences` 組合邀請及真實卡片，同一區塊只有一個 H2。生成工具先移除舊的 `HOME-CASES` 內容和專用樣式，再插入新內容；重複執行不會增加標題或按鈕。專用 CSS 只載入有分享內容的首頁，不影響其他頁面。
 
 ## 檢查
 

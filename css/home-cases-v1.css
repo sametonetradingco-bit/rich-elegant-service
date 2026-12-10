@@ -1,13 +1,68 @@
-/* Only requested when a homepage has approved public material. */
-#client-cases { scroll-margin-top: 6rem; background: #f8f9f7; }
-#client-cases .card-grid { max-width: 64rem; margin-inline: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#client-cases article { min-width: 0; overflow-wrap: anywhere; border-top: 3px solid var(--accent); }
-#client-cases article:only-child { grid-column: 1 / -1; width: 100%; max-width: 46rem; justify-self: center; }
+/* Homepage-only: loaded when the generated experience section has useful content. */
+body > main:not(.admin-main) #client-cases {
+  scroll-margin-top: calc(var(--masthead-height, 124px) + 20px);
+  background: #f5f2ea;
+  color: #173c35;
+}
+#client-cases .container { min-width: 0; }
+#client-cases .section-header { margin-bottom: 24px; }
+#client-cases .home-experience-invitation { max-width: 48rem; min-width: 0; }
+#client-cases .home-experience-invitation p {
+  margin: 0 0 20px;
+  color: #45574f;
+  font-size: 1rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+#client-cases .home-experience-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 12px 18px;
+  border: 1px solid #173c35;
+  border-radius: 3px;
+  background: #173c35;
+  color: #fff;
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#client-cases .home-experience-share:hover { background: #245347; }
+#client-cases .home-experience-share:focus-visible { outline: 3px solid #965537; outline-offset: 4px; }
+body > main:not(.admin-main) #client-cases .card-grid {
+  max-width: 64rem;
+  margin: 0 0 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 34px;
+}
+body > main:not(.admin-main) #client-cases article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 24px 0;
+  border: 0;
+  border-top: 1px solid #bdc7b9;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#client-cases article:only-child { grid-column: 1 / -1; width: 100%; max-width: 46rem; }
 #client-cases .card p { flex: none; white-space: pre-line; }
 #client-cases .home-case-follow-up { margin-top: .75rem; }
-#client-cases .home-case-quote { margin: 0 0 1rem; padding-inline-start: 1rem; border-inline-start: 2px solid #c8a24e; }
-#client-cases .home-case-quote p { color: var(--primary); font-size: 1.125rem; line-height: 1.75; }
+#client-cases .home-case-quote { margin: 0 0 1rem; padding-inline-start: 1rem; border-inline-start: 2px solid #965537; }
+#client-cases .home-case-quote p { color: #173c35; font-size: 1.125rem; line-height: 1.75; }
 #client-cases .home-case-attribution { margin-top: auto; font-size: .9375rem; }
 @media (max-width: 720px) {
-  #client-cases .card-grid { grid-template-columns: minmax(0, 1fr); }
+  body > main:not(.admin-main) #client-cases .card-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  #client-cases > .container { padding-inline: 20px; }
+  #client-cases .home-experience-invitation p { font-size: .9375rem; }
 }

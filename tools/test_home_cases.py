@@ -3,12 +3,15 @@
 from copy import deepcopy
 from html import escape
 from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+import importlib.util
 import unittest
 
 try:
-    from .home_cases import render_home_cases
+    from .home_cases import EXPERIENCE_COPY, render_home_cases, render_home_experiences
 except ImportError:
-    from home_cases import render_home_cases
+    from home_cases import EXPERIENCE_COPY, render_home_cases, render_home_experiences
 
 
 LOCALES = ("zh-Hant", "en", "zh-Hans")
@@ -195,6 +198,109 @@ class HomeCasesTests(unittest.TestCase):
                 with self.subTest(entries=entries, lang=lang):
                     with self.assertRaises(ValueError):
                         render_home_cases(entries, lang)
+
+
+class HomeExperiencesTests(unittest.TestCase):
+    def assert_shell_and_draft(self, html, lang):
+        tags = Tags(html).starts
+        sections = [attrs for tag, attrs in tags if tag == "section"]
+        self.assertEqual(sections, [{"class": "section home-cases", "id": "client-cases",
+                                     "aria-labelledby": "client-cases-title"}])
+        self.assertEqual(sum(tag == "h2" for tag, _ in tags), 1)
+        self.assertIn(f'<h2 id="client-cases-title">{EXPERIENCE_COPY[lang]["title"]}</h2>', html)
+        links = [attrs for tag, attrs in tags if tag == "a"]
+        self.assertEqual(len(links), 1)
+        self.assertEqual(links[0]["class"], "home-experience-share")
+        href = urlsplit(links[0]["href"])
+        self.assertEqual((href.scheme, href.netloc, href.path),
+                         ("https", "wa.me", "/85264127082"))
+        self.assertEqual(parse_qs(href.query), {"text": [EXPERIENCE_COPY[lang]["prefill"]]})
+        self.assertNotIn("target", links[0])
+        self.assertIn(escape(EXPERIENCE_COPY[lang]["action"]), html)
+        self.assertIn(escape(EXPERIENCE_COPY[lang]["invitation"]), html)
+        self.assertFalse(any(tag in ("script", "img", "form") for tag, _ in tags))
+        self.assertNotIn("onclick", html)
+        self.assertNotIn("aria-hidden", html)
+        self.assertNotIn("fade-in", html)
+
+    def test_empty_invitation_is_visible_without_placeholder_records(self):
+        for lang in LOCALES:
+            html = render_home_experiences([], lang)
+            self.assert_shell_and_draft(html, lang)
+            self.assertEqual(render_home_cases([], lang), "")
+            for forbidden in ("home-cases-grid", "<article", "<blockquote", "<h3", "FIXTURE",
+                              "testimonial", "coming soon", "rating", "badge"):
+                self.assertNotIn(forbidden, html)
+            self.assertEqual(html.count("</div>"), 3)
+
+    def test_unapproved_records_only_produce_the_same_invitation(self):
+        for lang in LOCALES:
+            entries = [{"publishApproved": flag, "kind": "INVALID", "copy": "PRIVATE"}
+                       for flag in (None, False, "true", 1)]
+            self.assertEqual(render_home_experiences(entries, lang), render_home_experiences([], lang))
+
+    def test_approved_cards_and_invitation_share_one_section(self):
+        entries = [fixture(), fixture("testimonial")]
+        entries.append({"publishApproved": False, "copy": "PRIVATE-UNAPPROVED"})
+        for lang in LOCALES:
+            html = render_home_experiences(entries, lang)
+            self.assert_shell_and_draft(html, lang)
+            self.assertEqual(html.count("<article "), 2)
+            self.assertEqual(html.count("<blockquote "), 1)
+            self.assertEqual(html.count('class="card-grid home-cases-grid"'), 1)
+            self.assertNotIn("PRIVATE", html)
+            self.assertNotIn(TITLES[lang], html)
+            self.assertLess(html.index("</article>"), html.index('class="home-experience-invitation"'))
+            for entry in entries[:2]:
+                for value in entry["copy"][lang].values():
+                    self.assertIn(value, html)
+                for other in LOCALES:
+                    if other != lang:
+                        for value in entry["copy"][other].values():
+                            self.assertNotIn(value, html)
+
+    def test_composition_preserves_record_validation_and_escaping(self):
+        invalid = fixture()
+        del invalid["copy"]["zh-Hans"]["finding"]
+        for lang in LOCALES:
+            with self.assertRaises(ValueError):
+                render_home_experiences([invalid], lang)
+            entry = fixture("testimonial")
+            payload = '<script>PRIVATE & "quoted"</script>'
+            for copy in entry["copy"].values():
+                copy["quote"] = payload
+            html = render_home_experiences([entry], lang)
+            self.assertIn(escape(payload, quote=True), html)
+            self.assertNotIn(payload, html)
+        for lang in (None, "EN", "zh", [], 1):
+            with self.assertRaises(ValueError):
+                render_home_experiences([], lang)
+        with self.assertRaises(ValueError):
+            render_home_experiences({}, "en")
+
+    def test_builder_strips_generated_slot_and_css_before_localization(self):
+        spec = importlib.util.spec_from_file_location("build_locales", Path(__file__).with_name("build-locales.py"))
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        source = builder.source("index")
+        self.assertEqual(source.count(builder.CASES_SLOT), 1)
+        self.assertNotIn("home-experience-share", source)
+        self.assertNotIn("home-cases-v1.css", source)
+        self.assertNotIn("client-cases-title", source)
+        # In-memory empty/approved/withdrawn builds; never write fixtures to data.
+        for lang in LOCALES:
+            base = builder.decorate(source, "index", lang)
+            for entries in ([], [fixture(), fixture("testimonial")], []):
+                html = builder.add_home_cases(base, entries, lang)
+                self.assertEqual(html.count(builder.CASES_BEGIN), 1)
+                self.assertEqual(html.count(builder.CASES_END), 1)
+                self.assertEqual(html.count("home-cases-v1.css"), 1)
+                self.assertEqual(html.count('id="client-cases-title"'), 1)
+                self.assertEqual(html.count('class="home-experience-share"'), 1)
+            with self.assertRaises(ValueError):
+                builder.add_home_cases(base.replace(builder.CASES_SLOT, ""), [], lang)
+            with self.assertRaises(ValueError):
+                builder.add_home_cases(base + builder.CASES_SLOT, [], lang)
 
 
 if __name__ == "__main__":

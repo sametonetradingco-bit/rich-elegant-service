@@ -344,7 +344,7 @@ body > main:not(.admin-main) #contact .card + .card { border-left: 1px solid #bd
 #contact .contact-list li { padding-block: 13px; border-bottom: 1px solid #e3e6dc; font-size: 15px; }
 #contact .booking-list { counter-reset: booking; margin-bottom: 28px; }
 #contact .booking-list li { counter-increment: booking; padding-block: 10px; font-size: 15px; }
-#contact .booking-list li::before { content: counter(booking,decimal-leading-zero); color: #965537; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+#contact .booking-list li::before { content: counter(booking,decimal-leading-zero); color: #965537; font-family: ui-monospace, Consolas, monospace; font-size: 12px; flex: 0 0 auto; min-width: 2ch; white-space: nowrap; }
 body > main:not(.admin-main) #contact .card .btn-whatsapp { color: #fff; }
 
 /* 09 / Journal: orderly filters, calm empty state, readable article sheets. */
@@ -398,6 +398,15 @@ body > .site-footer a:focus-visible { outline: 2px solid #e9c99c; outline-offset
 .whatsapp-float { background: #087f43; border: 1px solid #fff; border-radius: 5px; width: 54px; height: 54px; right: 24px; bottom: 24px; box-shadow: 0 3px 12px rgba(23,60,53,.15); }
 .whatsapp-float:hover { background: #086c3b; transform: none; box-shadow: 0 3px 12px rgba(23,60,53,.15); }
 .whatsapp-float:focus-visible { outline: 3px solid #965537; outline-offset: 4px; }
+/* Visibility preserves the footprint for collision checks and cannot intercept taps.
+ * Never transition visibility: foreground controls must win immediately. */
+@media (max-width: 1120px) {
+  .whatsapp-float { transition-property: background-color, box-shadow; }
+  .whatsapp-float.is-yielding { visibility: hidden; pointer-events: none; }
+  /* Without JS, actionable content paints above the float; no links are removed. */
+  html:not(.js) .whatsapp-float { z-index: 1; }
+  html:not(.js) :is(main, .site-footer) :is(a[href], button, input, select, textarea, summary, [role='button'], [tabindex]) { position: relative; z-index: 2; }
+}
 
 /* Standalone not-found document has no shared header/main classes. */
 body:has(> .language-utility) { background: #f5f2ea; color: #173c35; font-family: system-ui, 'PingFang HK', 'Microsoft JhengHei', sans-serif; }
