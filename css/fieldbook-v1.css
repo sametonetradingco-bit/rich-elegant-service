@@ -52,6 +52,11 @@ body > main:not(.admin-main), body > .site-footer {
   --brand-focus: #965537;
 }
 body > main:not(.admin-main) { background: #fff; }
+/* Interior sections are transparent sheets; white remains reserved for panels.
+ * The existing banner identifies these pages without touching home or 404.
+ * Keep the original main rule above as the fallback for older browsers. */
+body > main:not(.admin-main):has(> .page-banner) { background: var(--fb-bone); }
+body > main:not(.admin-main):has(> .page-banner) > .fee-estimator { background-color: var(--fb-bone); }
 .container { max-width: 1280px; padding-inline: 48px; }
 
 /* 01 / Masthead: real brand artwork remains unchanged. */

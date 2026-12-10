@@ -576,3 +576,91 @@ body > main:not(.admin-main) .fb-scope .inspection-detail-link {
     transition: none;
   }
 }
+
+/* Homepage process on phones: a compact number rail and zoom-safe text rhythm.
+ * Keep the existing ruled timeline, desktop layout and reveal motion intact.
+ */
+@media (max-width: 600px) {
+  body > main:not(.admin-main) .fb-process.section {
+    padding-block: 2.5rem;
+  }
+
+  body > main:not(.admin-main) .fb-process .section-header {
+    padding-top: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  body > main:not(.admin-main) .fb-process .section-header .tag {
+    margin-bottom: 0.75rem;
+    font-size: 0.625rem;
+    line-height: 1.5;
+  }
+
+  body > main:not(.admin-main) .fb-process .section-header h2 {
+    margin-bottom: 0.625rem;
+    font-size: 1.5rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  body > main:not(.admin-main) .fb-process .section-header p {
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  body > main:not(.admin-main) .fb-process .step {
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding-block: 1.25rem;
+  }
+
+  body > main:not(.admin-main) .fb-process .step::before {
+    align-self: start;
+    align-items: flex-start;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  body > main:not(.admin-main) .fb-process .step h4 {
+    min-width: 0;
+    margin-bottom: 0.375rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  body > main:not(.admin-main) .fb-process .step p {
+    min-width: 0;
+    font-size: 0.9rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  body > main:not(.admin-main) .fb-process .section-action {
+    margin-top: 1.5rem;
+  }
+}
+
+/* Keep content readable before observation and in reduced-motion or print mode. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :is(.fb-services, .fb-process) .fb-enter.visible {
+    animation: fb-field-enter 400ms cubic-bezier(.22,.65,.3,1) backwards;
+    animation-delay: var(--fb-enter-delay, 0ms);
+  }
+  :is(.fb-services, .fb-process) .fb-enter:focus-within {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* Siblings sharing a desktop row enter in reading order. On phones each
+     item enters as it scrolls into view, with no artificial delay. */
+  @media (min-width: 1025px) {
+    :is(.fb-services .card-grid, .fb-process .steps) > :nth-child(2) { --fb-enter-delay: 40ms; }
+    :is(.fb-services .card-grid, .fb-process .steps) > :nth-child(3) { --fb-enter-delay: 80ms; }
+    .fb-process .steps > :nth-child(4) { --fb-enter-delay: 120ms; }
+  }
+}
+@keyframes fb-field-enter {
+  from { opacity: .45; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}

@@ -96,17 +96,21 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // ---- Scroll fade-in animation ----
-  const fadeEls = document.querySelectorAll('.fade-in');
-  if (fadeEls.length > 0) {
+  const fadeEls = document.querySelectorAll('.fade-in, .fb-enter');
+  if (fadeEls.length && typeof window.IntersectionObserver === 'function') {
     const observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
+        const threshold = entry.target.classList.contains('fb-enter') ? 0 : 0.15;
+        if (entry.isIntersecting && entry.intersectionRatio >= threshold) {
           entry.target.classList.add('visible');
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.15 });
+    }, { threshold: [0, 0.15] });
     fadeEls.forEach(function (el) { observer.observe(el); });
+  } else {
+    // Legacy fades need a visible state. Fieldbook entries are visible by default.
+    document.querySelectorAll('.fade-in').forEach(function (el) { el.classList.add('visible'); });
   }
 
   // ---- Active nav link ----
