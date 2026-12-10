@@ -247,12 +247,12 @@ body > main:not(.admin-main) > :not(.hero) .btn-whatsapp { background: #087f43; 
 body > main:not(.admin-main) > :not(.hero) .btn-whatsapp:hover { background: #086c3b; color: #fff; }
 
 /* 04 / Inspection register: not a sea of rounded panels. */
-body > main:not(.admin-main) :is(.card, .testimonial, .article-card, .pricing-card, .step, .window-pricing-callout) { border-radius: 3px; box-shadow: none; }
+body > main:not(.admin-main) :is(.card, .testimonial, .article-card, .pricing-card, .step) { border-radius: 3px; box-shadow: none; }
 body > main:not(.admin-main) :is(.card, .testimonial, .article-card, .pricing-card, .step):hover { transform: none; box-shadow: none; }
 body > main:not(.admin-main) .card h3 { font-weight: 700; color: #173c35; font-size: 19px; }
 body > main:not(.admin-main) .card p { color: #45574f; font-size: 15px; line-height: 1.85; }
 body > main:not(.admin-main) .card-icon { border-radius: 3px; background: transparent; border: none; width: 36px; height: 36px; font-size: 20px; margin-bottom: 16px; }
-body > main:not(.admin-main) :is(#new, #secondhand, #renovation, #window) .card {
+body > main:not(.admin-main) :is(#new, #secondhand, #renovation) .card {
   padding: 24px 20px 28px 0;
   background: transparent;
   border: none;
@@ -260,7 +260,7 @@ body > main:not(.admin-main) :is(#new, #secondhand, #renovation, #window) .card 
   border-radius: 0;
 }
 body > main:not(.admin-main) #new .card-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 34px; }
-:is(#new, #secondhand, #renovation, #window) .section-header::before {
+:is(#new, #secondhand, #renovation) .section-header::before {
   display: block;
   font-family: ui-monospace, Consolas, monospace;
   color: #965537;
@@ -271,7 +271,6 @@ body > main:not(.admin-main) #new .card-grid { grid-template-columns: repeat(3,m
 #new .section-header::before { content: '01 / NEW PROPERTY'; }
 #secondhand .section-header::before { content: '02 / EXISTING PROPERTY'; }
 #renovation .section-header::before { content: '03 / RENOVATION'; }
-#window .section-header::before { content: '04 / WINDOWS'; }
 
 /* Homepage lower sections get explicit hooks from the parent. */
 body > main:not(.admin-main) > :is(.fb-services, .fb-process) { background-color: var(--fb-bone); }
@@ -303,8 +302,6 @@ body > main:not(.admin-main) .pricing-features li { font-size: 15px; color: #455
 body > main:not(.admin-main) #payment { max-width: none; background: #f5f2ea; border-left: 3px solid #965537; border-radius: 0; padding: 26px 32px; margin-top: 28px; color: #45574f; }
 #payment > strong { color: #173c35; display: block; margin-bottom: 10px; }
 #payment p + p { margin-top: 8px; }
-body > main:not(.admin-main) .window-pricing-callout { max-width: none; background: transparent; box-shadow: none; border: none; border-top: 1px solid #bdc7b9; border-radius: 0; padding: 30px 0 0; gap: 30px; }
-body > main:not(.admin-main) .window-pricing-icon { border-radius: 3px; border-color: #bdc7b9; background: #fff; }
 
 /* 06 / Process: a continuous measured timeline, not four disconnected cards. */
 body > main:not(.admin-main) .fb-process .steps { gap: 0; border-top: 1px solid #bdc7b9; }
@@ -442,7 +439,7 @@ body:has(> .language-utility) > main > a { color: #173c35; text-underline-offset
   body > main:not(.admin-main) :is(.section-header h2,.section-title) { font-size: 27px; line-height: 1.45; }
   body > main:not(.admin-main) :is(.section-header p,.section-subtitle) { font-size: 15px; }
   body > main:not(.admin-main) #new .card-grid { grid-template-columns: 1fr; gap: 0; }
-  body > main:not(.admin-main) :is(#new,#secondhand,#renovation,#window) .card { padding: 22px 0; }
+  body > main:not(.admin-main) :is(#new,#secondhand,#renovation) .card { padding: 22px 0; }
   body > main:not(.admin-main) .fb-services .card { padding: 25px 20px; grid-template-columns: 35px minmax(0,1fr); gap: 0 15px; }
   body > main:not(.admin-main) .fb-why .card-grid { grid-template-columns: 1fr; }
   body > main:not(.admin-main) .fb-why .card { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 0 12px; padding: 23px 0; }
@@ -454,7 +451,6 @@ body:has(> .language-utility) > main > a { color: #173c35; text-underline-offset
   body > main:not(.admin-main) .pricing-card + .pricing-card { border-left: none; border-top: 1px solid #bdc7b9; }
   body > main:not(.admin-main) .pricing-card .pricing-amount .price { font-size: 65px; }
   body > main:not(.admin-main) #payment { padding: 22px; font-size: 15px; }
-  body > main:not(.admin-main) .window-pricing-callout { text-align: left; align-items: flex-start; }
   body > main:not(.admin-main) .fb-process .steps { grid-template-columns: 1fr; }
   body > main:not(.admin-main) .fb-process .step { display: grid; grid-template-columns: 36px minmax(0,1fr); gap: 0 20px; padding: 25px 0; border-right: 0; border-bottom: 1px solid #bdc7b9; }
   body > main:not(.admin-main) .fb-process .step::before { grid-column: 1; grid-row: 1 / span 2; font-size: 18px; margin-top: 2px; }

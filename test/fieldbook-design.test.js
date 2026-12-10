@@ -20,9 +20,11 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
     assert.match(html, /<h1\b[^>]*>[\s\S]*?<a\b[^>]*>[\s\S]*?<img\b[^>]*alt="[^"]+"[^>]*>[\s\S]*?<\/a>[\s\S]*?<\/h1>/);
     assert.match(html, /sizes="100vw"/);
     assert.doesNotMatch(html, /class="(?:hero-copy|hero-badge|hero-title-line|fb-plate)"/);
-    assert.equal((html.match(/<img\b[^>]*src="[^"]*home-inspection-[^"]*"/g)||[]).length,1);
+    assert.equal((html.match(/<img\b[^>]*src="[^"]*home-inspection-only-[^"]*"/g)||[]).length,1);
     assert.doesNotMatch(html,/apartment-(480|960)\.webp|fb-inspection-photo/);
-    assert.match(html,/home-inspection-640\.webp 640w, \/assets\/fieldbook\/home-inspection-1280\.webp 1280w, \/assets\/fieldbook\/home-inspection-2048\.webp 2048w/);
+    assert.doesNotMatch(html, /home-inspection-(?:640|1280|2048)\.webp/, 'no retired banner in src, srcset or zoom link');
+    assert.match(html, /<section\b[^>]*class="[^"]*fb-banner\b[^"]*"[^>]*>\s*<h1\b[^>]*class="fb-banner-heading"/, 'banner heading is not constrained inside a container');
+    assert.match(html,/home-inspection-only-640\.webp 640w, \/assets\/fieldbook\/home-inspection-only-1280\.webp 1280w, \/assets\/fieldbook\/home-inspection-only-2048\.webp 2048w/);
     assert.equal((html.match(/class="fb-fact"/g)||[]).length,3);
     assert.match(html,/HK\$1,500/); assert.match(html,/id="inspection-scope"/);
     assert.match(html,/id="field-scope-title"/); assert.doesNotMatch(html,/class="hero-stats"|id="inspection-examples"/);
@@ -33,14 +35,22 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
       const html=file(prefix+page+'.html');
       const nav=html.match(/<nav\b[^>]*class="fb-index"[^>]*>([\s\S]*?)<\/nav>/);
       assert.ok(nav); const ids=Array.from(nav[1].matchAll(/href="#([\w-]+)"/g),m=>m[1]);
-      assert.equal(ids.length,page==='about'?3:4);for(const id of ids) assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
+      assert.equal(ids.length,3); if(page==='services') assert.deepEqual(ids,['new','secondhand','renovation']);for(const id of ids) assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
     }
   });
 }
 test('supplied inspection photo is a responsive, lightweight local WebP asset and never loaded by admin',()=>{
   for(const [width,max] of [[640,65000],[1280,150000],[2048,320000]]) {
-    const b=fs.readFileSync(path.join(root,'assets/fieldbook',`home-inspection-${width}.webp`));
+    const b=fs.readFileSync(path.join(root,'assets/fieldbook',`home-inspection-only-${width}.webp`));
     assert.equal(b.toString('ascii',8,12),'WEBP');assert.ok(b.length<max);
   }
   assert.doesNotMatch(file('admin/index.html'),/fieldbook-v1|fee-estimator-v1/);
+});
+test('inspection-only artwork retains the full-width, uncropped banner layout', () => {
+  const css = file('css/fieldbook-home-v1.css');
+  const heading = css.match(/\.hero\.fb-hero\.fb-banner\s*>\s*\.fb-banner-heading\s*\{([^}]*)\}/);
+  assert.ok(heading, 'full-width banner heading rule is present');
+  assert.match(heading[1], /width:\s*100%/);
+  assert.match(heading[1], /max-width:\s*none/);
+  assert.match(css, /\.fb-banner-heading img\s*\{[^}]*max-width:\s*none[^}]*height:\s*auto[^}]*aspect-ratio:\s*16\s*\/\s*9[^}]*object-fit:\s*contain/);
 });

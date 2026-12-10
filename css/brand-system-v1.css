@@ -111,7 +111,7 @@ body > main:not(.admin-main) :is(.hero, .page-banner, .section-dark, .cta-sectio
  * No .inspection-card: the hero's translucent report preview stays dark.
  * Featured pricing and example/case gold edges are restored below explicitly.
  */
-body > main:not(.admin-main) :is(.card, .pricing-card, .step, .testimonial, .article-card, .window-pricing-callout),
+body > main:not(.admin-main) :is(.card, .pricing-card, .step, .testimonial, .article-card),
 body > main:not(.admin-main) #inspection-examples .example-card {
   background: var(--brand-surface);
   border-color: var(--brand-border);
@@ -140,7 +140,7 @@ body > main:not(.admin-main) #client-cases .home-case-quote {
 /* Pale icon tiles and neutral explanatory panels use the same surface family.
  * Do not select .info-box.warning or semantic badges / inspection statuses.
  */
-body > main:not(.admin-main) :is(.card-icon, .window-pricing-icon, .info-box-icon) {
+body > main:not(.admin-main) :is(.card-icon, .info-box-icon) {
   background: var(--brand-panel);
   border-color: var(--brand-border);
 }

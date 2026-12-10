@@ -23,23 +23,30 @@ test('English homepage contains one local service H1 and its six section heading
   assert.deepEqual(headings(1), [''], 'no extra printed title beside the artwork');
   const heroImage = html.match(/<h1\b[^>]*>[\s\S]*?<img\b([^>]+)>[\s\S]*?<\/h1>/i);
   assert.ok(heroImage);
-  assert.match(attr(heroImage[1], 'alt'), /home and window inspections/i);
-  const expected = Object.values(copy.h2);
-  assert.deepEqual(expected, [
+  assert.match(attr(heroImage[1], 'alt'), /(?:home|property|residential).*inspection/i);
+  const headingKeys = ['住宅驗樓檢查清單', '新樓、二手樓及裝修驗收', '點解揀雅博獨立驗樓師？',
+    '驗樓流程：由預約到收報告', '驗樓收費、需時及報告：常見問題', '用 WhatsApp 預約上門驗樓'];
+  assert.equal(Object.keys(copy.h2).length, 6, 'no retired heading key remains');
+  const expected = headingKeys.map(key => copy.h2[key]);
+  const contracts = [
     'Home inspection checklist',
-    'Flat handover, resale, renovation and window inspections',
+    /(?:flat handover|new[- ]build|new (?:flat|home)).*resale.*renovation.*inspection/i,
     'Why choose our independent home inspectors?',
     'From booking to your inspection report',
     'Home inspection fees, timing and reports',
     'Book a home inspection on WhatsApp',
-  ], 'the existing six literal headings remain unchanged');
+  ];
+  assert.equal(expected.length, 6);
+  contracts.forEach((value, index) => value instanceof RegExp
+    ? assert.match(expected[index], value) : assert.equal(expected[index], value));
+  assert.doesNotMatch(attr(heroImage[1], 'alt'), /window/i);
   const allHeadings = headings(2);
   const withCases = [...expected];
   if (hasApprovedCases) withCases.splice(3, 0, caseTitles.en);
   assert.deepEqual(allHeadings, withCases, 'only the approved cases H2 may be added, in fourth position');
   const originalHeadings = [...allHeadings];
   if (hasApprovedCases) originalHeadings.splice(3, 1);
-  assert.deepEqual(originalHeadings, Object.values(copy.h2));
+  assert.deepEqual(originalHeadings, expected);
   assert.equal(new Set(originalHeadings).size, 6);
 });
 
@@ -69,13 +76,13 @@ test('English homepage links each service card and the fee answer to the right E
   const main = html.match(/<main\b[^>]*>([\s\S]+?)<\/main>/)[1];
   const cards = main.match(/<div class="card-grid">([\s\S]+?)<\/section>/)[1];
   const services = source('en','services');
-  for (const [id,label] of Object.entries({new:'New flat handover inspection',secondhand:'Resale home inspection',renovation:'Renovation inspection',window:'Window inspection service'})) {
+  for (const [id,label] of Object.entries({new:'New flat handover inspection',secondhand:'Resale home inspection',renovation:'Renovation inspection'})) {
     assert.ok(cards.includes(`href="/en/services.html#${id}">${label}</a>`));
     assert.ok(services.includes(`id="${id}"`));
   }
   const feeAnswer = main.match(/<summary>How are home inspection fees calculated\?<\/summary>([\s\S]*?)<\/details>/)[1];
   assert.ok(feeAnswer.includes('href="/en/pricing.html">See home inspection fees and examples</a>'));
-  assert.ok(main.includes('href="/en/services.html">Explore our property inspection services</a>'));
+  assert.match(main, /href="\/en\/services\.html">Explore our (?:home|property|residential) inspection services<\/a>/);
   assert.ok(main.includes('href="https://wa.me/85264127082">Book a home inspection now</a>'));
   assert.match(html, /<header\b[\s\S]*?<a aria-label="Rich Elegant Service Co\. homepage" class="logo"[^>]*>[\s\S]*?<img alt=""[^>]*src="\/assets\/logo-icon.jpeg"/);
   assert.match(html, /<footer\b[\s\S]*?<img alt="Rich Elegant Service Co\."/);

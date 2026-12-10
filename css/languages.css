@@ -207,8 +207,8 @@ html[lang="zh-Hans"] {
 
 /* Localized copy may wrap; do not truncate service names, prices or actions. */
 html[lang="en"] body { line-height: 1.7; }
-html[lang="en"] :is(.hero-copy, .inspection-card, .card, .pricing-card, .step, .footer-col, .window-pricing-content),
-html[lang="zh-Hans"] :is(.hero-copy, .inspection-card, .card, .pricing-card, .step, .footer-col, .window-pricing-content) {
+html[lang="en"] :is(.hero-copy, .inspection-card, .card, .pricing-card, .step, .footer-col),
+html[lang="zh-Hans"] :is(.hero-copy, .inspection-card, .card, .pricing-card, .step, .footer-col) {
   min-width: 0;
   overflow-wrap: anywhere;
 }

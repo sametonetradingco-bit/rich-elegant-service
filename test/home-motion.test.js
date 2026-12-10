@@ -13,6 +13,17 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
       assert.ok(section.includes(`id="home-${kind}-title"`));
       assert.equal((section.match(new RegExp(`class="${selector} fb-enter"`, 'g')) || []).length, count);
       assert.doesNotMatch(section, /class="[^"]*fade-in|<[^>]*class="(?:step|card) fb-enter"[^>]*\s(?:hidden|aria-hidden="true")(?=[\s>])/);
+      if (kind === 'services') {
+        const headings = [...section.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)];
+        assert.equal(headings.length, 3, 'one heading per residential service card');
+        headings.forEach(([, heading], index) => {
+          const links = [...heading.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)];
+          assert.equal(links.length, 1, 'each card describes one service, not a bundled pair');
+          const url = new URL(links[0][1], `https://inspection.test/${prefix}`);
+          assert.equal(url.pathname, `/${prefix}services.html`);
+          assert.equal(url.hash, '#' + ['new', 'secondhand', 'renovation'][index]);
+        });
+      }
     }
   });
 }

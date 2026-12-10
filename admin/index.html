@@ -231,7 +231,7 @@
                   <option value="知識分享">知識分享</option>
                   <option value="個案分享">個案分享</option>
                   <option value="驗樓資訊">驗樓資訊</option>
-                  <option value="驗窗資訊">驗窗資訊</option>
+                  <option value="裝修驗收資訊">裝修驗收資訊</option>
                   <option value="公司動態">公司動態</option><option value="最新優惠">最新優惠</option>
                 </select>
               </div>
@@ -400,6 +400,12 @@
         });
     }
 
+    // Retain stored categories when editing existing articles; old service labels
+    // are presented as residential inspection information without rewriting data.
+    function categoryLabel(category) {
+      return /^(?:驗窗|验窗|窗户检查|window(?: safety)? inspection)/i.test(category || '') ? '住宅驗樓資訊' : category;
+    }
+
     // ---- Render Dashboard ----
     function renderDashboard() {
       var total = articles.length;
@@ -416,7 +422,7 @@
       } else {
         html = '<table class="admin-table"><thead><tr><th>標題</th><th>分類</th><th>日期</th><th>狀態</th></tr></thead><tbody>';
         recent.forEach(function (a) {
-          html += '<tr><td>' + esc(a.title) + '</td><td>' + esc(a.category) + '</td><td>' + esc(a.date) + '</td><td><span class="badge ' + (a.status === 'published' ? 'badge-success' : 'badge-warning') + '">' + (a.status === 'published' ? '已發佈' : '草稿') + '</span></td></tr>';
+          html += '<tr><td>' + esc(a.title) + '</td><td>' + esc(categoryLabel(a.category)) + '</td><td>' + esc(a.date) + '</td><td><span class="badge ' + (a.status === 'published' ? 'badge-success' : 'badge-warning') + '">' + (a.status === 'published' ? '已發佈' : '草稿') + '</span></td></tr>';
         });
         html += '</tbody></table>';
       }
@@ -433,7 +439,7 @@
         articles.forEach(function (a) {
           var thumb = imageHtml(a.image, a.title);
           html += '<tr><td><div class="article-row"><div class="thumb-sm">' + thumb + '</div><div class="info"><h4>' + esc(a.title) + '</h4><div class="meta">' + esc(a.excerpt || '').substring(0, 60) + '</div></div></div></td>';
-          html += '<td><span class="badge badge-info">' + esc(a.category) + '</span></td>';
+          html += '<td><span class="badge badge-info">' + esc(categoryLabel(a.category)) + '</span></td>';
           html += '<td>' + esc(a.date) + '</td>';
           html += '<td><span class="badge ' + (a.status === 'published' ? 'badge-success' : 'badge-warning') + '">' + (a.status === 'published' ? '已發佈' : '草稿') + '</span></td>';
           html += '<td><div class="article-row actions"><button class="btn btn-edit btn-sm" onclick="editArticle(\'' + jsString(a.id) + '\')">編輯</button><button class="btn btn-danger btn-sm" onclick="deleteArticle(\'' + jsString(a.id) + '\')">刪除</button></div></td></tr>';
@@ -548,7 +554,16 @@
       if (!a) return;
       document.getElementById('editId').value = a.id;
       document.getElementById('editTitleInput').value = a.title;
-      document.getElementById('editCategory').value = a.category;
+      var categorySelect = document.getElementById('editCategory');
+      categorySelect.querySelectorAll('[data-legacy-category]').forEach(function (option) { option.remove(); });
+      if (!Array.from(categorySelect.options).some(function (option) { return option.value === a.category; })) {
+        var legacyOption = document.createElement('option');
+        legacyOption.value = a.category;
+        legacyOption.textContent = categoryLabel(a.category) + '（原有分類）';
+        legacyOption.setAttribute('data-legacy-category', 'true');
+        categorySelect.appendChild(legacyOption);
+      }
+      categorySelect.value = a.category;
       document.getElementById('editExcerpt').value = a.excerpt || '';
       document.getElementById('editContent').value = a.content || '';
       document.getElementById('editDate').value = a.date || '';
@@ -583,6 +598,7 @@
       document.getElementById('editId').value = '';
       editingVersion = null;
       document.getElementById('editTitleInput').value = '';
+      document.getElementById('editCategory').querySelectorAll('[data-legacy-category]').forEach(function (option) { option.remove(); });
       document.getElementById('editCategory').value = '知識分享';
       document.getElementById('editExcerpt').value = '';
       document.getElementById('editContent').value = '';
