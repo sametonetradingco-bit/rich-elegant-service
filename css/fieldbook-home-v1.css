@@ -203,7 +203,8 @@ body > main:not(.admin-main) .fb-hero .fb-plate::before {
   font: 20px/1 ui-monospace, monospace;
 }
 
-body > main:not(.admin-main) .fb-hero .fb-plate picture {
+body > main:not(.admin-main) .fb-hero .fb-plate .fb-photo-link {
+  cursor: zoom-in;
   display: block;
   width: 100%;
 }
@@ -213,7 +214,7 @@ body > main:not(.admin-main) .fb-hero .fb-plate img {
   width: 100%;
   max-width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   object-fit: contain;
   object-position: center;
   border: 0;
@@ -665,22 +666,4 @@ body > main:not(.admin-main) .fb-scope .inspection-detail-link {
   to   { opacity: 1; transform: none; }
 }
 
-/* Preserve the entire supplied inspection banner, including its lettering. */
-body > main > .fb-inspection-photo {
-  margin: 0;
-  padding-block-start: clamp(24px, 3.5vw, 48px);
-  background: var(--fb-bone);
-}
-.fb-inspection-photo > .container {
-  width: 100%; max-width: 1360px; margin-inline: auto;
-  padding-inline: clamp(20px, 4.5vw, 64px);
-}
-.fb-inspection-photo .fb-photo-link { display: block; cursor: zoom-in; }
-.fb-inspection-photo .fb-photo-link:focus-visible { outline: 3px solid var(--fb-copper); outline-offset: 3px; }
-.fb-inspection-photo img { display: block; width: 100%; max-width: 100%; height: auto; object-fit: contain; }
-.fb-inspection-photo figcaption {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
-  gap: .35rem 1rem; padding-block-start: .5rem; color: var(--fb-ink); font-size: .8125rem; line-height: 1.5;
-}
-.fb-inspection-photo .fb-photo-hint { color: var(--fb-copy); }
-@media (max-width: 600px) { .fb-inspection-photo > .container { padding-inline: 20px; } }
+.fb-plate .fb-photo-link:focus-visible { outline: 3px solid var(--fb-copper); outline-offset: 3px; }

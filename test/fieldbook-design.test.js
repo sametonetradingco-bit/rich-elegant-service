@@ -15,10 +15,12 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
       assert.equal(html.includes('src="/js/fee-estimator-v1.js"'),page==='pricing');
     }
   });
-  test(`${prefix || 'Traditional'} has an illustrated cover, clear terms and an accessible inspection scope`, () => {
+  test(`${prefix || 'Traditional'} has a single supplied cover image, clear terms and an accessible inspection scope`, () => {
     const html=file(prefix+'index.html');
     assert.match(html,/<figure\b[^>]*class="fb-plate"[^>]*>[\s\S]*?<img\b[^>]*alt="[^"]+"[^>]*>[\s\S]*?<figcaption>/);
-    assert.match(html,/apartment-480\.webp 480w, \/assets\/fieldbook\/apartment-960\.webp 960w/);
+    assert.equal((html.match(/<img\b[^>]*src="[^"]*home-inspection-[^"]*"/g)||[]).length,1);
+    assert.doesNotMatch(html,/apartment-(480|960)\.webp|fb-inspection-photo/);
+    assert.match(html,/home-inspection-640\.webp 640w, \/assets\/fieldbook\/home-inspection-1280\.webp 1280w, \/assets\/fieldbook\/home-inspection-2048\.webp 2048w/);
     assert.equal((html.match(/class="fb-fact"/g)||[]).length,3);
     assert.match(html,/HK\$1,500/); assert.match(html,/id="inspection-scope"/);
     assert.match(html,/id="field-scope-title"/); assert.doesNotMatch(html,/class="hero-stats"|id="inspection-examples"/);
@@ -33,9 +35,9 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
     }
   });
 }
-test('illustration is a responsive, lightweight local WebP asset and never loaded by admin',()=>{
-  for(const [width,max] of [[480,55000],[960,200000]]) {
-    const b=fs.readFileSync(path.join(root,'assets/fieldbook',`apartment-${width}.webp`));
+test('supplied inspection photo is a responsive, lightweight local WebP asset and never loaded by admin',()=>{
+  for(const [width,max] of [[640,65000],[1280,150000],[2048,320000]]) {
+    const b=fs.readFileSync(path.join(root,'assets/fieldbook',`home-inspection-${width}.webp`));
     assert.equal(b.toString('ascii',8,12),'WEBP');assert.ok(b.length<max);
   }
   assert.doesNotMatch(file('admin/index.html'),/fieldbook-v1|fee-estimator-v1/);
