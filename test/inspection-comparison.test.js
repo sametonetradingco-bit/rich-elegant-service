@@ -15,7 +15,7 @@ for (const [dir, topics] of Object.entries(labels)) {
     assert.match(section, /id="why-choose-us"/);
     const table = section.match(/<table\b[^>]*aria-labelledby="why-choose-us"[^>]*>([\s\S]*?)<\/table>/)[1];
     const titles = [...table.matchAll(/<th\b[^>]*scope="col"[^>]*>([^<]*)<\/th>/g)].map(m => m[1]);
-    const expected = { '': ['','我們','外面部分公司'], 'zh-hans/': ['','我们','外面部分公司'], 'en/': ['','Us','Some other companies'] };
+    const expected = { '': ['','我們','外面部份公司'], 'zh-hans/': ['','我们','外面部分公司'], 'en/': ['','Us','Some other companies'] };
     assert.deepEqual(titles, expected[dir]);
     assert.match(table, /<th\b(?=[^>]*scope="col")(?=[^>]*aria-label="[^"]+")[^>]*><\/th>/);
     const rows = [...table.matchAll(/<tr\b[^>]*>\s*<th\b[^>]*scope="row"[^>]*>([^<]+)<\/th>([\s\S]*?)<\/tr>/g)];
