@@ -9,7 +9,7 @@ const labels = {
   'en/': ['Qualifications','Renovation experience','Inspection track record','Inspection tools','Fees and extras','Follow-up questions','Inspection report','Independence']
 };
 for (const [dir, topics] of Object.entries(labels)) {
-  test(`${dir || 'zh-Hant'} inspector comparison: eight personal-service criteria, localized column headers and buyer questions`, () => {
+  test(`${dir || 'zh-Hant'} inspector comparison: eight personal-service criteria, localized headers and side-by-side differences`, () => {
     const html = read(dir + 'index.html');
     const section = html.match(/<section[^>]+class="fb-why section section-alt"[^>]*>([\s\S]*?)<\/section>/)[1];
     assert.match(section, /id="why-choose-us"/);
@@ -23,11 +23,14 @@ for (const [dir, topics] of Object.entries(labels)) {
     for (const [, , body] of rows) {
       const cells = [...body.matchAll(/<td\b[^>]*>\s*<span\b[^>]*>([^<]+)<\/span>\s*([^<]+)<\/td>/g)];
       assert.deepEqual(cells.map(m => m[1]), titles.slice(1));
-      assert.match(cells[1][2].trim(), /[?？]$/u);
+      assert.doesNotMatch(cells[1][2].trim(), /[?？]/u);
+      assert.ok(cells[1][2].trim().length > 2);
     }
     assert.match(rows[1][2], /15/); assert.match(rows[2][2], /10/); assert.match(rows[2][2], /1,000/);
     assert.ok(html.indexOf('class="inspection-comparison"') < html.indexOf('id="client-cases"'));
-    assert.doesNotMatch(table, /<blockquote|坐地起價|坐地起价/);
+    assert.doesNotMatch(table, /<blockquote/);
+    const prices = { '': '收費混亂，坐地起價。', 'zh-hans/': '收费混乱，坐地起价。', 'en/': 'Unclear fees and on-the-spot price increases.' };
+    assert.ok(rows[4][2].includes(prices[dir]), 'right column includes the owner-supplied pricing comparison');
     assert.match(html, /href="\/css\/inspection-comparison-v1\.css"/);
     assert.doesNotMatch(read(dir+'services.html'), /inspection-comparison-v1\.css/);
   });
