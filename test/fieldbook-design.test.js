@@ -30,16 +30,19 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
     assert.match(html,/id="field-scope-title"/); assert.doesNotMatch(html,/class="hero-stats"|id="inspection-examples"/);
     assert.ok(html.includes('https://wa.me/85291843154'));
   });
-  test(`${prefix || 'Traditional'} each chapter index jumps to a real section on the same page`, () => {
-    for(const page of ['services','faq','about']) {
+  test(`${prefix || 'Traditional'} service and FAQ indexes remain; About omits its chapter index`, () => {
+    for(const page of ['services','faq']) {
       const html=file(prefix+page+'.html');
       const nav=html.match(/<nav\b[^>]*class="fb-index"[^>]*>([\s\S]*?)<\/nav>/);
       assert.ok(nav); const ids=Array.from(nav[1].matchAll(/href="#([\w-]+)"/g),m=>m[1]);
       assert.equal(ids.length,page==='faq' ? 3 : 4);
       if(page==='services') assert.deepEqual(ids,['new','secondhand','renovation','supervision']);
-      if(page==='about') assert.deepEqual(ids,['company','coverage','contact','partnerships']);
       for(const id of ids) assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
     }
+    const about=file(prefix+'about.html');
+    const banner=about.match(/<section\b[^>]*class="[^"]*page-banner[^"]*"[^>]*>([\s\S]*?)<\/section>/);
+    assert.ok(banner); assert.doesNotMatch(banner[1],/class="[^"]*\bfb-index\b/);
+    for(const id of ['company','coverage','contact','partnerships']) assert.equal((about.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
   });
 }
 test('supplied inspection photo is a responsive, lightweight local WebP asset and never loaded by admin',()=>{

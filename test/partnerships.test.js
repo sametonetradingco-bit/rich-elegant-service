@@ -73,18 +73,13 @@ const whatsappMessage = (link, edition, role) => {
 
 for (const edition of editions) {
   const filename = path.join(edition.directory, 'about.html');
-  test(`${filename}: About banner retains 01–03 and adds localized Partnerships as 04`, () => {
+  test(`${filename}: About banner keeps its title and tagline without the chapter index`, () => {
     const html = source(edition);
     const banner = [...html.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section\s*>/gi)]
       .find(([, attrs]) => (attr(attrs, 'class') || '').split(/\s+/).includes('page-banner'));
     assert.ok(banner, 'existing About banner remains');
-    const index = [...banner[2].matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav\s*>/gi)]
-      .find(([, attrs]) => (attr(attrs, 'class') || '').split(/\s+/).includes('fb-index'));
-    assert.ok(index, 'chapter index is in the banner');
-    const links = anchors(index[2]);
-    assert.deepEqual(links.map(([, attrs]) => attr(attrs, 'href')), ['#company', '#coverage', '#contact', '#partnerships']);
-    assert.deepEqual(links.map(([, , inner]) => text(inner.match(/<span\b[^>]*>([\s\S]*?)<\/span>/i)?.[1] || '')), ['01', '02', '03', '04']);
-    assert.equal(text(links[3][2].replace(/<span\b[^>]*>[\s\S]*?<\/span>/i, '')), edition.label);
+    assert.match(banner[2], /<h1\b[^>]*>[\s\S]*?<\/h1>/i, 'About page heading remains');
+    assert.doesNotMatch(banner[2], /class=["'][^"']*\bfb-index\b/i, 'numbered chapter links are removed');
   });
 
   test(`${filename}: unique Partnerships section preserves reciprocal referrals and safeguards before the FAQ`, () => {
