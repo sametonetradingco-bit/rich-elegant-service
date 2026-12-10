@@ -14,7 +14,7 @@ const editions = [
     name: 'Traditional Chinese', route: '/', lang: 'zh-Hant-HK',
     casesHeading: '客戶驗樓分享',
     keyword: /^香港(?:住宅)?驗樓服務/, inspection: /驗樓/, property: /新樓收樓.*二手樓驗樓.*裝修驗收/,
-    deposit: /毋須訂金/, report: /24\s*小時內.*PDF.*報告/, payment: /收到報告後才付款/,
+    deposit: /毋須訂金/, report: /驗樓完成後\s*2\s*個工作天內.*PDF.*報告/, payment: /收到報告後才付款/,
     headings: [
       '住宅驗樓檢查清單', /新樓.*二手樓.*裝修驗收/, '點解揀雅博獨立驗樓師？',
       '驗樓流程：由預約到收報告', '驗樓收費、需時及報告：常見問題', '用 WhatsApp 預約上門驗樓',
@@ -26,7 +26,7 @@ const editions = [
     name: 'Simplified Chinese', route: '/zh-hans/', lang: 'zh-Hans',
     casesHeading: '客户验房分享',
     keyword: /^香港(?:住宅)?(?:验楼|验房)服务/, inspection: /验楼|验房/, property: /新房(?:收楼验房|交付|验收).*二手房验房.*装修验收/,
-    deposit: /无需订金/, report: /24\s*小时内.*PDF.*报告/, payment: /收到报告后(?:再|才)付款/,
+    deposit: /无需订金/, report: /验房完成后\s*2\s*个工作日内.*PDF.*报告/, payment: /收到报告后(?:再|才)付款/,
     headings: [
       '住宅验房检查清单', /新房.*二手房.*装修验收/, '为什么选择雅博的独立验房师？',
       '验房流程：从预约到领取报告', '验房费用、时长及报告：常见问题', '通过 WhatsApp 预约上门验房',

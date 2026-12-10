@@ -119,8 +119,6 @@ def localize(raw, stem, lang, lex):
     for n in s.select('meta[property="og:url"]'): n['content']=ORIGIN+url(stem,lang)
     for n in s.select('meta[property="og:locale"]'): n['content']={'en':'en_HK','zh-Hans':'zh_CN'}[lang]
     if lang=='en':
-        if stem=='index':
-            if s.select_one('.inspection-note strong'): s.select_one('.inspection-note strong').string='hours to receive your report after inspection'
         if s.select_one('.logo-text .zh'): s.select_one('.logo-text .zh').string='Rich Elegant'
         for n in s.find_all(string=True):
             if not isinstance(n,Comment) and n.parent.name not in ('script','style') and str(n).strip()=='。': n.replace_with('.')
