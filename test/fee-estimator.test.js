@@ -31,7 +31,7 @@ test('decimals are preserved in area and monetary estimates round to cents', () 
 });
 
 test('empty and invalid inputs never fabricate an estimate', () => {
-  for (const service of ['', 'window', 'garden', 'rooftop', 'reinspection', '__proto__', 'toString', undefined]) {
+  for (const service of ['', 'supervision', 'window', 'garden', 'rooftop', 'reinspection', '__proto__', 'toString', undefined]) {
     assert.deepEqual(calculateFee(service, 500), { ok: false, error: 'service' });
   }
   for (const area of ['', '  ', null, undefined]) assert.deepEqual(calculateFee('new', area), { ok: false, error: 'empty' });

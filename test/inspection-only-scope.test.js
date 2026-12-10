@@ -83,7 +83,7 @@ for (const prefix of editions) {
   for (const page of pages) test(`${prefix}${page}: residential-only public commercial claims`, () => {
     assertInspectionOnly(fs.readFileSync(path.join(root, prefix, page), 'utf8'), prefix + page);
   });
-  test(`${prefix || 'zh-Hant'} residential services have exactly three footer links and estimator choices`, () => {
+  test(`${prefix || 'zh-Hant'} standard residential services stay at three on home, footer and estimator`, () => {
     for (const page of pages.filter(name => name !== 'not-found.html')) {
       const html = fs.readFileSync(path.join(root, prefix, page), 'utf8');
       const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer\s*>/i);
@@ -94,7 +94,19 @@ for (const prefix of editions) {
       assert.deepEqual(serviceLinks.map(url => url.hash.slice(1)), categories, `${page}: three residential footer services`);
       for (const url of serviceLinks) assert.equal(url.pathname, `/${prefix}services.html`, `${page}: footer stays in its language`);
     }
+    const home = fs.readFileSync(path.join(root, prefix, 'index.html'), 'utf8');
+    const homeMain = home.match(/<main\b[^>]*>([\s\S]*?)<\/main\s*>/i);
+    assert.ok(homeMain, 'home main is present');
+    const homeServices = [...homeMain[1].matchAll(/<a\b([^>]*)>/gi)]
+      .map(([, raw]) => new URL(attributes(raw).href, `https://inspection.test/${prefix}index.html`))
+      .filter(url => url.pathname.endsWith('/services.html') && url.hash);
+    assert.deepEqual(homeServices.map(url => url.hash.slice(1)), categories, 'home still advertises three standard inspection services');
+    for (const url of homeServices) assert.equal(url.pathname, `/${prefix}services.html`, 'home service links stay localized');
     const pricing = fs.readFileSync(path.join(root, prefix, 'pricing.html'), 'utf8');
+    for (const [html, page] of [[home, 'home'], [pricing, 'pricing']]) {
+      assert.doesNotMatch(text(html), /裝修監督|装修监理|renovation supervision/i, `${page}: no new supervision offer`);
+      assert.doesNotMatch(html, /(?:id=["']supervision["']|services\.html#supervision)/i, `${page}: no fourth service destination`);
+    }
     const select = pricing.match(/<select\b(?=[^>]*id=["']fee-service["'])[^>]*>([\s\S]*?)<\/select\s*>/i);
     assert.ok(select, 'fee service selector is present');
     const values = [...select[1].matchAll(/<option\b([^>]*)>/gi)].map(([, raw]) => attributes(raw).value).filter(Boolean);

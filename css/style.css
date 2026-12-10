@@ -2,7 +2,7 @@
    fall back to the device's Traditional Chinese system fonts. */
 @font-face {
   font-family: 'Yabo Noto TC';
-  src: url('/assets/fonts/noto-tc-df7e74acea7d.woff2') format('woff2');
+  src: url('/assets/fonts/noto-tc-e666037fca62.woff2') format('woff2');
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
