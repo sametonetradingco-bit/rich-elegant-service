@@ -82,11 +82,69 @@ test('English homepage links each service card and the fee answer to the right E
   }
   const feeAnswer = main.match(/<summary>How are home inspection fees calculated\?<\/summary>([\s\S]*?)<\/details>/)[1];
   assert.ok(feeAnswer.includes('href="/en/pricing.html">See home inspection fees and examples</a>'));
-  assert.match(main, /href="\/en\/services\.html">Explore our (?:home|property|residential) inspection services<\/a>/);
-  assert.ok(main.includes('href="https://wa.me/85264127082">Book a home inspection now</a>'));
+  const hero = main.match(/<section\b[^>]*class="[^"]*\bfb-hero\b[^"]*"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.doesNotMatch(hero, /hero-actions|Explore our (?:home|property|residential) inspection services/);
+  assert.doesNotMatch(hero, /https:\/\/wa\.me\/85264127082|Book a home inspection now/);
   assert.match(html, /<header\b[\s\S]*?<a aria-label="Rich Elegant Service Co\. homepage" class="logo"[^>]*>[\s\S]*?<img alt=""[^>]*src="\/assets\/logo-icon.jpeg"/);
   assert.match(html, /<footer\b[\s\S]*?<img alt="Rich Elegant Service Co\."/);
 });
+
+for (const code of Object.keys(editions)) {
+  test(`${code} homepage removes only the hero action row and preserves facts, image, fees and other contact links`, () => {
+    const html = source(code, 'index');
+    const hasClass = (raw, name) => (attr(raw, 'class') || '').split(/\s+/).includes(name);
+    const links = markup => [...markup.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)];
+    const section = name => {
+      const matches = [...html.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section\s*>/gi)]
+        .filter(([, raw]) => hasClass(raw, name));
+      assert.equal(matches.length, 1, `${code}: one ${name} section`);
+      return matches[0][2];
+    };
+    const resolve = href => new URL(href, `https://homepage.test${route(code, 'index')}`);
+    const hero = section('fb-hero');
+    assert.ok([...hero.matchAll(/<[a-z][a-z0-9:-]*\b([^>]*)>/gi)]
+      .every(([, raw]) => !hasClass(raw, 'hero-actions')), 'no empty or hidden hero action row');
+    const heroLinks = links(hero);
+    assert.equal(heroLinks.length, 2, 'only the banner image and fee-detail links remain');
+    assert.ok(heroLinks.every(([, raw]) => !hasClass(raw, 'btn')), 'neither hero CTA button remains');
+    for (const [name, expected] of [
+      ['fb-banner-link', '/assets/fieldbook/home-inspection-only-2048.webp'],
+      ['fb-fee-link', route(code, 'pricing')],
+    ]) {
+      const matches = heroLinks.filter(([, raw]) => hasClass(raw, name));
+      assert.equal(matches.length, 1, `${code}: preserved ${name}`);
+      assert.equal(resolve(attr(matches[0][1], 'href')).pathname, expected);
+    }
+    const facts = [...hero.matchAll(/<div\b([^>]*)>(?=\s*<strong\b)([\s\S]*?)<\/div\s*>/gi)]
+      .filter(([, raw]) => hasClass(raw, 'fb-fact')).map(([, , inner]) => inner);
+    const expectedFacts = {
+      'zh-Hant': [['HK$1,500', '住宅驗樓最低收費'], ['免訂金', '收到報告後才付款'], ['24 小時內', '驗樓後交付 PDF 圖文報告']],
+      en: [['HK$1,500', 'Minimum home inspection fee'], ['No deposit', 'Pay when you receive your report'], ['Within 24 hours', 'PDF photo report after inspection']],
+      'zh-Hans': [['HK$1,500', '住宅验房最低收费'], ['免订金', '收到报告后再付款'], ['24 小时内', '验房后交付 PDF 图文报告']],
+    };
+    assert.deepEqual(facts.map(fact => [fact.match(/<strong\b[^>]*>([^<]*)<\/strong>/)[1],
+      fact.match(/<span\b[^>]*>([^<]*)<\/span>/)[1]]), expectedFacts[code], 'all three localized facts are unchanged');
+    const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
+    const nav = [...header.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/gi)]
+      .find(([, raw]) => hasClass(raw, 'main-nav'));
+    assert.ok(nav, 'header main navigation remains');
+    assert.deepEqual(links(nav[2]).map(([, raw]) => {
+      const url = resolve(attr(raw, 'href'));
+      return url.pathname + url.hash;
+    }), [...['index', 'services', 'pricing', 'process', 'articles', 'faq', 'about'].map(page => route(code, page)),
+      `${route(code, 'about')}#contact`],
+    'header navigation and its about-page contact action remain localized');
+    const whatsapp = 'https://wa.me/85264127082';
+    for (const [markup, name] of [[section('cta-section'), 'btn-whatsapp'], [html, 'whatsapp-float']]) {
+      const matches = links(markup).filter(([, raw]) => hasClass(raw, name));
+      assert.equal(matches.length, 1, `${name} is retained outside the hero`);
+      assert.equal(attr(matches[0][1], 'href'), whatsapp);
+    }
+    const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)[1];
+    assert.equal(links(footer).filter(([, raw]) => attr(raw, 'href') === whatsapp).length, 1,
+      'footer WhatsApp contact is retained');
+  });
+}
 
 test('all public templates have reciprocal, page-specific language choices; the default stays Traditional Chinese', () => {
   for (const code of Object.keys(editions)) for (const name of pages) {

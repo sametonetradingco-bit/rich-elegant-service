@@ -681,7 +681,3 @@ body > main:not(.admin-main) .hero.fb-hero.fb-banner > .fb-banner-heading {
 .fb-banner-heading .fb-banner-link { cursor: zoom-in; }
 .fb-banner-heading .fb-banner-link:focus-visible { outline: 3px solid var(--fb-ink); outline-offset: -4px; }
 .fb-banner-heading img { max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
-body > main:not(.admin-main) .hero.fb-banner .hero-actions {
-  padding-block: clamp(16px, 2vw, 28px); justify-content: center;
-  border-bottom: 1px solid var(--fb-rule);
-}

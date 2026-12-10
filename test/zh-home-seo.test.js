@@ -19,7 +19,6 @@ const editions = [
       '住宅驗樓檢查清單', /新樓.*二手樓.*裝修驗收/, '點解揀雅博獨立驗樓師？',
       '驗樓流程：由預約到收報告', '驗樓收費、需時及報告：常見問題', '用 WhatsApp 預約上門驗樓',
     ],
-    heroLabel: /查看.*驗樓.*服務/, whatsappLabel: '立即預約驗樓',
     cardLabels: [[/新樓.*(?:檢查|驗收|驗樓)/], [/二手樓.*驗樓/], [/裝修.*驗收/]],
     feeQuestion: '驗樓費用點樣計？', feeLabel: '查看驗樓收費及計價例子',
   },
@@ -32,7 +31,6 @@ const editions = [
       '住宅验房检查清单', /新房.*二手房.*装修验收/, '为什么选择雅博的独立验房师？',
       '验房流程：从预约到领取报告', '验房费用、时长及报告：常见问题', '通过 WhatsApp 预约上门验房',
     ],
-    heroLabel: /查看.*(?:验楼|验房).*服务/, whatsappLabel: '立即预约验房',
     cardLabels: [[/新房.*(?:验房|验收)/], [/二手房.*验房/], [/装修.*验收/]],
     feeQuestion: '验房费用如何计算？', feeLabel: '查看验房收费及计费示例',
   },
@@ -147,13 +145,16 @@ for (const edition of editions) {
       ? assert.match(h2[index], value) : assert.equal(h2[index], value));
   });
 
-  test(`${edition.name} home keeps the hero WhatsApp CTA and contextual inspection links in the correct edition`, () => {
+  test(`${edition.name} home omits the hero action row and keeps contextual inspection links in the correct edition`, () => {
     const main = only(elements(read(edition, 'index'), 'main'), 'one main element').inner;
     const hero = only(elements(main, 'section').filter(s => hasClass(s, 'hero')), 'one hero section').inner;
-    const primary = only(elements(hero, 'a').filter(a => hasClass(a, 'btn-primary')), 'one primary hero CTA');
-    assert.equal(primary.attrs.href, whatsapp, 'hero WhatsApp number and URL are unchanged');
-    assert.equal(text(primary.inner), edition.whatsappLabel, 'localized WhatsApp CTA text is unchanged');
-    expectLink(hero, edition.heroLabel, edition, `${edition.route}services.html`);
+    assert.ok(tags(hero, '[a-z][a-z0-9:-]*').every(tag =>
+      !(tag.class || '').split(/\s+/).includes('hero-actions')), 'the entire action row is absent, not just hidden');
+    const heroLinks = elements(hero, 'a');
+    assert.ok(heroLinks.every(link => !hasClass(link, 'btn')), 'no CTA button remains in the hero');
+    assert.ok(heroLinks.every(link => link.attrs.href !== whatsapp), 'no hero WhatsApp booking link remains');
+    assert.ok(heroLinks.every(link => destination(edition, link.attrs.href).pathname !== `${edition.route}services.html`),
+      'no hero services CTA remains');
 
     const serviceSection = only(elements(main, 'section').filter(section =>
       elements(section.inner, 'h2').some(h => edition.headings[1].test(text(h.inner)))), 'one service section');
