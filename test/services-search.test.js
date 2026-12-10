@@ -9,15 +9,15 @@ const locales = [
   { dir: '', checklist: /清單/, geography: /香港/, seepage: /(?:滲水|漏水).*?(?:跡象|痕跡|水跡)/, tiles: /(?:地磚|瓷磚|磁磚)/,
     h1: '服務範圍', labels: ['新收樓', '二手樓', '裝修完工', '裝修監督'],
     formerIntro: '這份清單列出雅博在香港提供的驗樓服務。', enquiry: /查詢|聯絡/,
-    headings: [/新(?:樓|屋).*?(?:驗收|檢查|驗樓)/, /二手(?:樓|屋).*?(?:驗收|檢查|驗樓)/, /裝修.*?(?:驗收|檢查)/] },
+    headings: ['新樓收樓：', '二手樓驗樓：', '裝修驗收：', '裝修監督：'] },
   { dir: 'zh-hans', checklist: /清单/, geography: /香港/, seepage: /(?:渗水|漏水).*?(?:迹象|痕迹|水迹)/, tiles: /(?:地砖|瓷砖)/,
     h1: '服务范围', labels: ['新房交付', '二手房', '装修完工', '装修监理'],
     formerIntro: '这份清单列出雅博在香港提供的验房服务。', enquiry: /查询|咨询|联系/,
-    headings: [/新(?:房|楼).*?(?:验收|检查|验房)/, /二手(?:房|楼).*?(?:验收|检查|验房)/, /装修.*?(?:验收|检查)/] },
+    headings: ['新房验房：', '二手房验房：', '装修完工验收：', '装修监理：'] },
   { dir: 'en', checklist: /\bchecklist\b/i, geography: /\bHong Kong\b/i, seepage: /(?:signs?\s+of\s+(?:water\s+)?(?:seepage|ingress|leak(?:age|s)?)|(?:seepage|ingress|leak(?:age|s)?)\s+signs?)/i, tiles: /\btiles?\b/i,
     h1: 'Services', labels: ['New flat handover', 'Resale flats', 'Renovations', 'Renovation supervision'],
     formerIntro: 'Use this checklist to see what we inspect at each stage:', enquiry: /enquir|inquir|contact|WhatsApp/i,
-    headings: [/(?:new[- ]build|new (?:home|flat)).*?(?:inspection|handover|checks?)/i, /(?:resale|second[- ]hand).*?(?:inspection|checks?)/i, /renovation.*?(?:inspection|handover|checks?)/i] },
+    headings: ['New flat handover:', 'Resale flat inspection:', 'Renovation handover:', 'Renovation supervision:'] },
 ];
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const text = html => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -73,11 +73,11 @@ for (const locale of locales) {
       assert.equal(one(alternateLinks.filter(a => a.hreflang === language), language).href, origin + url);
     }
     const sections = [...main.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section\s*>/gi)];
-    for (const [index, id] of ['new', 'secondhand', 'renovation'].entries()) {
-      const section = one(sections.filter(m => attrs(m[1]).id === id), `main section #${id}`)[2];
-      assert.match(text(element(section, 'h2')), locale.headings[index]);
-    }
     const categories = ['new', 'secondhand', 'renovation', 'supervision'];
+    for (const [index, id] of categories.entries()) {
+      const section = one(sections.filter(m => attrs(m[1]).id === id), `main section #${id}`)[2];
+      assert.equal(text(element(section, 'h2')), locale.headings[index], `exact localized H2 for #${id}`);
+    }
     assert.deepEqual(sections.filter(m => categories.includes(attrs(m[1]).id)).map(m => attrs(m[1]).id), categories,
       'all four service chapters appear once and in index order on the same page');
     for (const id of categories) assert.equal(tags(main, '[a-z][a-z0-9:-]*').filter(a => a.id === id).length, 1,
@@ -89,7 +89,6 @@ for (const locale of locales) {
     const indexLabels = [...indexNav.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a\s*>/gi)].map(m => text(m[1]));
     assert.deepEqual(indexLabels, locale.labels.map((label, i) => `0${i + 1} ${label}`), 'exact numbered localized index labels');
     const supervision = one(sections.filter(m => attrs(m[1]).id === 'supervision'), 'supervision section')[2];
-    assert.match(text(element(supervision, 'h2')), new RegExp(locale.labels[3], 'i'), 'localized supervision heading');
     const enquiryLinks = [...supervision.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)]
       .filter(m => {
         const url = new URL(attrs(m[1]).href, origin + route);

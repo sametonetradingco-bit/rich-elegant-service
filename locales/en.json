@@ -277,9 +277,9 @@
   "查看驗樓收費及計價例子": "See home inspection fees and examples",
   "香港驗樓清單｜新樓收樓、二手樓驗樓及裝修驗收｜雅博工程公司": "Hong Kong Flat Inspection Checklist | Rich Elegant Service Co.",
   "香港住宅驗樓清單": "Property inspection checklist for Hong Kong flats",
-  "新樓收樓：地磚空鼓、去水及門窗檢查等": "New flat handover: checks include tiles, drainage, doors and windows",
-  "二手樓驗樓：滲水跡象及電力檢查": "Resale flat inspection: signs of water seepage and electrical checks",
-  "裝修驗收：油漆、鋪磚及五金安裝": "Renovation handover: paintwork, tiling and fittings",
+  "新樓收樓：": "New flat handover:",
+  "二手樓驗樓：": "Resale flat inspection:",
+  "裝修驗收：": "Renovation handover:",
   "逐塊檢查地磚及牆身磚，記錄敲擊時發出空響的位置，方便業主跟進俗稱「空心磚」的問題。": "We tap floor and wall tiles and note any that sound hollow, so the owner can flag their location for repair.",
   "香港住宅驗收手冊": "Hong Kong inspection field guide",
   "由新樓收樓到裝修完工，逐項檢查門窗、地磚同去水。發現問題，就用相片同位置標記寫入報告，方便你交畀師傅跟進。": "From a new flat handover to a renovation check, we inspect windows, tiles and drainage. Your report shows where each issue is, with photographs you can pass on to your contractor.",
@@ -359,6 +359,7 @@
   "驗樓後，驗樓師會親自逐項核對現場記錄，揀出睇得清楚每個問題嘅相片，再喺報告標明係邊個位置。咁你同執修師傅就可以對住相片搵到位置，逐項跟進。我哋會喺驗樓完成後 2 個工作天內，將 PDF 圖文報告交畀你。": "After the inspection, our inspector manually checks each finding against the site notes, selects a photo that clearly shows the issue and marks its location in the report. This helps you and your repair contractor find each defect and follow up item by item. We send you the PDF photo report within 2 working days of completing the inspection.",
   "新收樓": "New flat handover",
   "裝修監督": "Renovation supervision",
+  "裝修監督：": "Renovation supervision:",
   "想了解裝修監督點樣安排？可以透過 WhatsApp 講低工程進度，同埋你想跟進嘅項目。": "For renovation supervision enquiries, tell us on WhatsApp what stage your project is at and what you would like us to follow up on.",
   "WhatsApp 查詢裝修監督": "Ask about renovation supervision on WhatsApp"
 }
