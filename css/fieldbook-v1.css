@@ -556,3 +556,9 @@ body > main:not(.admin-main) .page-banner .fb-index > a:focus-visible {
   #service-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #service-index:lang(en) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 }
+
+/* Keep referral guidance readable at the same scale as the other About sections. */
+#partnerships .partner-copy, #partnerships .section-action { max-width: 46rem; }
+#partnerships .partner-copy h3 { font-size: 1.125rem; margin: 1.25rem 0 .4rem; }
+#partnerships .partner-copy p + p { margin-top: .55rem; }
+#partnerships .section-action .btn { margin-top: .85rem; }

@@ -76,10 +76,17 @@ function assertBenefitsNavigation(body, prefix, route) {
   assert.deepEqual(destinations, [
     prefix + '/', prefix + '/services.html', prefix + '/#why-choose-us',
     ...['pricing', 'process', 'articles', 'faq', 'about'].map(page => prefix + '/' + page + '.html'),
+    prefix + '/about.html#partnerships',
     prefix + '/about.html#contact',
-  ], `${route}: served header preserves all nine destinations and their order`);
+  ], `${route}: served header preserves all ten destinations and their order`);
   assert.equal(urls[2].origin, current.origin, `${route}: benefits stays on this site`);
   assert.equal(urls[2].search, '', `${route}: benefits links to the clean homepage fragment`);
+  const partnershipsLabel = { '': '尋求合作', '/en': 'Partnerships', '/zh-hans': '寻求合作' }[prefix];
+  const partnerships = anchors.filter(([, , text]) => text.replace(/<[^>]*>/g, '').trim() === partnershipsLabel);
+  assert.equal(partnerships.length, 1, `${route}: exactly one localized partnerships link`);
+  assert.equal(anchors.indexOf(partnerships[0]), 8, `${route}: partnerships is between About and booking`);
+  assert.equal(urls[8].origin, current.origin, `${route}: partnerships stays on this site`);
+  assert.equal(urls[8].search, '', `${route}: partnerships links to a clean About fragment`);
 }
 
 test('all served normal templates and original article details retain localized benefits navigation', async function () {

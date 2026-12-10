@@ -35,8 +35,9 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
       const html=file(prefix+page+'.html');
       const nav=html.match(/<nav\b[^>]*class="fb-index"[^>]*>([\s\S]*?)<\/nav>/);
       assert.ok(nav); const ids=Array.from(nav[1].matchAll(/href="#([\w-]+)"/g),m=>m[1]);
-      assert.equal(ids.length,page==='services' ? 4 : 3);
+      assert.equal(ids.length,page==='faq' ? 3 : 4);
       if(page==='services') assert.deepEqual(ids,['new','secondhand','renovation','supervision']);
+      if(page==='about') assert.deepEqual(ids,['company','coverage','contact','partnerships']);
       for(const id of ids) assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
     }
   });

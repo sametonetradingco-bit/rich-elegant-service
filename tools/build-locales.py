@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 from pathlib import Path
+from urllib.parse import parse_qs, quote, urlsplit
 from bs4 import BeautifulSoup, Comment
 from home_cases import render_home_experiences
 
@@ -105,7 +106,10 @@ def localize(raw, stem, lang, lex):
         else: node.replace_with(re.match(r'^\s*',value)[0]+trans+re.search(r'\s*$',value)[0])
     for a in s.select('a[href]'):
         h=a['href']
-        if h in ('/','index.html'): a['href']=url('index',lang)
+        if h.startswith('https://wa.me/85264127082?text='):
+            message = parse_qs(urlsplit(h).query)['text'][0]
+            if message in lex: a['href'] = 'https://wa.me/85264127082?text=' + quote(lex[message], safe='')
+        elif h in ('/','index.html'): a['href']=url('index',lang)
         elif h.startswith('/#'): a['href']=url('index',lang)+h[1:]
         elif h.lstrip('/').startswith('admin/'): a['href']='/admin/'
         elif h.split('#')[0].removesuffix('.html') in PAGES and '.html' in h:

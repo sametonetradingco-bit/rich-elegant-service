@@ -139,8 +139,9 @@ for (const code of Object.keys(editions)) {
       return url.pathname + url.hash;
     }), [route(code, 'index'), route(code, 'services'), `${route(code, 'index')}#why-choose-us`,
       ...['pricing', 'process', 'articles', 'faq', 'about'].map(page => route(code, page)),
+      `${route(code, 'about')}#partnerships`,
       `${route(code, 'about')}#contact`],
-    'header navigation and its about-page contact action remain localized');
+    'header navigation includes localized partnerships before the unchanged about-page contact action');
     const whatsapp = 'https://wa.me/85264127082';
     for (const [markup, name] of [[section('cta-section'), 'btn-whatsapp'], [html, 'whatsapp-float']]) {
       const matches = links(markup).filter(([, raw]) => hasClass(raw, name));

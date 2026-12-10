@@ -74,6 +74,7 @@ const text = node => node.tag === '#text' ? node.text : node.children.map(text).
 const normalizedText = node => text(node).replace(/\s+/g, ' ').trim();
 const destination = (edition, page) => edition.prefix + (page === 'index' || page === 'not-found' ? '/' : `/${page}.html`);
 const benefitsLabels = { 'zh-Hant': '服務優勢', en: 'Why choose us', 'zh-Hans': '服务优势' };
+const partnershipsLabels = { 'zh-Hant': '尋求合作', en: 'Partnerships', 'zh-Hans': '寻求合作' };
 const benefitsHeadings = {
   'zh-Hant': '點解揀雅博獨立驗樓師？',
   en: 'Why choose our independent home inspectors?',
@@ -98,14 +99,23 @@ for (const edition of editions) for (const page of pages) {
     assert.deepEqual(urls.map(url => url.pathname + url.hash), [
       home, destination(edition, 'services'), home + '#why-choose-us',
       ...['pricing', 'process', 'articles', 'faq', 'about'].map(name => destination(edition, name)),
+      destination(edition, 'about') + '#partnerships',
       destination(edition, 'about') + '#contact',
-    ], 'all nine navigation destinations retain their original order around the inserted link');
+    ], 'all ten navigation destinations preserve the existing order, with partnerships between About and booking');
     const benefits = one(links.filter(link => normalizedText(link) === benefitsLabels[edition.code]), 'one localized benefits link');
     assert.equal(links.indexOf(benefits), 2, 'benefits is immediately after Services');
     assert.equal(urls[2].origin, current.origin, 'benefits stays on this site');
     assert.equal(urls[2].search, '', 'benefits has no stray query parameters');
     assert.equal(benefits.attrs.onclick, undefined, 'benefits is a native navigable link');
     if (page !== 'index') assert.ok(!benefits.attrs.href.startsWith('#'), 'inner pages navigate back to the localized homepage');
+    const partnerships = one(links.filter(link => normalizedText(link) === partnershipsLabels[edition.code]), 'one localized partnerships link');
+    assert.equal(links.indexOf(partnerships), 8, 'partnerships immediately follows the separate About page link');
+    assert.equal(partnerships.attrs.href, edition.prefix ? `${edition.prefix}/about.html#partnerships` : 'about.html#partnerships', 'literal canonical locale href, including on About itself');
+    assert.equal(urls[8].origin, current.origin, 'partnerships stays on this site');
+    assert.equal(urls[8].search, '', 'partnerships has no query parameters');
+    assert.equal(partnerships.attrs.onclick, undefined, 'partnerships is a native link');
+    assert.ok(!hasClass(partnerships, 'nav-cta'), 'partnerships is a section tab, not the booking action');
+    assert.ok(hasClass(links[9], 'nav-cta'), 'booking remains the final contact action');
   });
 
   if (page === 'index') test(`${filename}: unique benefits anchor targets the existing localized H2 or its section`, () => {
@@ -161,6 +171,8 @@ for (const edition of editions) for (const page of pages) {
       assert.ok(!contains(main, utility), '404 utility is outside main');
       assert.ok(utility.offset < main.offset && picker.offset < main.offset, 'utility and picker precede main');
       assert.ok(byTag(main, 'a').some(link => link.attrs.href === destination(edition, 'index')), '404 offers its own language home');
+      assert.equal(byClass(document, 'main-nav').length, 0, '404 utility does not gain a standard main navigation');
+      assert.equal(byTag(document, 'a').filter(link => (link.attrs.href || '').includes('#partnerships')).length, 0, '404 utility does not gain a partnerships link');
     } else {
       const header = one(byClass(document, 'site-header'), 'one public header');
       assert.equal(header.tag, 'header');

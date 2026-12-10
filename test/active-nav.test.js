@@ -10,7 +10,8 @@ function navAt(prefix, pathAndHash) {
   const home = prefix + '/';
   const windowEvents = {}, documentEvents = {};
   const location = new URL(home + pathAndHash, origin);
-  const links = [home, home + 'services.html', home + '#why-choose-us'].map((href, i) => {
+  const links = [home, home + 'services.html', home + '#why-choose-us',
+    home + 'about.html', home + 'about.html#partnerships', home + 'about.html#contact'].map((href, i) => {
     const a = new URL(href, origin);
     a.active = i === 0; a.current = a.active ? 'page' : null;
     a.classList = { toggle: (_, flag) => { a.active = flag; } };
@@ -18,7 +19,7 @@ function navAt(prefix, pathAndHash) {
     a.removeAttribute = () => { a.current = null; };
     return a;
   });
-  const mainNav = { querySelectorAll: () => links };
+  const mainNav = { querySelectorAll: selector => selector === 'a:not(.nav-cta)' ? links.slice(0, -1) : links };
   const document = { documentElement: { lang: 'en', classList: { add() {} } },
     addEventListener: (name, cb) => { documentEvents[name] = cb; },
     querySelector: selector => selector === '.main-nav' ? mainNav : null,
@@ -39,5 +40,15 @@ for (const prefix of ['', '/en', '/zh-hans']) {
     n.location.hash = 'why-choose-us'; n.events.pageshow(); n.expect(2, 'location');
     navAt(prefix, '#why-choose-us').expect(2, 'location');
     navAt(prefix, 'services.html#supervision').expect(1, 'page');
+  });
+  test(`Main navigation gives Partnerships its own current marker without selecting the booking CTA in ${prefix || '/'}`, () => {
+    const n = navAt(prefix, 'about.html'); n.expect(3, 'page');
+    n.location.hash = 'partnerships'; n.events.hashchange(); n.expect(4, 'location');
+    n.location.hash = 'contact'; n.events.hashchange(); n.expect(3, 'page');
+    n.location.hash = 'partnerships'; n.events.pageshow(); n.expect(4, 'location');
+    n.location.hash = ''; n.events.hashchange(); n.expect(3, 'page');
+    navAt(prefix, 'about.html#partnerships').expect(4, 'location');
+    navAt(prefix, 'about.html#contact').expect(3, 'page');
+    navAt(prefix, 'about.html#coverage').expect(3, 'page');
   });
 }
