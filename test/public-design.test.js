@@ -73,6 +73,12 @@ function one(nodes, message) {
 const text = node => node.tag === '#text' ? node.text : node.children.map(text).join('');
 const normalizedText = node => text(node).replace(/\s+/g, ' ').trim();
 const destination = (edition, page) => edition.prefix + (page === 'index' || page === 'not-found' ? '/' : `/${page}.html`);
+const benefitsLabels = { 'zh-Hant': '服務優勢', en: 'Why choose us', 'zh-Hans': '服务优势' };
+const benefitsHeadings = {
+  'zh-Hant': '點解揀雅博獨立驗樓師？',
+  en: 'Why choose our independent home inspectors?',
+  'zh-Hans': '为什么选择雅博的独立验房师？',
+};
 function contains(parent, child) {
   for (let node = child.parent; node; node = node.parent) if (node === parent) return true;
   return false;
@@ -81,6 +87,34 @@ function contains(parent, child) {
 for (const edition of editions) for (const page of pages) {
   const filename = path.join(edition.directory, `${page}.html`);
   const document = parse(fs.readFileSync(path.join(root, filename), 'utf8'));
+
+  if (page !== 'not-found') test(`${filename}: localized benefits link immediately follows Services in the standard header`, () => {
+    const header = one(byClass(document, 'site-header'), 'one standard header');
+    const nav = one(byClass(header, 'main-nav'), 'one main navigation');
+    const links = byTag(nav, 'a');
+    const home = destination(edition, 'index');
+    const current = new URL(destination(edition, page), 'https://navigation.test');
+    const urls = links.map(link => new URL(link.attrs.href, current));
+    assert.deepEqual(urls.map(url => url.pathname + url.hash), [
+      home, destination(edition, 'services'), home + '#why-choose-us',
+      ...['pricing', 'process', 'articles', 'faq', 'about'].map(name => destination(edition, name)),
+      destination(edition, 'about') + '#contact',
+    ], 'all nine navigation destinations retain their original order around the inserted link');
+    const benefits = one(links.filter(link => normalizedText(link) === benefitsLabels[edition.code]), 'one localized benefits link');
+    assert.equal(links.indexOf(benefits), 2, 'benefits is immediately after Services');
+    assert.equal(urls[2].origin, current.origin, 'benefits stays on this site');
+    assert.equal(urls[2].search, '', 'benefits has no stray query parameters');
+    assert.equal(benefits.attrs.onclick, undefined, 'benefits is a native navigable link');
+    if (page !== 'index') assert.ok(!benefits.attrs.href.startsWith('#'), 'inner pages navigate back to the localized homepage');
+  });
+
+  if (page === 'index') test(`${filename}: unique benefits anchor targets the existing localized H2 or its section`, () => {
+    const main = one(byTag(document, 'main'), 'one main landmark');
+    const heading = one(byTag(main, 'h2').filter(node => normalizedText(node) === benefitsHeadings[edition.code]), 'existing benefits heading is retained exactly once');
+    const target = one(find(document, node => node.attrs?.id === 'why-choose-us'), 'exactly one benefits fragment target in the entire document');
+    assert.ok(target === heading || (target.tag === 'section' && contains(target, heading)), 'anchor belongs to the correct existing H2 or its containing section, never a new dummy element');
+    assert.ok(contains(main, target), 'fragment target is in the homepage main content');
+  });
 
   test(`${filename}: one native, accessible language picker with static reciprocal links`, () => {
     const picker = one(byClass(document, 'language-picker'), 'exactly one public language picker');

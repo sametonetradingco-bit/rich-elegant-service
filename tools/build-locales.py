@@ -104,6 +104,7 @@ def localize(raw, stem, lang, lex):
     for a in s.select('a[href]'):
         h=a['href']
         if h in ('/','index.html'): a['href']=url('index',lang)
+        elif h.startswith('/#'): a['href']=url('index',lang)+h[1:]
         elif h.lstrip('/').startswith('admin/'): a['href']='/admin/'
         elif h.split('#')[0].removesuffix('.html') in PAGES and '.html' in h:
             a['href']=LANGS[lang][0]+'/'+h.lstrip('/')

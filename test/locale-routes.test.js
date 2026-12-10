@@ -50,6 +50,59 @@ function links(body) {
   });
 }
 
+function assertBenefitsNavigation(body, prefix, route) {
+  const header = body.match(/<header\b[^>]*>([\s\S]*?)<\/header\s*>/i);
+  assert.ok(header, `${route}: standard header is present`);
+  const nav = [...header[1].matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav\s*>/gi)]
+    .find(([, attrs]) => /\bclass=["'][^"']*\bmain-nav\b[^"']*["']/i.test(attrs));
+  assert.ok(nav, `${route}: main navigation is present`);
+  const anchors = [...nav[2].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)];
+  const label = { '': '服務優勢', '/en': 'Why choose us', '/zh-hans': '服务优势' }[prefix];
+  const matches = anchors.filter(([, , text]) => text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() === label);
+  assert.equal(matches.length, 1, `${route}: exactly one localized benefits link`);
+  assert.equal(anchors.indexOf(matches[0]), 2, `${route}: benefits immediately follows Services`);
+  const current = new URL(route, base);
+  const urls = anchors.map(([, attrs]) => {
+    const href = attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    assert.ok(href, `${route}: every main-nav anchor is navigable`);
+    return new URL(href[1] ?? href[2], current);
+  });
+  const destinations = urls.map(url => url.pathname + url.hash);
+  // A fragment-only homepage link also works at the byte-identical index.html alias.
+  // Normalize only that benefits destination, never inner-page or other nav links.
+  if (current.pathname === prefix + '/index.html' && urls[2].pathname === current.pathname) {
+    destinations[2] = prefix + '/' + urls[2].hash;
+  }
+  assert.deepEqual(destinations, [
+    prefix + '/', prefix + '/services.html', prefix + '/#why-choose-us',
+    ...['pricing', 'process', 'articles', 'faq', 'about'].map(page => prefix + '/' + page + '.html'),
+    prefix + '/about.html#contact',
+  ], `${route}: served header preserves all nine destinations and their order`);
+  assert.equal(urls[2].origin, current.origin, `${route}: benefits stays on this site`);
+  assert.equal(urls[2].search, '', `${route}: benefits links to the clean homepage fragment`);
+}
+
+test('all served normal templates and original article details retain localized benefits navigation', async function () {
+  for (const prefix of ['', '/en', '/zh-hans']) {
+    for (const suffix of seo.MARKETING_PATHS.concat(['/index.html', '/articles.html'])) {
+      const route = prefix + suffix;
+      const { response, body } = await get(route);
+      assert.equal(response.status, 200, route);
+      assertBenefitsNavigation(body, prefix, route);
+    }
+    for (const id of ['missing', 'draft']) {
+      const route = prefix + '/articles.html?id=' + id;
+      const { response, body } = await get(route);
+      assert.equal(response.status, 404, route);
+      assertBenefitsNavigation(body, prefix, route);
+    }
+  }
+  const route = seo.articlePath(unusualId);
+  const { response, body } = await get(route);
+  assert.equal(response.status, 200);
+  assertBenefitsNavigation(body, '', route);
+});
+
 test('original home aliases preserve exact checked-in bytes', async function () {
   const expected = fs.readFileSync(path.join(repo, 'index.html'));
   for (const route of ['/', '/index.html']) {
@@ -161,6 +214,7 @@ test('localized empty lists stay 200/noindex and catalog failure stays translate
       assert.equal(result.response.status, 200);
       assert.match(result.response.headers.get('x-robots-tag'), /noindex/);
       assert.ok(result.body.includes(locale.empty));
+      assertBenefitsNavigation(result.body, locale.prefix, locale.prefix + '/articles.html');
     }
     fs.writeFileSync(catalog, '{broken');
     for (const key of ['en', 'zh-hans']) {
@@ -170,6 +224,7 @@ test('localized empty lists stay 200/noindex and catalog failure stays translate
       assert.match(result.response.headers.get('x-robots-tag'), /noindex/);
       assert.ok(result.body.includes(locale.unavailable));
       assert.doesNotMatch(result.body, /broken/);
+      assertBenefitsNavigation(result.body, locale.prefix, locale.prefix + '/articles.html');
     }
   } finally { reset(); }
 });

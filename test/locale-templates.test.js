@@ -131,7 +131,8 @@ for (const code of Object.keys(editions)) {
     assert.deepEqual(links(nav[2]).map(([, raw]) => {
       const url = resolve(attr(raw, 'href'));
       return url.pathname + url.hash;
-    }), [...['index', 'services', 'pricing', 'process', 'articles', 'faq', 'about'].map(page => route(code, page)),
+    }), [route(code, 'index'), route(code, 'services'), `${route(code, 'index')}#why-choose-us`,
+      ...['pricing', 'process', 'articles', 'faq', 'about'].map(page => route(code, page)),
       `${route(code, 'about')}#contact`],
     'header navigation and its about-page contact action remain localized');
     const whatsapp = 'https://wa.me/85264127082';
