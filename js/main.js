@@ -119,15 +119,28 @@ document.addEventListener('DOMContentLoaded', function () {
   function pagePath(pathname) {
     return pathname.replace(/\/index\.html$/, '/');
   }
-  const currentPath = pagePath(window.location.pathname);
-  document.querySelectorAll('.main-nav a').forEach(function (link) {
-    const destination = new URL(link.href, window.location.href);
-    if (destination.origin === window.location.origin && !destination.hash &&
-        pagePath(destination.pathname) === currentPath) {
-      link.classList.add('active');
-      link.setAttribute('aria-current', 'page');
+  if (mainNav) {
+    const links = Array.from(mainNav.querySelectorAll('a:not(.nav-cta)'));
+    function syncActiveNav() {
+      const here = window.location;
+      const matches = links.filter(function (link) {
+        return link.origin === here.origin && pagePath(link.pathname) === pagePath(here.pathname);
+      });
+      // Prefer a matching section link over its parent page. The booking CTA
+      // is an action, not a section tab; unrelated fragments keep the page tab.
+      const section = here.hash && matches.find(function (link) { return link.hash === here.hash; });
+      const current = section || matches.find(function (link) { return !link.hash; });
+      if (!current) return; // Preserve the template's selection on other routes.
+      links.forEach(function (link) {
+        link.classList.toggle('active', link === current);
+        if (link === current) link.setAttribute('aria-current', section ? 'location' : 'page');
+        else link.removeAttribute('aria-current');
+      });
     }
-  });
+    syncActiveNav();
+    window.addEventListener('hashchange', syncActiveNav);
+    window.addEventListener('pageshow', syncActiveNav);
+  }
 
   // ---- Year in footer ----
   const yearEl = document.getElementById('year');
