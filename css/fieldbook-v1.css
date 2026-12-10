@@ -544,3 +544,15 @@ body > main:not(.admin-main) .page-banner .fb-index > a:focus-visible {
   body > main:not(.admin-main) .page-banner .fb-index { gap: 0 22px; margin-top: 25px; padding-top: 12px; }
   body > main:not(.admin-main) .page-banner .fb-index > a { font-size: 13px; gap: 9px; }
 }
+
+/* The four service shortcuts are primary choices, unlike other page indexes. */
+#service-index > a { font-size: 1.125rem; }
+#service-index > a > span { font-size: .9375rem; }
+@media (max-width: 768px) {
+  #service-index > a { font-size: 1.0625rem; }
+  #service-index > a > span { font-size: .875rem; }
+}
+@media (max-width: 520px) {
+  #service-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #service-index:lang(en) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+}
