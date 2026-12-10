@@ -1,6 +1,5 @@
 /* Homepage-only: loaded when the generated experience section has useful content. */
 body > main:not(.admin-main) #client-cases {
-  scroll-margin-top: calc(var(--masthead-height, 124px) + 20px);
   background: #f5f2ea;
   color: #173c35;
 }

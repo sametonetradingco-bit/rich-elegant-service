@@ -568,3 +568,19 @@ body > main:not(.admin-main) .page-banner .fb-index > a:focus-visible {
 #partnership-faq summary { cursor: pointer; }
 #partnership-faq summary:focus-visible { outline: 2px solid var(--fb-copper); outline-offset: -2px; }
 #partnership-faq .faq-answer-inner .btn { margin-top: .75rem; }
+
+/* Expanded answers use their natural height at every viewport and text size. */
+.faq-answer:not([hidden]) { max-height: none; }
+.faq-answer[hidden] { display: none; }
+
+/* Visitors who jump to a service should be able to read its checks immediately. */
+.js main :is(#new, #secondhand, #renovation, #supervision) .card.fade-in { opacity: 1; transform: none; transition: none; }
+
+@media (max-width: 1120px) {
+  body > .site-footer .footer-col a { display: flex; align-items: center; min-height: 44px; }
+  body > .site-footer .footer-contact li:has(a) { padding-block: 0; }
+}
+@media (max-width: 600px) {
+  body > main:not(.admin-main) .process-detail .step { grid-template-columns: 36px minmax(0,1fr); gap: 14px; }
+  .process-detail .step-number { width: 36px; }
+}

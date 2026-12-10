@@ -1,4 +1,4 @@
-#faq { scroll-margin-top: 84px; }
+#faq { scroll-margin-top: 0; }
 .home-faq-item {
   margin-bottom: 12px;
   border: 1px solid var(--border);

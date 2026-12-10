@@ -36,6 +36,30 @@ document.addEventListener('DOMContentLoaded', function () {
       setMenuState(!mainNav.classList.contains('open'));
     });
 
+    // The compact navigation precedes its toggle in document order. Keep
+    // disclosure keyboard order intuitive without trapping focus on the page.
+    menuToggle.addEventListener('keydown', function (event) {
+      if (event.key !== 'Tab' || !mainNav.classList.contains('open')) return;
+      if (event.shiftKey) { setMenuState(false); return; }
+      const first = mainNav.querySelector('a[href]');
+      if (first) { event.preventDefault(); first.focus(); }
+    });
+    mainNav.addEventListener('keydown', function (event) {
+      if (event.key !== 'Tab' || !mainNav.classList.contains('open')) return;
+      const links = mainNav.querySelectorAll('a[href]');
+      if ((event.shiftKey && event.target === links[0]) ||
+          (!event.shiftKey && event.target === links[links.length - 1])) {
+        event.preventDefault();
+        setMenuState(false);
+        const next = !event.shiftKey && document.querySelector('.language-picker > summary');
+        (next || menuToggle).focus();
+      }
+    });
+    document.addEventListener('focusin', function (event) {
+      if (mainNav.classList.contains('open') && !mainNav.contains(event.target) &&
+          !menuToggle.contains(event.target)) setMenuState(false);
+    });
+
     // Close menu when clicking a link
     mainNav.querySelectorAll('a').forEach(function (link) {
       link.addEventListener('click', function () {
@@ -75,25 +99,22 @@ document.addEventListener('DOMContentLoaded', function () {
   setupMobileActionClearance();
 
   // ---- FAQ Accordion ----
-  document.querySelectorAll('.faq-question').forEach(function (btn) {
+  const questions = document.querySelectorAll('.faq-question');
+  function setAnswer(btn, open) {
+    const item = btn.closest('.faq-item');
+    const answer = item.querySelector('.faq-answer');
+    item.classList.toggle('active', open);
+    btn.setAttribute('aria-expanded', String(open));
+    answer.hidden = !open;
+  }
+  questions.forEach(function (btn, index) {
+    const answer = btn.closest('.faq-item').querySelector('.faq-answer');
+    if (!answer.id) answer.id = 'faq-panel-' + (index + 1);
+    btn.setAttribute('aria-controls', answer.id);
+    setAnswer(btn, btn.getAttribute('aria-expanded') === 'true');
     btn.addEventListener('click', function () {
-      const item = btn.closest('.faq-item');
-      const answer = item.querySelector('.faq-answer');
-      const isActive = item.classList.contains('active');
-
-      // Close all
-      document.querySelectorAll('.faq-item').forEach(function (i) {
-        i.classList.remove('active');
-        i.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
-        i.querySelector('.faq-answer').style.maxHeight = null;
-      });
-
-      // Open clicked (if it was closed)
-      if (!isActive) {
-        item.classList.add('active');
-        btn.setAttribute('aria-expanded', 'true');
-        answer.style.maxHeight = answer.scrollHeight + 'px';
-      }
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      questions.forEach(function (other) { setAnswer(other, other === btn && open); });
     });
   });
 

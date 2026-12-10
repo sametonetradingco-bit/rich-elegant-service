@@ -200,10 +200,10 @@ html[lang="zh-Hans"] {
   .header-inner .logo-text .en { font-size: 7px; letter-spacing: 0; white-space: normal; }
 }
 .article-detail, .article-filters, #article-status, #article-list, section[id], #payment {
-  scroll-margin-top: calc(var(--masthead-height) + 20px);
+  scroll-margin-top: 0;
 }
 /* This callout has an older inline scroll offset. */
-#payment { scroll-margin-top: calc(var(--masthead-height) + 20px) !important; }
+#payment { scroll-margin-top: 0 !important; }
 
 /* Localized copy may wrap; do not truncate service names, prices or actions. */
 html[lang="en"] body { line-height: 1.7; }

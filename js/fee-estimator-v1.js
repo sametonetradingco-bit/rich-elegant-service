@@ -91,6 +91,28 @@
       area.removeAttribute('aria-invalid');
       section.classList.remove('fee-estimator--error');
     };
+    // Show feedback only when it falls outside the usable viewport (including
+    // the sticky header and a mobile software keyboard). Keep keyboard focus.
+    const revealStatus = () => {
+      const win = doc.defaultView;
+      if (!win) return;
+      const viewport = win.visualViewport;
+      const top = viewport ? viewport.offsetTop : 0;
+      const bottom = top + (viewport ? viewport.height : win.innerHeight);
+      const header = doc.querySelector('.site-header');
+      const visibleTop = Math.max(top, header ? header.getBoundingClientRect().bottom : 0);
+      const r = status.getBoundingClientRect();
+      if (r.bottom > bottom - 8 || r.top < visibleTop + 8) {
+        const desired = visibleTop + Math.max(8, (bottom - visibleTop - r.height) / 2);
+        win.scrollBy({ top: r.top - desired, behavior: 'instant' });
+      }
+    };
+    area.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault();
+        button.click();
+      }
+    });
     button.addEventListener('click', () => {
       reset();
       // Native number inputs sanitize malformed text to empty; badInput preserves the distinction.
@@ -103,6 +125,7 @@
         (result.error === 'service' ? service : area).setAttribute('aria-invalid', 'true');
         section.classList.add('fee-estimator--error');
         status.textContent = formatted.error;
+        revealStatus();
         return;
       }
       for (const [key, text] of Object.entries(formatted)) {
@@ -111,6 +134,7 @@
         span.textContent = text;
         status.appendChild(span);
       }
+      revealStatus();
     });
     service.addEventListener('change', reset);
     area.addEventListener('input', reset);
