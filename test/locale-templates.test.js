@@ -20,8 +20,10 @@ test('English homepage contains one local service H1 and its six section heading
   const copy = require('../locales/en-home-headings.json');
   const headings = level => Array.from(html.matchAll(new RegExp(`<h${level}\\b[^>]*>([\\s\\S]*?)</h${level}>`, 'gi')),
     ([,text]) => text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());
-  assert.deepEqual(headings(1), [copy.h1.join(' ')]);
-  assert.match(headings(1)[0], /residential property inspection in Hong Kong/i);
+  assert.deepEqual(headings(1), [''], 'no extra printed title beside the artwork');
+  const heroImage = html.match(/<h1\b[^>]*>[\s\S]*?<img\b([^>]+)>[\s\S]*?<\/h1>/i);
+  assert.ok(heroImage);
+  assert.match(attr(heroImage[1], 'alt'), /home and window inspections/i);
   const expected = Object.values(copy.h2);
   assert.deepEqual(expected, [
     'Home inspection checklist',

@@ -111,9 +111,11 @@ for (const edition of editions) {
 
   test(`${edition.name} home exposes one local H1 and six distinct Chinese section headings in initial HTML`, () => {
     const html = read(edition, 'index');
-    const h1 = text(only(elements(html, 'h1'), 'exactly one H1').inner);
-    assert.match(h1, /香港住宅/);
-    assert.match(h1, edition.inspection);
+    const h1 = only(elements(html, 'h1'), 'exactly one H1').inner;
+    assert.equal(text(h1), '', 'no separately printed heading');
+    const image = only(tags(h1, 'img'), 'the banner itself is the heading');
+    assert.match(image.alt, edition.inspection);
+    assert.match(image.alt, /驗窗|验窗/);
     const headingElements = elements(html, 'h2');
     const allH2 = headingElements.map(heading => text(heading.inner));
     const expected = [...edition.headings];

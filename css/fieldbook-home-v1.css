@@ -667,3 +667,21 @@ body > main:not(.admin-main) .fb-scope .inspection-detail-link {
 }
 
 .fb-plate .fb-photo-link:focus-visible { outline: 3px solid var(--fb-copper); outline-offset: 3px; }
+
+/* The supplied 16:9 artwork is the entire cover, not a framed side image. */
+body > main:not(.admin-main) .hero.fb-hero.fb-banner {
+  display: block;
+  padding: calc(var(--masthead-height) + 1px) 0 0;
+}
+body > main:not(.admin-main) .hero.fb-hero.fb-banner > .fb-banner-heading {
+  display: block; position: relative; width: 100%; max-width: none;
+  margin: 0; padding: 0; border: 0; line-height: 0;
+}
+.fb-banner-heading .fb-banner-link, .fb-banner-heading img { display: block; width: 100%; }
+.fb-banner-heading .fb-banner-link { cursor: zoom-in; }
+.fb-banner-heading .fb-banner-link:focus-visible { outline: 3px solid var(--fb-ink); outline-offset: -4px; }
+.fb-banner-heading img { max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+body > main:not(.admin-main) .hero.fb-banner .hero-actions {
+  padding-block: clamp(16px, 2vw, 28px); justify-content: center;
+  border-bottom: 1px solid var(--fb-rule);
+}

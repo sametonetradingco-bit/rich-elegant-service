@@ -17,7 +17,9 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
   });
   test(`${prefix || 'Traditional'} has a single supplied cover image, clear terms and an accessible inspection scope`, () => {
     const html=file(prefix+'index.html');
-    assert.match(html,/<figure\b[^>]*class="fb-plate"[^>]*>[\s\S]*?<img\b[^>]*alt="[^"]+"[^>]*>[\s\S]*?<figcaption>/);
+    assert.match(html, /<h1\b[^>]*>[\s\S]*?<a\b[^>]*>[\s\S]*?<img\b[^>]*alt="[^"]+"[^>]*>[\s\S]*?<\/a>[\s\S]*?<\/h1>/);
+    assert.match(html, /sizes="100vw"/);
+    assert.doesNotMatch(html, /class="(?:hero-copy|hero-badge|hero-title-line|fb-plate)"/);
     assert.equal((html.match(/<img\b[^>]*src="[^"]*home-inspection-[^"]*"/g)||[]).length,1);
     assert.doesNotMatch(html,/apartment-(480|960)\.webp|fb-inspection-photo/);
     assert.match(html,/home-inspection-640\.webp 640w, \/assets\/fieldbook\/home-inspection-1280\.webp 1280w, \/assets\/fieldbook\/home-inspection-2048\.webp 2048w/);

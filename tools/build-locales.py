@@ -93,12 +93,6 @@ def localize(raw, stem, lang, lex):
     if lang == 'en' and stem == 'index':
         # These headings are page-specific: other pages reuse some of the same Chinese text.
         copy = json.loads((ROOT / 'locales/en-home-headings.json').read_text())
-        first, second = s.select('main h1 .hero-title-line')
-        first.string = copy['h1'][0]
-        first.insert_after(' ')
-        accent = s.new_tag('span', attrs={'class': 'highlight'})
-        accent.string = copy['h1'][1]
-        second.clear(); second.append(accent)
         for heading in s.select('main h2'):
             heading.string = copy['h2'][plain(heading.get_text(strip=True))]
     for node,attr,value in list(slots(s)):
