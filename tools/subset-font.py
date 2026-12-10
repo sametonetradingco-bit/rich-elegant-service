@@ -23,6 +23,10 @@ for path in [*root.glob('*.html'), root/'admin/index.html', *root.glob('js/*.js'
         fragments.extend(tag.get_text() for tag in doc.select('script:not([src])'))
         text = ' '.join(fragments)
     chars.update(re.findall(r'[^\x00-\x7f]', text))
+# Preserve all glyphs previously served, including characters in archived posts.
+for previous in (root/'assets/fonts').glob('noto-tc-*.woff2'):
+    with TTFont(previous) as earlier:
+        chars.update(chr(cp) for cp in earlier.getBestCmap())
 font = TTFont(sys.argv[1], recalcTimestamp=False)
 coverage = set(font.getBestCmap()) & {ord(c) for c in chars}
 options = subset.Options()
