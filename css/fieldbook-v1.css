@@ -92,6 +92,33 @@ body > main:not(.admin-main):has(> .page-banner) > .fee-estimator { background-c
   bottom: 6px;
   inset-inline: 12px;
 }
+.main-nav a[href$="#why-choose-us"] {
+  border-radius: 3px;
+  background: #eee3cf;
+  color: #805030;
+  font-weight: 700;
+}
+.main-nav a[href$="#why-choose-us"]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 9px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b98144;
+  transform: translateY(-50%);
+  animation: benefits-link-pulse 2.6s ease-out infinite;
+}
+.main-nav a[href$="#why-choose-us"]:hover,
+.main-nav a[href$="#why-choose-us"]:focus-visible {
+  background: #e7d6b9;
+  color: #704627;
+}
+@keyframes benefits-link-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(185, 129, 68, 0); }
+  45% { box-shadow: 0 0 0 5px rgba(185, 129, 68, 0.22); }
+}
 .main-nav .nav-cta {
   border: 1px solid #173c35;
   border-radius: 3px;
@@ -496,7 +523,8 @@ body:has(> .language-utility) > main > a { color: #173c35; text-underline-offset
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .new-badge, .whatsapp-float, .main-nav, .language-caret { animation: none !important; transition: none !important; }
+  .new-badge, .whatsapp-float, .main-nav, .main-nav a[href$="#why-choose-us"], .language-caret { animation: none !important; transition: none !important; }
+  .main-nav a[href$="#why-choose-us"]::before { animation: none !important; }
 }
 @media (forced-colors: active) {
   :is(.site-header,.site-footer,.language-picker,.whatsapp-float) :focus-visible { outline-color: Highlight; }
