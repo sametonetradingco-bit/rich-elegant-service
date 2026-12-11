@@ -29,7 +29,7 @@ for (const [dir, topics] of Object.entries(labels)) {
       assert.ok(cells[1][2].trim().length > 2);
     }
     assert.match(rows[1][2], /15/); assert.match(rows[2][2], /10/); assert.match(rows[2][2], /1,000/);
-    assert.ok(html.indexOf('class="inspection-comparison"') < html.indexOf('id="client-cases"'));
+    assert.ok(html.indexOf('class="inspection-comparison"') < html.indexOf('id="home-pricing"'));
     assert.doesNotMatch(table, /<blockquote/);
     const prices = { '': '收費混亂，坐地起價。', 'zh-hans/': '收费混乱，坐地起价。', 'en/': 'Unclear fees and on-the-spot price increases.' };
     assert.ok(rows[4][2].includes(prices[dir]), 'right column includes the owner-supplied pricing comparison');

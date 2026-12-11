@@ -9,7 +9,6 @@ import re
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
 from bs4 import BeautifulSoup, Comment
-from home_cases import render_home_experiences
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://website-virid-eta-qxoixeg218.vercel.app'
@@ -20,19 +19,6 @@ ATTRS = ('aria-label', 'alt', 'title', 'placeholder', 'content')
 CSS = '/css/languages.css?v=unified-v1'
 BRAND_STYLE = '    <link rel="stylesheet" href="/css/brand-system-v1.css" />\n'
 
-CASES_BEGIN = '<!-- HOME-CASES:BEGIN -->'
-CASES_END = '<!-- HOME-CASES:END -->'
-CASES_SLOT = CASES_BEGIN + CASES_END
-CASES_STYLE = '<link rel="stylesheet" href="/css/home-cases-v1.css" />\n'
-
-def add_home_cases(html, entries, lang):
-    if html.count(CASES_SLOT) != 1:
-        raise ValueError('Homepage must have exactly one empty case slot')
-    body = render_home_experiences(entries, lang)
-    if not body:
-        return html
-    return html.replace(CASES_SLOT, CASES_BEGIN + '\n' + body + '\n' + CASES_END).replace(BRAND_STYLE, CASES_STYLE + BRAND_STYLE, 1)
-
 def url(stem, lang):
     return LANGS[lang][0] + ('/' if stem == 'index' else '/' + stem + '.html')
 
@@ -41,9 +27,6 @@ def plain(s):
 
 def source(stem):
     raw = (ROOT / (stem + '.html')).read_text()
-    if stem == 'index':
-        raw = re.sub(re.escape(CASES_BEGIN) + r'[\s\S]*?' + re.escape(CASES_END), CASES_SLOT, raw)
-        raw = raw.replace(CASES_STYLE, '')
     return re.sub(r'<!-- LANG-(?:HEAD|SWITCH):BEGIN -->[\s\S]*?<!-- LANG-(?:HEAD|SWITCH):END -->\n?', '', raw)
 
 def slots(soup):
@@ -150,10 +133,6 @@ def main():
         raw=source(stem); raw=raw.replace('js/main.js?v=20261209-seo','js/main.js?v=20261209-i18n1').replace('js/articles.js?v=20261209-seo','js/articles.js?v=20261209-i18n1')
         outputs[ROOT/(stem+'.html')]=decorate(raw,stem,'zh-Hant')
         for lang,dictionary in lex.items(): outputs[ROOT/lang.lower()/(stem+'.html')]=localize(raw,stem,lang,dictionary)
-    entries = json.loads((ROOT/'data/home-cases.json').read_text())
-    for lang, (prefix, _, _) in LANGS.items():
-        home = ROOT / prefix.lstrip('/') / 'index.html'
-        outputs[home] = add_home_cases(outputs[home], entries, lang)
     for path,html in outputs.items():path.parent.mkdir(exist_ok=True);path.write_text(html)
     print(f'{len(outputs)} templates built; public copy is in the initial HTML.')
 

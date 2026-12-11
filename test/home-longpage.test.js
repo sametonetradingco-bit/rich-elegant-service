@@ -14,7 +14,6 @@ const orderedMarkers = [
   'id="home-articles"',
   'id="faq"',
   'id="home-about"',
-  'id="client-cases"',
   'id="home-partnerships"'
 ];
 
@@ -27,6 +26,7 @@ test('Homepage content follows the requested long-page order in all three langua
     assert.match(html, /home-longpage-v1\.css/);
     assert.match(html, /home-articles-v1\.js/);
     assert.match(html, /id="home-article-list"/);
+    assert.doesNotMatch(html, /HOME-CASES|id="client-cases"|home-cases-v1\.css|home-experience-share/);
   }
 });
 
@@ -50,7 +50,7 @@ test('Homepage About intro is left-aligned and all four value cards use warm bac
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     assert.match(html, /class="home-about-coverage"/, `${page} retains the coverage section`);
     const aboutStart = html.indexOf('id="home-about"');
-    const aboutEnd = html.indexOf('id="client-cases"', aboutStart);
+    const aboutEnd = html.indexOf('id="home-partnerships"', aboutStart);
     const about = html.slice(aboutStart, aboutEnd);
     const valuesStart = about.indexOf('class="card-grid home-about-values"');
     const coverageStart = about.indexOf('class="home-about-coverage"', valuesStart);
@@ -62,7 +62,7 @@ test('Homepage About intro is left-aligned and all four value cards use warm bac
 test('Homepage CSS cache keys stay synchronized across all three language editions', () => {
   for (const page of pages) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');
-    assert.equal((html.match(/href="\/css\/home-longpage-v1\.css\?v=20261211-about-fixes"/g) || []).length, 1, `${page} loads the updated homepage stylesheet exactly once`);
+    assert.equal((html.match(/href="\/css\/home-longpage-v1\.css\?v=20261211-cases-removed"/g) || []).length, 1, `${page} loads the updated homepage stylesheet exactly once`);
     assert.equal((html.match(/href="\/css\/fieldbook-v1\.css\?v=20261211-about-fixes"/g) || []).length, 1, `${page} loads the updated About card stylesheet exactly once`);
     assert.equal((html.match(/href="\/css\/inspection-comparison-v1\.css\?v=20261211-about-fixes"/g) || []).length, 1, `${page} loads the updated comparison stylesheet exactly once`);
   }

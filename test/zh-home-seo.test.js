@@ -6,18 +6,14 @@ const root = new URL('../', `file://${__filename}`);
 const origin = 'https://homepage.test';
 const whatsapp = 'https://wa.me/85291843154';
 const brand = '雅博工程公司';
-const homeCases = JSON.parse(fs.readFileSync(new URL('data/home-cases.json', root), 'utf8'));
-assert.ok(Array.isArray(homeCases), 'home cases data is a JSON array');
-const hasApprovedCases = homeCases.some(entry => entry !== null && typeof entry === 'object' && entry.publishApproved === true);
 const editions = [
   {
     name: 'Traditional Chinese', route: '/', lang: 'zh-Hant-HK',
-    casesHeading: '客戶驗樓分享',
     keyword: /^香港(?:住宅)?驗樓服務/, inspection: /驗樓/, property: /新樓收樓.*二手樓驗樓.*裝修驗收/,
     deposit: /毋須訂金/, report: /驗樓完成後\s*2\s*個工作天內.*PDF.*報告/, payment: /收到報告後才付款/,
     headings: [
       /新樓.*二手樓.*裝修驗收/, '住宅驗樓檢查清單', '點解揀雅博獨立驗樓師？', '驗樓服務收費',
-      '驗樓流程：由預約到收報告', '網誌／最新優惠', '常見問題', '雅博工程公司', '尋求合作', '用 WhatsApp 預約上門驗樓',
+      '驗樓流程：由預約到收報告', '網誌／最新優惠', '常見問題', '雅博工程公司', '尋求合作', '預約上門驗樓',
     ],
     serviceHeading: /新樓.*二手樓.*裝修驗收/,
     cardLabels: [[/新樓.*(?:檢查|驗收|驗樓)/], [/二手樓.*驗樓/], [/裝修.*驗收/]],
@@ -25,12 +21,11 @@ const editions = [
   },
   {
     name: 'Simplified Chinese', route: '/zh-hans/', lang: 'zh-Hans',
-    casesHeading: '客户验房分享',
     keyword: /^香港(?:住宅)?(?:验楼|验房)服务/, inspection: /验楼|验房/, property: /新房(?:收楼验房|交付|验收).*二手房验房.*装修验收/,
     deposit: /无需订金/, report: /验房完成后\s*2\s*个工作日内.*PDF.*报告/, payment: /收到报告后(?:再|才)付款/,
     headings: [
       /新房.*二手房.*装修验收/, '住宅验房检查清单', '为什么选择雅博的独立验房师？', '验房服务收费',
-      '验房流程：从预约到领取报告', '博客／最新优惠', '常见问题', '雅博工程公司', '寻求合作', '通过 WhatsApp 预约上门验房',
+      '验房流程：从预约到领取报告', '博客／最新优惠', '常见问题', '雅博工程公司', '寻求合作', '预约上门验房',
     ],
     serviceHeading: /新房.*二手房.*装修验收/,
     cardLabels: [[/新房.*(?:验房|验收)/], [/二手房.*验房/], [/装修.*验收/]],
@@ -120,33 +115,15 @@ for (const edition of editions) {
     const headingElements = elements(html, 'h2');
     const allH2 = headingElements.map(heading => text(heading.inner));
     const expected = [...edition.headings];
-    expected.splice(8, 0, edition.casesHeading);
-    assert.equal(allH2.length, expected.length, 'all requested homepage section headings and one experience invitation are present');
+    assert.equal(allH2.length, expected.length, 'all ten primary homepage section headings are present');
     expected.forEach((value, index) => value instanceof RegExp
       ? assert.match(allH2[index], value) : assert.equal(allH2[index], value));
-    assert.equal(new Set(allH2).size, 11, 'all H2s are unique');
-    const sections = elements(html, 'section').filter(section => section.attrs.id === 'client-cases');
-    const labels = headingElements.filter(heading => heading.attrs.id === 'client-cases-title');
-    assert.equal(sections.length, 1, 'one experience invitation section');
-    assert.equal(labels.length, 1, 'no orphan case heading');
-    const section = only(sections, 'one experience section');
-    assert.equal(section.attrs['aria-labelledby'], 'client-cases-title');
-    const title = only(elements(section.inner, 'h2'), 'one H2 inside the experience section');
-    assert.equal(title.attrs.id, 'client-cases-title');
-    assert.equal(text(title.inner), edition.casesHeading, 'composition title');
-    assert.equal(headingElements[8].attrs.id, 'client-cases-title', 'experience invitation follows the about section');
-    assert.deepEqual(headingElements[8], title, 'case H2 belongs to the labelled section');
-    assert.equal(elements(section.inner, 'article').length,
-      homeCases.filter(entry => entry?.publishApproved === true).length, 'only approved records have cards');
-    if (!hasApprovedCases) assert.doesNotMatch(section.inner, /home-cases-grid|home-case--|<blockquote\b/,
-      'no empty record list or fabricated quote');
-    const h2 = [...allH2];
-    h2.splice(8, 1);
-    assert.equal(h2.length, 10, 'ten primary section H2s');
-    assert.equal(new Set(h2).size, 10, 'H2s are unique');
-    for (const heading of h2) assert.match(heading, /[\u3400-\u9fff]/, 'each H2 contains Chinese');
+    assert.equal(new Set(allH2).size, 10, 'all primary H2s are unique');
+    assert.doesNotMatch(html, /id="client-cases"|client-cases-title|home-experience-share|home-cases-v1\.css/,
+      'the retired client-sharing section and stylesheet are absent');
+    for (const heading of allH2) assert.match(heading, /[\u3400-\u9fff]/, 'each H2 contains Chinese');
     edition.headings.forEach((value, index) => value instanceof RegExp
-      ? assert.match(h2[index], value) : assert.equal(h2[index], value));
+      ? assert.match(allH2[index], value) : assert.equal(allH2[index], value));
   });
 
   test(`${edition.name} home omits the hero action row and keeps contextual inspection links in the correct edition`, () => {

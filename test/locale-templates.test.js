@@ -8,11 +8,7 @@ const editions = { 'zh-Hant':'', en:'/en', 'zh-Hans':'/zh-hans' };
 const pages = ['index','services','pricing','process','faq','about','partnerships','articles'];
 const source = (code,name) => fs.readFileSync(path.join(root, editions[code].slice(1), name+'.html'), 'utf8');
 const route = (code,name) => editions[code] + (name === 'index' ? '/' : '/'+name+'.html');
-const homeCases = JSON.parse(fs.readFileSync(path.join(root, 'data/home-cases.json'), 'utf8'));
-assert.ok(Array.isArray(homeCases), 'home cases data is a JSON array');
-const hasApprovedCases = homeCases.some(entry => entry !== null && typeof entry === 'object' && entry.publishApproved === true);
 // Site-owned composition headings, separate from the strict record renderer.
-const caseTitles = { 'zh-Hant': '客戶驗樓分享', en: 'Client inspection experiences', 'zh-Hans': '客户验房分享' };
 const attr = (raw, name) => raw.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))?.slice(1).find(value => value !== undefined);
 
 test('English homepage contains one local service H1 and all ten primary section headings in the initial HTML', () => {
@@ -26,7 +22,7 @@ test('English homepage contains one local service H1 and all ten primary section
   assert.match(attr(heroImage[1], 'alt'), /(?:home|property|residential).*inspection/i);
   const headingKeys = ['新樓、二手樓及裝修驗收', '住宅驗樓檢查清單', '點解揀雅博獨立驗樓師？',
     '驗樓服務收費', '驗樓流程：由預約到收報告', '網誌／最新優惠', '常見問題', '雅博工程公司',
-    '尋求合作', '用 WhatsApp 預約上門驗樓'];
+    '尋求合作', '預約上門驗樓'];
   assert.equal(Object.keys(copy.h2).length, 10, 'only current primary heading keys remain');
   const expected = headingKeys.map(key => copy.h2[key]);
   const contracts = [
@@ -39,46 +35,24 @@ test('English homepage contains one local service H1 and all ten primary section
     'Frequently asked questions',
     'About Rich Elegant Service Co.',
     'Partner with Rich Elegant',
-    'Book a home inspection on WhatsApp',
+    'Book an on-site home inspection',
   ];
   assert.equal(expected.length, 10);
   contracts.forEach((value, index) => value instanceof RegExp
     ? assert.match(expected[index], value) : assert.equal(expected[index], value));
   assert.doesNotMatch(attr(heroImage[1], 'alt'), /window/i);
   const allHeadings = headings(2);
-  const withCases = [...expected];
-  withCases.splice(8, 0, caseTitles.en);
-  assert.deepEqual(allHeadings, withCases, 'experience invitation H2 follows the about section');
-  const originalHeadings = [...allHeadings];
-  originalHeadings.splice(8, 1);
-  assert.deepEqual(originalHeadings, expected);
-  assert.equal(new Set(originalHeadings).size, 10);
+  assert.deepEqual(allHeadings, expected, 'the homepage contains only the ten primary section H2s');
+  assert.equal(new Set(allHeadings).size, 10);
 });
 
-test('all three homepages show one accessible invitation, with cards only for explicitly approved JSON entries', () => {
+test('all three homepages omit the retired client-case section and its stylesheet', () => {
   for (const code of Object.keys(editions)) {
     const html = source(code, 'index');
-    const sections = [...html.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section\s*>/gi)]
-      .filter(([, attrs]) => attr(attrs, 'id') === 'client-cases');
-    const headings = [...html.matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2\s*>/gi)];
-    const labels = headings.filter(([, attrs]) => attr(attrs, 'id') === 'client-cases-title');
-    assert.equal(sections.length, 1, `${code}: one useful experience invitation`);
-    assert.equal(labels.length, 1, `${code}: no orphan or duplicate case title`);
-    assert.equal(headings.length, 11, `${code}: ten primary H2s plus the case invitation`);
-    assert.equal(attr(sections[0][1], 'aria-labelledby'), 'client-cases-title', `${code}: section is labelled`);
-    const sectionHeadings = [...sections[0][2].matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2\s*>/gi)];
-    assert.equal(sectionHeadings.length, 1, `${code}: exactly one case-section H2`);
-    assert.equal(attr(sectionHeadings[0][1], 'id'), 'client-cases-title');
-    assert.equal(sectionHeadings[0][2].replace(/<[^>]*>/g, '').trim(), caseTitles[code]);
-    assert.equal(attr(headings[8][1], 'id'), 'client-cases-title', `${code}: case invitation follows the about section`);
-    assert.equal(headings[8][0], sectionHeadings[0][0], `${code}: case H2 belongs to the labelled section`);
-    const cards = [...sections[0][2].matchAll(/<article\b/g)];
-    assert.equal(cards.length, homeCases.filter(entry => entry?.publishApproved === true).length,
-      `${code}: only approved records have cards`);
-    if (!hasApprovedCases) assert.doesNotMatch(sections[0][2], /home-cases-grid|home-case--|<blockquote\b|<article\b/,
-      `${code}: no empty record grid or placeholder`);
-    assert.equal((sections[0][2].match(/class="home-experience-share"/g) || []).length, 1,
-      `${code}: invitation action is not an extra booking CTA`);
+    assert.doesNotMatch(html, /HOME-CASES|id="client-cases"|client-cases-title|home-experience-share|home-cases-v1\.css/,
+      `${code}: no retired sharing markup or stylesheet`);
+    assert.ok(html.indexOf('id="home-about"') < html.indexOf('id="home-partnerships"'),
+      `${code}: About is followed by Partnerships without an intervening case section`);
   }
 });
 

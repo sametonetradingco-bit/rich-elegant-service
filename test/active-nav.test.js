@@ -73,7 +73,7 @@ function scrollNavAt(prefix, pathAndHash = 'index.html') {
     '.fb-hero': at(0), '#home-services': at(1000), '#inspection-scope': at(1400),
     '.fb-why': at(1900), '#home-pricing': at(2600), '#home-process': at(3300),
     '#home-articles': at(4000), '#faq': at(4700), '#home-about': at(6200),
-    '#client-cases': at(6900), '#home-partnerships': at(7600)
+    '#home-partnerships': at(7100)
   };
   const faqItems = [at(3810), at(4100), at(4430), at(4800)];
   const header = { classList: { add() {}, remove() {} }, getBoundingClientRect: () => ({ bottom: 76 }) };

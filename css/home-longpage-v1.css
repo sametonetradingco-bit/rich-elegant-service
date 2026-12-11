@@ -6,7 +6,6 @@
 #home-articles,
 #faq,
 #home-about,
-#client-cases,
 #home-partnerships {
   scroll-margin-top: 104px;
 }
@@ -138,7 +137,6 @@
   #home-articles,
   #faq,
   #home-about,
-  #client-cases,
   #home-partnerships { scroll-margin-top: 84px; }
 
   .home-process-detail .steps { grid-template-columns: 1fr; gap: 16px; }
