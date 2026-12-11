@@ -54,6 +54,28 @@ test('Homepage payment note stays left-aligned with its pricing section', () => 
   assert.match(css, /\.home-payment-note\s*\{\s*margin-top:\s*34px;\s*margin-right:\s*auto;\s*margin-left:\s*0;\s*\}/);
 });
 
+test('Homepage lists all four declared services and keeps supervision copy in sync with its detail page', () => {
+  const editions = [
+    {home: 'index.html', detail: 'services.html', label: '裝修監督', copy: '想了解裝修監督點樣安排？可以透過 WhatsApp 講低工程進度，同埋你想跟進嘅項目。'},
+    {home: 'en/index.html', detail: 'en/services.html', label: 'Renovation supervision', copy: 'For renovation supervision enquiries, tell us on WhatsApp what stage your project is at and what you would like us to follow up on.'},
+    {home: 'zh-hans/index.html', detail: 'zh-hans/services.html', label: '装修监理', copy: '想了解装修监理的安排？可以通过 WhatsApp 告诉我们目前的工程进度，以及你希望跟进的项目。'}
+  ];
+  for (const edition of editions) {
+    const home = fs.readFileSync(path.join(root, edition.home), 'utf8');
+    const servicePage = fs.readFileSync(path.join(root, edition.detail), 'utf8');
+    const homeStart = home.indexOf('id="home-services"');
+    const homeEnd = home.indexOf('</section>', homeStart);
+    const serviceSection = home.slice(homeStart, homeEnd);
+    const destinations = [...serviceSection.matchAll(/href="(?:\/(?:en|zh-hans)\/)?services\.html#([^"]+)"/g)].map(([, id]) => id);
+    assert.deepEqual(destinations, ['new', 'secondhand', 'renovation', 'supervision'], `${edition.home}: four service detail links stay ordered and localized`);
+    assert.ok(serviceSection.includes(edition.label), `${edition.home}: supervision service is visible`);
+    assert.ok(serviceSection.includes(edition.copy), `${edition.home}: supervision enquiry copy is present`);
+    const detailStart = servicePage.indexOf('id="supervision"');
+    const detailEnd = servicePage.indexOf('</section>', detailStart);
+    assert.ok(servicePage.slice(detailStart, detailEnd).includes(edition.copy), `${edition.detail}: supervision copy matches the homepage`);
+  }
+});
+
 test('Homepage provides the shared fee estimator in all three language editions', () => {
   for (const page of pages) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');

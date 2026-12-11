@@ -163,16 +163,20 @@ for (const edition of editions) {
     const serviceSection = only(elements(main, 'section').filter(section =>
       elements(section.inner, 'h2').some(h => edition.serviceHeading.test(text(h.inner)))), 'one service section');
     const cards = elements(serviceSection.inner, 'h3');
-    assert.equal(cards.length, 3, 'three service card headings');
+    assert.equal(cards.length, 4, 'three standard inspection cards plus a separate supervision enquiry');
     const ids = [['new'], ['secondhand'], ['renovation']];
     const serviceIds = tags(read(edition, 'services'), '[a-z][a-z0-9:-]*').map(tag => tag.id);
-    cards.forEach((card, index) => {
+    cards.slice(0, ids.length).forEach((card, index) => {
       assert.equal(elements(card.inner, 'a').length, ids[index].length, 'card has its expected detail links');
       ids[index].forEach((id, linkIndex) => {
         expectLink(card.inner, edition.cardLabels[index][linkIndex], edition, `${edition.route}services.html#${id}`);
         assert.equal(serviceIds.filter(value => value === id).length, 1, `${id} exists once in this edition's services page`);
       });
     });
+    const supervision = cards[3];
+    assert.match(text(supervision.inner), /裝修監督|装修监理/);
+    expectLink(supervision.inner, /裝修監督|装修监理/, edition, `${edition.route}services.html#supervision`);
+    assert.equal(serviceIds.filter(value => value === 'supervision').length, 1, 'supervision exists once in this edition\'s services page');
 
     const pricing = only(elements(main, 'section').filter(section => section.attrs.id === 'home-pricing'), 'one pricing section').inner;
     assert.match(text(pricing), /3\.5/);

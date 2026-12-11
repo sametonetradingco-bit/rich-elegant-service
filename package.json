@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "sync:locales": "python3 tools/build-locales.py",
+    "test": "node --test",
+    "verify:site": "npm run sync:locales && npm test"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.0",
