@@ -101,6 +101,7 @@ body > main:not(.admin-main) .fb-why > .container > :is(.section-header, .inspec
   color: var(--compare-ink);
   background: transparent;
   font-weight: 650;
+  text-align: center;
 }
 
 /* Our offer receives quiet emphasis, not a badge or a winner/loser treatment. */

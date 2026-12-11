@@ -48,3 +48,70 @@ for (const prefix of ['', '/en', '/zh-hans']) {
     navAt(prefix, 'about.html#coverage').expect(3, 'page');
   });
 }
+
+function scrollNavAt(prefix, pathAndHash = 'index.html') {
+  const origin = 'https://navigation.test';
+  const home = prefix + '/';
+  const hrefs = [home, home + 'services.html', home + '#why-choose-us', home + 'pricing.html',
+    home + 'process.html', home + 'articles.html', home + 'faq.html', home + 'about.html',
+    home + 'partnerships.html', home + 'about.html#contact'];
+  const links = hrefs.map((href, i) => {
+    const a = new URL(href, origin);
+    a.active = i === 0; a.current = a.active ? 'page' : null;
+    a.classList = { toggle: (_, flag) => { a.active = flag; } };
+    a.setAttribute = (_, value) => { a.current = value; };
+    a.removeAttribute = () => { a.current = null; };
+    return a;
+  });
+  const location = new URL(home + pathAndHash, origin);
+  const windowEvents = {}, documentEvents = {};
+  const window = { location, innerHeight: 800, scrollY: 0,
+    addEventListener: (name, cb) => { (windowEvents[name] ||= []).push(cb); },
+    requestAnimationFrame: cb => cb(), setTimeout: cb => cb() };
+  const at = docTop => ({ getBoundingClientRect: () => ({ top: docTop - window.scrollY, bottom: docTop + 320 - window.scrollY }) });
+  const sections = {
+    '.fb-hero': at(0), '#inspection-scope': at(600), '#home-services': at(1000),
+    '.fb-why': at(1600), '#client-cases': at(2300), '#home-process': at(3000), '#faq': at(3600)
+  };
+  const faqItems = [at(3810), at(4100), at(4430), at(4800)];
+  const header = { classList: { add() {}, remove() {} }, getBoundingClientRect: () => ({ bottom: 76 }) };
+  const mainNav = { querySelectorAll: selector => selector === 'a:not(.nav-cta)' ? links.slice(0, -1) : links };
+  const language = prefix === '/en' ? 'en' : prefix === '/zh-hans' ? 'zh-hans' : 'zh-Hant-HK';
+  const document = {
+    documentElement: { lang: language, classList: { add() {} } },
+    addEventListener: (name, cb) => { documentEvents[name] = cb; },
+    querySelector: selector => selector === '.main-nav' ? mainNav : selector === '.site-header' ? header : sections[selector] || null,
+    querySelectorAll: selector => selector === '#faq .home-faq-item' ? faqItems : [],
+    getElementById: () => null
+  };
+  vm.runInNewContext(script, { document, window, URL });
+  documentEvents.DOMContentLoaded();
+  function expect(i, state) {
+    assert.deepEqual(links.slice(0, -1).map(a => [a.active, a.current]),
+      links.slice(0, -1).map((_, n) => [i === n, i === n ? state : null]));
+  }
+  function scrollTo(y) {
+    window.scrollY = y;
+    (windowEvents.scroll || []).forEach(cb => cb());
+  }
+  return { location, expect, scrollTo };
+}
+
+for (const prefix of ['', '/en', '/zh-hans']) {
+  test(`Homepage scroll spy follows matching sections without changing the URL in ${prefix || '/'}`, () => {
+    const n = scrollNavAt(prefix); n.expect(0, 'page');
+    n.scrollTo(850); n.expect(1, 'location');
+    n.scrollTo(1460); n.expect(2, 'location');
+    n.scrollTo(2200); n.expect(2, 'location');
+    n.scrollTo(2940); n.expect(4, 'location');
+    n.scrollTo(3530); n.expect(6, 'location');
+    n.scrollTo(3650); n.expect(3, 'location');
+    n.scrollTo(4000); n.expect(6, 'location');
+    n.scrollTo(6000); n.expect(6, 'location');
+    assert.equal(n.location.hash, '');
+  });
+  test(`Homepage scroll spy does not replace page-based selection on other routes in ${prefix || '/'}`, () => {
+    const n = scrollNavAt(prefix, 'services.html'); n.expect(1, 'page');
+    n.scrollTo(6000); n.expect(1, 'page');
+  });
+}

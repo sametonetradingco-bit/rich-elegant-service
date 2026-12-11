@@ -142,6 +142,13 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   if (mainNav) {
     const links = Array.from(mainNav.querySelectorAll('a:not(.nav-cta)'));
+    function markActiveNav(current, state) {
+      links.forEach(function (link) {
+        link.classList.toggle('active', link === current);
+        if (link === current) link.setAttribute('aria-current', state);
+        else link.removeAttribute('aria-current');
+      });
+    }
     function syncActiveNav() {
       const here = window.location;
       const matches = links.filter(function (link) {
@@ -152,15 +159,68 @@ document.addEventListener('DOMContentLoaded', function () {
       const section = here.hash && matches.find(function (link) { return link.hash === here.hash; });
       const current = section || matches.find(function (link) { return !link.hash; });
       if (!current) return; // Preserve the template's selection on other routes.
-      links.forEach(function (link) {
-        link.classList.toggle('active', link === current);
-        if (link === current) link.setAttribute('aria-current', section ? 'location' : 'page');
-        else link.removeAttribute('aria-current');
-      });
+      markActiveNav(current, section ? 'location' : 'page');
     }
     syncActiveNav();
     window.addEventListener('hashchange', syncActiveNav);
     window.addEventListener('pageshow', syncActiveNav);
+
+    // On the long homepage, move the current marker with the visible content.
+    // Other routes keep their normal page-based active item and all hrefs stay unchanged.
+    const homeLink = links[0];
+    const here = window.location;
+    if (homeLink && homeLink.origin === here.origin && pagePath(homeLink.pathname) === pagePath(here.pathname)) {
+      const routeLink = function (filename) {
+        return links.find(function (link) { return pagePath(link.pathname).endsWith('/' + filename); });
+      };
+      const bySection = [];
+      function addScrollSection(selector, link) {
+        const element = document.querySelector(selector);
+        if (element && link) bySection.push({ element: element, link: link });
+      }
+      addScrollSection('.fb-hero', homeLink);
+      addScrollSection('#inspection-scope', homeLink);
+      addScrollSection('#home-services', routeLink('services.html'));
+      addScrollSection('.fb-why', links.find(function (link) { return link.hash === '#why-choose-us'; }));
+      // Customer stories continue the benefits section; they are not a blog index.
+      addScrollSection('#client-cases', links.find(function (link) { return link.hash === '#why-choose-us'; }));
+      addScrollSection('#home-process', routeLink('process.html'));
+      const faqLink = routeLink('faq.html');
+      addScrollSection('#faq', faqLink);
+      const pricingLink = routeLink('pricing.html');
+      Array.from(document.querySelectorAll('#faq .home-faq-item')).forEach(function (item, index) {
+        bySection.push({ element: item, link: index === 0 && pricingLink ? pricingLink : faqLink });
+      });
+
+      if (bySection.length) {
+        let framePending = false;
+        function syncScrollNav() {
+          const header = document.querySelector('.site-header');
+          const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+          const activationLine = Math.max(0, headerBottom) + Math.min(120, Math.max(60, window.innerHeight * 0.15));
+          let current = bySection[0].link;
+          bySection.forEach(function (item) {
+            if (item.element.getBoundingClientRect().top <= activationLine) current = item.link;
+          });
+          markActiveNav(current, current === homeLink ? 'page' : 'location');
+        }
+        function scheduleScrollNav() {
+          if (framePending) return;
+          framePending = true;
+          const update = function () {
+            framePending = false;
+            syncScrollNav();
+          };
+          if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(update);
+          else window.setTimeout(update, 0);
+        }
+        syncScrollNav();
+        window.addEventListener('scroll', scheduleScrollNav, { passive: true });
+        window.addEventListener('resize', scheduleScrollNav);
+        window.addEventListener('hashchange', scheduleScrollNav);
+        window.addEventListener('pageshow', scheduleScrollNav);
+      }
+    }
   }
 
   // ---- Year in footer ----

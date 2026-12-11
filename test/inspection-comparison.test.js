@@ -13,6 +13,8 @@ for (const [dir, topics] of Object.entries(labels)) {
     const html = read(dir + 'index.html');
     const section = html.match(/<section[^>]+class="fb-why section section-alt"[^>]*>([\s\S]*?)<\/section>/)[1];
     assert.match(section, /id="why-choose-us"/);
+    const disclaimer = { '': '以下係雅博對部分驗樓公司嘅比較，唔代表所有同行。', 'zh-hans/': '以下是雅博对部分验房公司的比较，不代表所有同行。', 'en/': 'This is our comparison with some inspection providers in Hong Kong. It does not describe every provider.' };
+    assert.ok(!section.includes(disclaimer[dir]), 'the comparison disclaimer is removed from each localized homepage');
     const table = section.match(/<table\b[^>]*aria-labelledby="why-choose-us"[^>]*>([\s\S]*?)<\/table>/)[1];
     const titles = [...table.matchAll(/<th\b[^>]*scope="col"[^>]*>([^<]*)<\/th>/g)].map(m => m[1]);
     const expected = { '': ['','我們','外面部份公司'], 'zh-hans/': ['','我们','外面部分公司'], 'en/': ['','Us','Some other companies'] };
@@ -32,6 +34,10 @@ for (const [dir, topics] of Object.entries(labels)) {
     const prices = { '': '收費混亂，坐地起價。', 'zh-hans/': '收费混乱，坐地起价。', 'en/': 'Unclear fees and on-the-spot price increases.' };
     assert.ok(rows[4][2].includes(prices[dir]), 'right column includes the owner-supplied pricing comparison');
     assert.match(html, /href="\/css\/inspection-comparison-v1\.css"/);
+    const css = read('css/inspection-comparison-v1.css');
+    const rowHeaderRule = css.match(/\.fb-why \.inspection-comparison \.inspect-compare-table tbody th\[scope="row"\]\s*\{([^}]*)\}/);
+    assert.ok(rowHeaderRule, 'comparison row headers have a dedicated style rule');
+    assert.match(rowHeaderRule[1], /text-align:\s*center\s*;/, 'comparison row headers are centered');
     assert.doesNotMatch(read(dir+'services.html'), /inspection-comparison-v1\.css/);
   });
 }
