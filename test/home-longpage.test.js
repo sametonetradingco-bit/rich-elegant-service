@@ -39,7 +39,17 @@ test('Homepage blog/offers section uses the existing warm ivory background in al
   }
 });
 
-test('Homepage keeps every published FAQ topic and separates it from partnership FAQs', () => {
+test('Homepage About and coverage areas use warm backgrounds and non-white coverage cards', () => {
+  const css = fs.readFileSync(path.join(root, 'css/fieldbook-v1.css'), 'utf8');
+  assert.match(css, /body > main:not\(\.admin-main\) > #home-about\s*\{\s*background-color:\s*var\(--fb-bone\);\s*\}/);
+  assert.match(css, /body > main:not\(\.admin-main\) #home-about \.home-about-coverage \.card\s*\{\s*background-color:\s*#ebece2;\s*\}/);
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    assert.match(html, /class="home-about-coverage"/, `${page} retains the coverage section`);
+  }
+});
+
+test('Homepage keeps service FAQs and omits the requested optional home-only blocks', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const faqStart = html.indexOf('id="faq"');
   const aboutStart = html.indexOf('id="home-about"', faqStart);
@@ -47,7 +57,14 @@ test('Homepage keeps every published FAQ topic and separates it from partnership
   assert.equal((faq.match(/<details\b(?=[^>]*\bclass="[^"]*\bhome-faq-item\b[^"]*")[^>]*>/g) || []).length, 15);
   assert.match(faq, /點解雅博要預 2 個工作天/);
   assert.match(faq, /預約毋須訂金/);
-  assert.match(html.slice(html.indexOf('id="home-partnerships"'), html.indexOf('</main>')), /合作與學驗樓常見問題/);
+  const process = html.slice(html.indexOf('id="home-process"'), html.indexOf('id="home-articles"'));
+  assert.doesNotMatch(process, /home-process-prep|驗樓當日準備/);
+  const partnerships = html.slice(html.indexOf('id="home-partnerships"'), html.indexOf('</main>'));
+  assert.doesNotMatch(partnerships, /home-partner-faq|合作與學驗樓常見問題/);
+  for (const page of pages) {
+    const localized = fs.readFileSync(path.join(root, page), 'utf8');
+    assert.doesNotMatch(localized, /home-process-prep|home-partner-faq/, `${page} omits both optional home-only blocks`);
+  }
 });
 
 test('Homepage provides the two published fee rates and preserves the photo-report delivery term', () => {
