@@ -85,7 +85,8 @@ test('article index has visible crawlable safe published cards and one metadata 
   assert.match(body, /class="article-card" data-category="最新優惠"/);
   assert.ok(body.includes('href="' + seo.escapeHtml(seo.articlePath(unusualId)) + '"'));
   assert.match(body, /驗樓 &lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt; &amp; 資訊/);
-  assert.match(body, /<title>香港驗樓網誌及最新優惠｜雅博工程公司<\/title>/);
+  assert.match(body, /<title>香港住宅驗樓文章及優惠｜雅博工程公司<\/title>/);
+  assert.equal((body.match(/rel="alternate" hreflang=/g) || []).length, 4);
   assert.ok(body.includes('<link rel="canonical" href="' + seo.CANONICAL_ORIGIN + '/articles.html">'));
   assert.equal((body.match(/<title>/g) || []).length, 1);
   assert.equal((body.match(/name="description"/g) || []).length, 1);
@@ -164,6 +165,8 @@ test('empty and unavailable catalog preserve marketing discovery without indexin
     assert.equal(empty.response.status, 200);
     assert.match(empty.response.headers.get('x-robots-tag'), /noindex/);
     assert.match(empty.body, /暫無文章或優惠/);
+    assert.doesNotMatch(empty.body, /rel="alternate" hreflang=/,
+      'an empty noindex article list must not advertise hreflang targets');
     fs.writeFileSync(catalog, '{broken private storage data');
     sitemap = await get('/sitemap.xml');
     assert.equal(sitemap.response.status, 200);
