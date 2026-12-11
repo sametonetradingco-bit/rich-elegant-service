@@ -105,7 +105,33 @@ body > main:not(.admin-main):has(> .page-banner) > .fee-estimator { background-c
 }
 .main-nav .nav-cta:hover { background: #245347 !important; color: #fff !important; transform: none; }
 .main-nav .nav-cta::after { content: none; }
-.new-badge { background: #eee3cf; color: #805030; border-radius: 2px; animation: none; letter-spacing: .04em; }
+.new-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 5px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .08em;
+  vertical-align: middle;
+  white-space: nowrap;
+  animation: none;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.new-badge::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  flex: 0 0 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.new-badge--good { background: #e5f0eb; border-color: #bdd5c8; color: #245347; }
+.new-badge--new { background: #fff0e2; border-color: #e6c5a8; color: #87461f; }
 .menu-toggle { border: 1px solid #bdc7b9; border-radius: 3px; justify-content: center; align-items: center; }
 .menu-toggle span { background: #173c35; border-radius: 0; }
 .language-picker { color: #173c35; }
@@ -290,7 +316,7 @@ body > main:not(.admin-main) .fb-why .card::before { content: counter(fb-reason,
 body > main:not(.admin-main) .pricing-grid { max-width: none; gap: 0; border: 1px solid #bdc7b9; background: #f5f2ea; }
 body > main:not(.admin-main) .pricing-card { padding: 36px 40px; border: none; border-radius: 0; text-align: left; display: flex; flex-direction: column; background: #f5f2ea; }
 body > main:not(.admin-main) .pricing-card + .pricing-card { border-left: 1px solid #bdc7b9; }
-body > main:not(.admin-main) .pricing-card.featured { border: none; border-top: 4px solid #965537; padding-top: 32px; background: #f5f2ea; box-shadow: none; }
+body > main:not(.admin-main) .pricing-card.featured { border: none; padding-top: 36px; background: #f5f2ea; box-shadow: none; }
 body > main:not(.admin-main) .pricing-card.featured::before { content: none; }
 body > main:not(.admin-main) .pricing-badge { background: transparent; color: #965537; padding: 0; margin-bottom: 13px; border-radius: 0; font-size: 11px; letter-spacing: .08em; }
 body > main:not(.admin-main) .pricing-card h3 { color: #173c35; font-size: 24px; font-weight: 700; margin-bottom: 26px; }
@@ -299,6 +325,8 @@ body > main:not(.admin-main) .pricing-card .pricing-amount .price { font-family:
 body > main:not(.admin-main) :is(.pricing-min, .pricing-amount .unit) { color: #45574f; }
 body > main:not(.admin-main) .pricing-features { padding-top: 23px; margin-top: 8px; border-top: 1px solid #bdc7b9; flex: 1; }
 body > main:not(.admin-main) .pricing-features li { font-size: 15px; color: #45574f; }
+body > main:not(.admin-main) .pricing-report-grid > .card { border: 1px solid #d4d9cc; background: #ebece2; padding: 24px; }
+body > main:not(.admin-main) .pricing-report-grid > .card p { color: #45574f; }
 body > main:not(.admin-main) #payment { max-width: none; background: #f5f2ea; border-left: 3px solid #965537; border-radius: 0; padding: 26px 32px; margin-top: 28px; color: #45574f; }
 #payment > strong { color: #173c35; display: block; margin-bottom: 10px; }
 #payment p + p { margin-top: 8px; }
@@ -457,7 +485,7 @@ body:has(> .language-utility) > main > a { color: #173c35; text-underline-offset
   .fb-why .card :is(h3,p) { grid-column: 2; }
   body > main:not(.admin-main) .pricing-grid { grid-template-columns: 1fr; }
   body > main:not(.admin-main) .pricing-card { padding: 30px 24px; }
-  body > main:not(.admin-main) .pricing-card.featured { padding-top: 26px; }
+  body > main:not(.admin-main) .pricing-card.featured { padding-top: 30px; }
   body > main:not(.admin-main) .pricing-card + .pricing-card { border-left: none; border-top: 1px solid #bdc7b9; }
   body > main:not(.admin-main) .pricing-card .pricing-amount .price { font-size: 65px; }
   body > main:not(.admin-main) #payment { padding: 22px; font-size: 15px; }
@@ -493,6 +521,8 @@ body:has(> .language-utility) > main > a { color: #173c35; text-underline-offset
   .header-inner .brand-mark { width: 32px; height: 31px; flex-basis: 32px; }
   .language-picker > summary { padding-inline: 6px; font-size: 11px; gap: 4px; }
   .language-picker .language-globe { display: none; }
+  .new-badge { margin-inline-start: 4px; padding: 2px 5px; font-size: 8px; }
+  .new-badge::before { width: 3px; height: 3px; flex-basis: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
