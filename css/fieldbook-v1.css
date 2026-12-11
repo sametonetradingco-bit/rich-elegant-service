@@ -338,6 +338,7 @@ body > main:not(.admin-main) .about-intro > .container { max-width: 1280px; disp
 .about-intro > .container > p { grid-column: 2; font-size: 17px; }
 body > main:not(.admin-main) .values-grid { grid-column: 1 / -1; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 28px; margin-top: 45px; }
 body > main:not(.admin-main) .values-grid .card { background: transparent; border: none; border-top: 1px solid #bdc7b9; border-radius: 0; padding: 24px 0 0; }
+body > main:not(.admin-main) #coverage .card { background: #ebece2; border-color: #d4d9cc; }
 body > main:not(.admin-main) #contact .card-grid-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 50px; }
 body > main:not(.admin-main) #contact .card { padding: 0; border: none; border-radius: 0; background: transparent; }
 body > main:not(.admin-main) #contact .card + .card { border-left: 1px solid #bdc7b9; padding-left: 50px; }
