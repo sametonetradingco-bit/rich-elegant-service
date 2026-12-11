@@ -39,13 +39,32 @@ test('Homepage blog/offers section uses the existing warm ivory background in al
   }
 });
 
-test('Homepage About and coverage areas use warm backgrounds and non-white coverage cards', () => {
+test('Homepage About intro is left-aligned and all four value cards use warm backgrounds in every locale', () => {
   const css = fs.readFileSync(path.join(root, 'css/fieldbook-v1.css'), 'utf8');
+  const longCss = fs.readFileSync(path.join(root, 'css/home-longpage-v1.css'), 'utf8');
   assert.match(css, /body > main:not\(\.admin-main\) > #home-about\s*\{\s*background-color:\s*var\(--fb-bone\);\s*\}/);
+  assert.match(css, /body > main:not\(\.admin-main\) #home-about \.home-about-values \.card\s*\{\s*background-color:\s*#ebece2;\s*\}/);
   assert.match(css, /body > main:not\(\.admin-main\) #home-about \.home-about-coverage \.card\s*\{\s*background-color:\s*#ebece2;\s*\}/);
+  assert.match(longCss, /\.home-about-intro\s*\{[^}]*margin:\s*0 0 34px;[^}]*text-align:\s*left;/);
   for (const page of pages) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     assert.match(html, /class="home-about-coverage"/, `${page} retains the coverage section`);
+    const aboutStart = html.indexOf('id="home-about"');
+    const aboutEnd = html.indexOf('id="client-cases"', aboutStart);
+    const about = html.slice(aboutStart, aboutEnd);
+    const valuesStart = about.indexOf('class="card-grid home-about-values"');
+    const coverageStart = about.indexOf('class="home-about-coverage"', valuesStart);
+    const valueCards = about.slice(valuesStart, coverageStart);
+    assert.equal((valueCards.match(/<article class="card">/g) || []).length, 4, `${page} retains four About value cards`);
+  }
+});
+
+test('Homepage CSS cache keys stay synchronized across all three language editions', () => {
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    assert.equal((html.match(/href="\/css\/home-longpage-v1\.css\?v=20261211-about-fixes"/g) || []).length, 1, `${page} loads the updated homepage stylesheet exactly once`);
+    assert.equal((html.match(/href="\/css\/fieldbook-v1\.css\?v=20261211-about-fixes"/g) || []).length, 1, `${page} loads the updated About card stylesheet exactly once`);
+    assert.equal((html.match(/href="\/css\/inspection-comparison-v1\.css\?v=20261211-about-fixes"/g) || []).length, 1, `${page} loads the updated comparison stylesheet exactly once`);
   }
 });
 

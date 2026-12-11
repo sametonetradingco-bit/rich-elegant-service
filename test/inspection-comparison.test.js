@@ -33,11 +33,12 @@ for (const [dir, topics] of Object.entries(labels)) {
     assert.doesNotMatch(table, /<blockquote/);
     const prices = { '': '收費混亂，坐地起價。', 'zh-hans/': '收费混乱，坐地起价。', 'en/': 'Unclear fees and on-the-spot price increases.' };
     assert.ok(rows[4][2].includes(prices[dir]), 'right column includes the owner-supplied pricing comparison');
-    assert.match(html, /href="\/css\/inspection-comparison-v1\.css"/);
+    assert.match(html, /href="\/css\/inspection-comparison-v1\.css\?v=20261211-about-fixes"/);
     const css = read('css/inspection-comparison-v1.css');
     const rowHeaderRule = css.match(/\.fb-why \.inspection-comparison \.inspect-compare-table tbody th\[scope="row"\]\s*\{([^}]*)\}/);
     assert.ok(rowHeaderRule, 'comparison row headers have a dedicated style rule');
     assert.match(rowHeaderRule[1], /text-align:\s*center\s*;/, 'comparison row headers are centered');
+    assert.match(rowHeaderRule[1], /vertical-align:\s*middle\s*;/, 'comparison row headers are vertically centered');
     assert.doesNotMatch(read(dir+'services.html'), /inspection-comparison-v1\.css/);
   });
 }

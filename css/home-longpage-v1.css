@@ -81,7 +81,8 @@
 
 .home-about-intro {
   max-width: 900px;
-  margin: 0 auto 34px;
+  margin: 0 0 34px;
+  text-align: left;
   color: var(--text-mid);
   font-size: 17px;
   line-height: 1.9;

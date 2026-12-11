@@ -277,6 +277,7 @@ body > main:not(.admin-main) > :is(.fb-services, .fb-process) { background-color
 body > main:not(.admin-main) > #home-articles { background-color: var(--fb-bone); }
 body > main:not(.admin-main) > #home-about { background-color: var(--fb-bone); }
 body > main:not(.admin-main) #home-about .home-about-coverage .card { background-color: #ebece2; }
+body > main:not(.admin-main) #home-about .home-about-values .card { background-color: #ebece2; }
 body > main:not(.admin-main) .fb-services .card-grid { counter-reset: fb-service; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; border-block: 1px solid #bdc7b9; }
 body > main:not(.admin-main) .fb-services .card { counter-increment: fb-service; padding: 30px; border: none; border-right: 1px solid #bdc7b9; border-radius: 0; background: var(--fb-bone); }
 body > main:not(.admin-main) .fb-services .card:last-child { border-right: 0; }
