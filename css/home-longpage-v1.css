@@ -24,7 +24,7 @@
 }
 
 .home-pricing .pricing-card .btn { margin-top: auto; }
-.home-payment-note { margin-top: 34px; }
+.home-payment-note { margin-top: 34px; margin-right: auto; margin-left: 0; }
 .home-payment-note p:last-child { margin-bottom: 0; }
 .home-pricing .home-report-heading { margin: 58px 0 28px; }
 .home-pricing .pricing-report-grid { margin-top: 0; }

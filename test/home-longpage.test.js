@@ -49,6 +49,11 @@ test('Homepage About and coverage areas use warm backgrounds and non-white cover
   }
 });
 
+test('Homepage payment note stays left-aligned with its pricing section', () => {
+  const css = fs.readFileSync(path.join(root, 'css/home-longpage-v1.css'), 'utf8');
+  assert.match(css, /\.home-payment-note\s*\{\s*margin-top:\s*34px;\s*margin-right:\s*auto;\s*margin-left:\s*0;\s*\}/);
+});
+
 test('Homepage keeps service FAQs and omits the requested optional home-only blocks', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const faqStart = html.indexOf('id="faq"');
