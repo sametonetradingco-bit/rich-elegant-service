@@ -26,7 +26,7 @@
   letter-spacing: .06em;
   margin-block-end: .8rem;
 }
-.fee-estimator h2 {
+.fee-estimator :is(h2, h3) {
   color: var(--fee-forest);
   font-size: clamp(1.7rem, 3vw, 2.4rem);
   line-height: 1.3;

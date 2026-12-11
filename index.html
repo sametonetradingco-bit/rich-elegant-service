@@ -35,6 +35,8 @@
 <link rel="stylesheet" href="/css/fieldbook-v1.css?v=20261211-home-cleanup" />
 <link rel="stylesheet" href="/css/fieldbook-home-v1.css" />
 <link rel="stylesheet" href="/css/inspection-comparison-v1.css" />
+<link rel="stylesheet" href="/css/fee-estimator-v1.css" />
+<script defer src="/js/fee-estimator-v1.js"></script>
     <script defer src="/js/language-picker-v1.js"></script>
 <!-- LANG-HEAD:END -->
 </head>
@@ -248,6 +250,40 @@
           <div class="pricing-grid">
             <article class="pricing-card"><div class="pricing-badge">新樓驗收</div><h3>新樓驗收</h3><div class="pricing-amount"><span class="currency">$</span><span class="price">3.5</span><span class="unit">/呎</span></div><p class="pricing-min">以實用面積計算 · 最低消費 $1,500</p><ul class="pricing-features"><li>全面檢測</li><li>專業儀器檢測</li><li>詳細圖文報告</li><li>2 個工作天內交付</li><li>免費跟進諮詢</li></ul><a href="https://wa.me/85291843154" class="btn btn-primary" target="_blank" rel="noopener noreferrer">WhatsApp 查詢</a></article>
             <article class="pricing-card"><div class="pricing-badge">二手樓／裝修驗收</div><h3>二手樓／裝修驗收</h3><div class="pricing-amount"><span class="currency">$</span><span class="price">4.0</span><span class="unit">/呎</span></div><p class="pricing-min">以實用面積計算 · 最低消費 $1,500</p><ul class="pricing-features"><li>單位狀況檢查</li><li>滲水及漏水檢查</li><li>電力測試</li><li>詳細圖文報告</li><li>免費跟進諮詢</li></ul><a href="https://wa.me/85291843154" class="btn btn-primary" target="_blank" rel="noopener noreferrer">WhatsApp 查詢</a></article>
+          </div>
+          <div id="fee-estimator" class="fee-estimator" aria-labelledby="fee-title" hidden>
+            <div class="fee-estimator__layout">
+              <div class="fee-estimator__intro">
+                <p class="fee-estimator__eyebrow">預約前，先了解費用</p>
+                <h3 id="fee-title">驗樓費用估算</h3>
+                <p id="fee-intro">選擇驗收類型，輸入單位實用面積，即可查看估算。</p>
+                <p class="fee-estimator__policy">新樓每平方呎 HK$3.5；二手樓及裝修每平方呎 HK$4。最低收費 HK$1,500。</p>
+              </div>
+              <div class="fee-estimator__panel">
+                <div class="fee-estimator__fields">
+                  <div class="fee-estimator__field">
+                    <label for="fee-service">驗收類型（必填）</label>
+                    <select id="fee-service" required>
+                      <option value="">請選擇驗收類型</option>
+                      <option value="new">新樓驗收</option>
+                      <option value="secondhand">二手樓驗收</option>
+                      <option value="renovation">裝修驗收</option>
+                    </select>
+                  </div>
+                  <div class="fee-estimator__field">
+                    <label for="fee-area">實用面積（平方呎，必填）</label>
+                    <input id="fee-area" type="number" inputmode="decimal" min="0" step="any" required aria-describedby="fee-area-help" />
+                    <p id="fee-area-help" class="fee-estimator__help">請填寫實用面積，並非建築面積；可輸入小數。</p>
+                  </div>
+                </div>
+                <button id="fee-calculate" class="fee-estimator__button" type="button">計算估算費用<span aria-hidden="true"> →</span></button>
+                <div class="fee-estimator__result">
+                  <p id="fee-prompt">填妥資料後，按「計算估算費用」。</p>
+                  <p id="fee-status" role="status" aria-live="polite" aria-atomic="true"></p>
+                </div>
+                <p id="fee-note" class="fee-estimator__note">估算僅供參考，並非正式報價。花園、天台及覆驗另行報價。預約前會確認費用。</p>
+              </div>
+            </div>
           </div>
           <div class="info-box home-payment-note" id="home-payment"><strong>計費及付款安排</strong><p><strong>預約毋須訂金。</strong>確認報價及驗樓時間即可預約；驗樓完成並收到報告後才支付全費。</p><p>500 呎新樓：500 × $3.5 = <strong>$1,750</strong>。</p><p>400 呎新樓：按最低消費收取 <strong>$1,500</strong>。</p><p>如單位附有花園或天台，兩者會分別報價。覆驗需另外收費。</p></div>
           <div class="section-header home-report-heading"><h3>報告包含項目</h3><p>清楚記錄問題，協助您了解跟進方向。</p></div>

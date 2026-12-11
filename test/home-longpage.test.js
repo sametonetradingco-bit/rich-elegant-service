@@ -54,6 +54,15 @@ test('Homepage payment note stays left-aligned with its pricing section', () => 
   assert.match(css, /\.home-payment-note\s*\{\s*margin-top:\s*34px;\s*margin-right:\s*auto;\s*margin-left:\s*0;\s*\}/);
 });
 
+test('Homepage provides the shared fee estimator in all three language editions', () => {
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    assert.match(html, /id="fee-estimator"/, `${page} has the estimator component`);
+    assert.match(html, /href="\/css\/fee-estimator-v1\.css"/, `${page} loads estimator styles`);
+    assert.match(html, /src="\/js\/fee-estimator-v1\.js"/, `${page} loads estimator logic`);
+  }
+});
+
 test('Homepage keeps service FAQs and omits the requested optional home-only blocks', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const faqStart = html.indexOf('id="faq"');

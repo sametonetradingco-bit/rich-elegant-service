@@ -36,6 +36,8 @@
 <link rel="stylesheet" href="/css/fieldbook-v1.css?v=20261211-home-cleanup" />
 <link rel="stylesheet" href="/css/fieldbook-home-v1.css" />
 <link rel="stylesheet" href="/css/inspection-comparison-v1.css" />
+<link rel="stylesheet" href="/css/fee-estimator-v1.css" />
+<script defer src="/js/fee-estimator-v1.js"></script>
     <script defer src="/js/language-picker-v1.js"></script>
 <!-- LANG-HEAD:END -->
 </head>
@@ -214,6 +216,40 @@
 <div class="pricing-grid">
 <article class="pricing-card"><div class="pricing-badge">新房验收</div><h3>新房验收</h3><div class="pricing-amount"><span class="currency">港币</span><span class="price">3.5</span><span class="unit">/平方英尺</span></div><p class="pricing-min">以实用面积计算 · 最低收费 HK$1,500</p><ul class="pricing-features"><li>全面检测</li><li>专业仪器检测</li><li>详细图文报告</li><li>2 个工作日内交付</li><li>免费后续咨询</li></ul><a class="btn btn-primary" href="https://wa.me/85291843154" rel="noopener noreferrer" target="_blank">WhatsApp 咨询</a></article>
 <article class="pricing-card"><div class="pricing-badge">二手房／装修验收</div><h3>二手房／装修验收</h3><div class="pricing-amount"><span class="currency">港币</span><span class="price">4.0</span><span class="unit">/平方英尺</span></div><p class="pricing-min">以实用面积计算 · 最低收费 HK$1,500</p><ul class="pricing-features"><li>房屋状况检查</li><li>渗水及漏水检查</li><li>电气测试</li><li>详细图文报告</li><li>免费后续咨询</li></ul><a class="btn btn-primary" href="https://wa.me/85291843154" rel="noopener noreferrer" target="_blank">WhatsApp 咨询</a></article>
+</div>
+<div aria-labelledby="fee-title" class="fee-estimator" hidden="" id="fee-estimator">
+<div class="fee-estimator__layout">
+<div class="fee-estimator__intro">
+<p class="fee-estimator__eyebrow">预约前，先了解费用</p>
+<h3 id="fee-title">验楼费用估算</h3>
+<p id="fee-intro">选择验收类型，输入单位实用面积，即可查看估算。</p>
+<p class="fee-estimator__policy">新楼每平方呎 HK$3.5；二手楼及装修每平方呎 HK$4。最低收费 HK$1,500。</p>
+</div>
+<div class="fee-estimator__panel">
+<div class="fee-estimator__fields">
+<div class="fee-estimator__field">
+<label for="fee-service">验收类型（必填）</label>
+<select id="fee-service" required="">
+<option value="">请选择验收类型</option>
+<option value="new">新房验收</option>
+<option value="secondhand">二手房验收</option>
+<option value="renovation">装修验收</option>
+</select>
+</div>
+<div class="fee-estimator__field">
+<label for="fee-area">实用面积（平方呎，必填）</label>
+<input aria-describedby="fee-area-help" id="fee-area" inputmode="decimal" min="0" required="" step="any" type="number"/>
+<p class="fee-estimator__help" id="fee-area-help">请填写实用面积，并非建筑面积；可输入小数。</p>
+</div>
+</div>
+<button class="fee-estimator__button" id="fee-calculate" type="button">计算估算费用<span aria-hidden="true"> →</span></button>
+<div class="fee-estimator__result">
+<p id="fee-prompt">填妥资料后，按“计算估算费用”。</p>
+<p aria-atomic="true" aria-live="polite" id="fee-status" role="status"></p>
+</div>
+<p class="fee-estimator__note" id="fee-note">估算仅供参考，并非正式报价。花园、天台及复验另行报价。预约前会确认费用。</p>
+</div>
+</div>
 </div>
 <div class="info-box home-payment-note" id="home-payment"><strong>计费及付款安排</strong><p><strong>预约无需订金。</strong>确认报价及验房时间即可预约；验房完成并收到报告后才支付全部费用。</p><p>500 平方英尺新房：500 × HK$3.5 = <strong>HK$1,750</strong>。</p><p>400 平方英尺新房：按最低收费收取 <strong>HK$1,500</strong>。</p><p>如房屋附有花园或屋顶平台，两者会分别报价。复检需另外收费。</p></div>
 <div class="section-header home-report-heading"><h3>报告包含项目</h3><p>清楚记录问题，协助您了解跟进方向。</p></div>
