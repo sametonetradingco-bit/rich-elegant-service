@@ -15,7 +15,7 @@ const hasApprovedCases = homeCases.some(entry => entry !== null && typeof entry 
 const caseTitles = { 'zh-Hant': '客戶驗樓分享', en: 'Client inspection experiences', 'zh-Hans': '客户验房分享' };
 const attr = (raw, name) => raw.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))?.slice(1).find(value => value !== undefined);
 
-test('English homepage contains one local service H1 and seven section headings in the initial HTML', () => {
+test('English homepage contains one local service H1 and all ten primary section headings in the initial HTML', () => {
   const html = source('en', 'index');
   const copy = require('../locales/en-home-headings.json');
   const headings = level => Array.from(html.matchAll(new RegExp(`<h${level}\\b[^>]*>([\\s\\S]*?)</h${level}>`, 'gi')),
@@ -24,30 +24,35 @@ test('English homepage contains one local service H1 and seven section headings 
   const heroImage = html.match(/<h1\b[^>]*>[\s\S]*?<img\b([^>]+)>[\s\S]*?<\/h1>/i);
   assert.ok(heroImage);
   assert.match(attr(heroImage[1], 'alt'), /(?:home|property|residential).*inspection/i);
-  const headingKeys = ['住宅驗樓檢查清單', '新樓、二手樓及裝修驗收', '點解揀雅博獨立驗樓師？',
-    '驗樓流程：由預約到收報告', '驗樓收費、需時及報告：常見問題', '用 WhatsApp 預約上門驗樓'];
-  assert.equal(Object.keys(copy.h2).length, 6, 'no retired heading key remains');
+  const headingKeys = ['新樓、二手樓及裝修驗收', '住宅驗樓檢查清單', '點解揀雅博獨立驗樓師？',
+    '驗樓服務收費', '驗樓流程：由預約到收報告', '網誌／最新優惠', '常見問題', '雅博工程公司',
+    '尋求合作', '用 WhatsApp 預約上門驗樓'];
+  assert.equal(Object.keys(copy.h2).length, 10, 'only current primary heading keys remain');
   const expected = headingKeys.map(key => copy.h2[key]);
   const contracts = [
-    'Home inspection checklist',
     /(?:flat handover|new[- ]build|new (?:flat|home)).*resale.*renovation.*inspection/i,
+    'Home inspection checklist',
     'Why choose our independent home inspectors?',
+    'Home inspection fees',
     'From booking to your inspection report',
-    'Home inspection fees, timing and reports',
+    'Blog / latest offers',
+    'Frequently asked questions',
+    'About Rich Elegant Service Co.',
+    'Partner with Rich Elegant',
     'Book a home inspection on WhatsApp',
   ];
-  assert.equal(expected.length, 6);
+  assert.equal(expected.length, 10);
   contracts.forEach((value, index) => value instanceof RegExp
     ? assert.match(expected[index], value) : assert.equal(expected[index], value));
   assert.doesNotMatch(attr(heroImage[1], 'alt'), /window/i);
   const allHeadings = headings(2);
   const withCases = [...expected];
-  withCases.splice(3, 0, caseTitles.en);
-  assert.deepEqual(allHeadings, withCases, 'experience invitation H2 is fourth, with or without approved cards');
+  withCases.splice(8, 0, caseTitles.en);
+  assert.deepEqual(allHeadings, withCases, 'experience invitation H2 follows the about section');
   const originalHeadings = [...allHeadings];
-  originalHeadings.splice(3, 1);
+  originalHeadings.splice(8, 1);
   assert.deepEqual(originalHeadings, expected);
-  assert.equal(new Set(originalHeadings).size, 6);
+  assert.equal(new Set(originalHeadings).size, 10);
 });
 
 test('all three homepages show one accessible invitation, with cards only for explicitly approved JSON entries', () => {
@@ -59,14 +64,14 @@ test('all three homepages show one accessible invitation, with cards only for ex
     const labels = headings.filter(([, attrs]) => attr(attrs, 'id') === 'client-cases-title');
     assert.equal(sections.length, 1, `${code}: one useful experience invitation`);
     assert.equal(labels.length, 1, `${code}: no orphan or duplicate case title`);
-    assert.equal(headings.length, 7, `${code}: no other H2 additions`);
+    assert.equal(headings.length, 11, `${code}: ten primary H2s plus the case invitation`);
     assert.equal(attr(sections[0][1], 'aria-labelledby'), 'client-cases-title', `${code}: section is labelled`);
     const sectionHeadings = [...sections[0][2].matchAll(/<h2\b([^>]*)>([\s\S]*?)<\/h2\s*>/gi)];
     assert.equal(sectionHeadings.length, 1, `${code}: exactly one case-section H2`);
     assert.equal(attr(sectionHeadings[0][1], 'id'), 'client-cases-title');
     assert.equal(sectionHeadings[0][2].replace(/<[^>]*>/g, '').trim(), caseTitles[code]);
-    assert.equal(attr(headings[3][1], 'id'), 'client-cases-title', `${code}: extra H2 is fourth`);
-    assert.equal(headings[3][0], sectionHeadings[0][0], `${code}: fourth H2 belongs to the cases section`);
+    assert.equal(attr(headings[8][1], 'id'), 'client-cases-title', `${code}: case invitation follows the about section`);
+    assert.equal(headings[8][0], sectionHeadings[0][0], `${code}: case H2 belongs to the labelled section`);
     const cards = [...sections[0][2].matchAll(/<article\b/g)];
     assert.equal(cards.length, homeCases.filter(entry => entry?.publishApproved === true).length,
       `${code}: only approved records have cards`);
@@ -77,7 +82,7 @@ test('all three homepages show one accessible invitation, with cards only for ex
   }
 });
 
-test('English homepage links each service card and the fee answer to the right English destination', () => {
+test('English homepage links each service card and the pricing section to the right English destination', () => {
   const html = source('en','index');
   const main = html.match(/<main\b[^>]*>([\s\S]+?)<\/main>/)[1];
   const cards = main.match(/<div class="card-grid">([\s\S]+?)<\/section>/)[1];
@@ -86,8 +91,8 @@ test('English homepage links each service card and the fee answer to the right E
     assert.ok(cards.includes(`href="/en/services.html#${id}">${label}</a>`));
     assert.ok(services.includes(`id="${id}"`));
   }
-  const feeAnswer = main.match(/<summary>How are home inspection fees calculated\?<\/summary>([\s\S]*?)<\/details>/)[1];
-  assert.ok(feeAnswer.includes('href="/en/pricing.html">See home inspection fees and examples</a>'));
+  const pricing = main.match(/<section\b[^>]*id="home-pricing"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.ok(pricing.includes('href="/en/pricing.html">View full pricing details</a>'));
   const hero = main.match(/<section\b[^>]*class="[^"]*\bfb-hero\b[^"]*"[^>]*>([\s\S]*?)<\/section>/)[1];
   assert.doesNotMatch(hero, /hero-actions|Explore our (?:home|property|residential) inspection services/);
   assert.doesNotMatch(hero, /https:\/\/wa\.me\/85291843154|Book a home inspection now/);

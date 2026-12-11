@@ -179,18 +179,19 @@ document.addEventListener('DOMContentLoaded', function () {
         if (element && link) bySection.push({ element: element, link: link });
       }
       addScrollSection('.fb-hero', homeLink);
-      addScrollSection('#inspection-scope', homeLink);
-      addScrollSection('#home-services', routeLink('services.html'));
+      const servicesLink = routeLink('services.html');
+      addScrollSection('#home-services', servicesLink);
+      addScrollSection('#inspection-scope', servicesLink);
       addScrollSection('.fb-why', links.find(function (link) { return link.hash === '#why-choose-us'; }));
-      // Customer stories continue the benefits section; they are not a blog index.
-      addScrollSection('#client-cases', links.find(function (link) { return link.hash === '#why-choose-us'; }));
+      addScrollSection('#home-pricing', routeLink('pricing.html'));
       addScrollSection('#home-process', routeLink('process.html'));
-      const faqLink = routeLink('faq.html');
-      addScrollSection('#faq', faqLink);
-      const pricingLink = routeLink('pricing.html');
-      Array.from(document.querySelectorAll('#faq .home-faq-item')).forEach(function (item, index) {
-        bySection.push({ element: item, link: index === 0 && pricingLink ? pricingLink : faqLink });
-      });
+      addScrollSection('#home-articles', routeLink('articles.html'));
+      addScrollSection('#faq', routeLink('faq.html'));
+      const aboutLink = routeLink('about.html');
+      addScrollSection('#home-about', aboutLink);
+      // Customer-experience content is supplementary to the About journey.
+      addScrollSection('#client-cases', aboutLink);
+      addScrollSection('#home-partnerships', routeLink('partnerships.html'));
 
       if (bySection.length) {
         let framePending = false;

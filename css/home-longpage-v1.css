@@ -1,0 +1,158 @@
+/* Homepage long-page sections share the existing brand tokens and card system. */
+#home-services,
+#inspection-scope,
+#home-pricing,
+#home-process,
+#home-articles,
+#faq,
+#home-about,
+#client-cases,
+#home-partnerships {
+  scroll-margin-top: 104px;
+}
+
+.home-pricing .pricing-grid {
+  max-width: 1000px;
+  align-items: stretch;
+}
+
+.home-pricing .pricing-card {
+  display: flex;
+  flex-direction: column;
+  border-color: var(--border);
+  background: var(--surface, #fff);
+}
+
+.home-pricing .pricing-card .btn { margin-top: auto; }
+.home-payment-note { margin-top: 34px; }
+.home-payment-note p:last-child { margin-bottom: 0; }
+.home-pricing .home-report-heading { margin: 58px 0 28px; }
+.home-pricing .pricing-report-grid { margin-top: 0; }
+.home-pricing .section-action { margin-top: 30px; }
+
+.home-process-detail .steps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.home-process-detail .step {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 18px;
+  padding: 30px;
+  text-align: left;
+}
+
+.home-process-detail .step::before { content: none; }
+.home-process-detail .step-content h3 { color: var(--primary); }
+.home-process-detail .step-content ul { margin: 10px 0 0; padding-left: 20px; }
+.home-process-detail .step-content li { margin: 5px 0; color: var(--text-mid); line-height: 1.7; }
+.home-process-prep { margin-top: 58px; }
+.home-process-prep .section-header { margin-bottom: 28px; }
+.home-process .section-action,
+.home-faq .section-action,
+.home-about .section-action { margin-top: 32px; }
+
+.home-articles .article-filters { margin-bottom: 18px; }
+.home-articles #home-article-status {
+  min-height: 1.6em;
+  margin: 0 0 20px;
+  color: var(--text-light);
+}
+.home-articles .article-grid { margin-top: 0; }
+.home-articles .article-card { overflow: hidden; }
+.home-articles .article-language {
+  margin: -2px 0 8px;
+  color: var(--text-light);
+  font-size: 12px;
+}
+.home-articles .section-action { margin-top: 30px; }
+
+.home-faq-category {
+  margin: 30px 0 16px;
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 850;
+}
+.home-faq-category:first-child { margin-top: 0; }
+.home-faq .faq-list { max-width: 920px; margin: 0 auto; }
+.home-faq .faq-answer-inner { padding: 0 22px 18px; }
+.home-faq .faq-answer-inner p { color: var(--text-mid); line-height: 1.85; }
+
+.home-about-intro {
+  max-width: 900px;
+  margin: 0 auto 34px;
+  color: var(--text-mid);
+  font-size: 17px;
+  line-height: 1.9;
+}
+.home-about-intro h3 {
+  margin: 0 0 12px;
+  color: var(--primary);
+  font-size: 22px;
+}
+.home-about-intro p { margin: 0 0 14px; }
+.home-about-values { margin: 32px 0 54px; }
+.home-about-coverage .section-header { margin-bottom: 26px; }
+.home-about-coverage .section-header h3 {
+  color: var(--primary);
+  font-size: clamp(25px, 3vw, 34px);
+}
+
+.home-partnerships .partner-copy {
+  max-width: 900px;
+  margin: 0 auto 36px;
+  color: var(--text-mid);
+  font-size: 16.5px;
+  line-height: 1.9;
+}
+.home-partnerships .partner-copy h3,
+.home-partner-faq > h3 {
+  margin: 26px 0 10px;
+  color: var(--primary);
+  font-size: 21px;
+  font-weight: 850;
+}
+.home-partnerships .partner-copy h3:first-child { margin-top: 0; }
+.home-partner-faq { max-width: 920px; margin: 0 auto; }
+.home-partner-faq > h3 { margin-bottom: 18px; }
+.home-partner-faq .faq-answer-inner { padding: 0 22px 18px; }
+.home-partner-faq .faq-answer-inner p { color: var(--text-mid); line-height: 1.85; }
+.home-partnership-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px 22px;
+  margin-top: 34px;
+  text-align: center;
+}
+.home-partnership-action p { margin: 0; color: var(--text-mid); }
+
+@media (max-width: 760px) {
+  #home-services,
+  #inspection-scope,
+  #home-pricing,
+  #home-process,
+  #home-articles,
+  #faq,
+  #home-about,
+  #client-cases,
+  #home-partnerships { scroll-margin-top: 84px; }
+
+  .home-process-detail .steps { grid-template-columns: 1fr; gap: 16px; }
+  .home-process-detail .step { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 22px 18px; }
+  .home-process-detail .step-number { width: 44px; height: 44px; border-radius: 14px; }
+  .home-process-prep { margin-top: 42px; }
+  .home-pricing .home-report-heading { margin-top: 44px; }
+  .home-about-values { margin-bottom: 42px; }
+  .home-partnership-action { flex-direction: column; }
+}
+
+@media (max-width: 520px) {
+  .home-about-intro { font-size: 16px; }
+  .home-partnerships .partner-copy { font-size: 16px; }
+  .home-faq-category { font-size: 18px; }
+  .home-faq .faq-answer-inner,
+  .home-partner-faq .faq-answer-inner { padding-right: 18px; padding-left: 18px; }
+}

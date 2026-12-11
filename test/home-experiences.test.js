@@ -24,8 +24,8 @@ for (const edition of editions) {
     assert.equal((section.match(/<h2\b/g) || []).length, 1);
     assert.ok(section.includes(`<h2 id="client-cases-title">${edition.title}</h2>`));
     assert.match(section, /aria-labelledby="client-cases-title"/);
-    assert.ok(html.indexOf('id="why-choose-us"') < slot.index, 'after benefits');
-    assert.ok(slot.index < html.indexOf('id="home-process"'), 'before process');
+    assert.ok(html.indexOf('id="home-about"') < slot.index, 'after about');
+    assert.ok(slot.index < html.indexOf('id="home-partnerships"'), 'before partnerships');
     const links = [...section.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)];
     assert.equal(links.length, 1, 'one feedback action');
     assert.equal(links[0][2], edition.action);
@@ -44,7 +44,7 @@ for (const edition of editions) {
     assert.equal((html.match(/href="\/css\/home-cases-v1.css"/g) || []).length, 1);
     const graph = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
     assert.doesNotMatch(JSON.stringify(graph), /"(?:Review|AggregateRating|review|aggregateRating)"/, 'invitation creates no review/rating structured data');
-    assert.equal((html.match(/class="btn btn-whatsapp"/g) || []).length, 1, 'existing booking CTA count is unchanged');
+    assert.equal((html.match(/class="btn btn-whatsapp"/g) || []).length, 2, 'booking and partnership WhatsApp actions are present');
     assert.equal((html.match(/class="whatsapp-float"/g) || []).length, 1, 'existing floating contact count is unchanged');
   });
 }

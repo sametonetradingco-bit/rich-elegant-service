@@ -70,8 +70,10 @@ function scrollNavAt(prefix, pathAndHash = 'index.html') {
     requestAnimationFrame: cb => cb(), setTimeout: cb => cb() };
   const at = docTop => ({ getBoundingClientRect: () => ({ top: docTop - window.scrollY, bottom: docTop + 320 - window.scrollY }) });
   const sections = {
-    '.fb-hero': at(0), '#inspection-scope': at(600), '#home-services': at(1000),
-    '.fb-why': at(1600), '#client-cases': at(2300), '#home-process': at(3000), '#faq': at(3600)
+    '.fb-hero': at(0), '#home-services': at(1000), '#inspection-scope': at(1400),
+    '.fb-why': at(1900), '#home-pricing': at(2600), '#home-process': at(3300),
+    '#home-articles': at(4000), '#faq': at(4700), '#home-about': at(6200),
+    '#client-cases': at(6900), '#home-partnerships': at(7600)
   };
   const faqItems = [at(3810), at(4100), at(4430), at(4800)];
   const header = { classList: { add() {}, remove() {} }, getBoundingClientRect: () => ({ bottom: 76 }) };
@@ -101,13 +103,15 @@ for (const prefix of ['', '/en', '/zh-hans']) {
   test(`Homepage scroll spy follows matching sections without changing the URL in ${prefix || '/'}`, () => {
     const n = scrollNavAt(prefix); n.expect(0, 'page');
     n.scrollTo(850); n.expect(1, 'location');
-    n.scrollTo(1460); n.expect(2, 'location');
-    n.scrollTo(2200); n.expect(2, 'location');
-    n.scrollTo(2940); n.expect(4, 'location');
-    n.scrollTo(3530); n.expect(6, 'location');
-    n.scrollTo(3650); n.expect(3, 'location');
-    n.scrollTo(4000); n.expect(6, 'location');
-    n.scrollTo(6000); n.expect(6, 'location');
+    n.scrollTo(1300); n.expect(1, 'location');
+    n.scrollTo(1750); n.expect(2, 'location');
+    n.scrollTo(2450); n.expect(3, 'location');
+    n.scrollTo(3150); n.expect(4, 'location');
+    n.scrollTo(3850); n.expect(5, 'location');
+    n.scrollTo(4550); n.expect(6, 'location');
+    n.scrollTo(6010); n.expect(7, 'location');
+    n.scrollTo(6710); n.expect(7, 'location');
+    n.scrollTo(7410); n.expect(8, 'location');
     assert.equal(n.location.hash, '');
   });
   test(`Homepage scroll spy does not replace page-based selection on other routes in ${prefix || '/'}`, () => {
