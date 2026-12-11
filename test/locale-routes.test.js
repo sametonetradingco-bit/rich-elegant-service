@@ -58,7 +58,7 @@ function assertBenefitsNavigation(body, prefix, route) {
   assert.ok(nav, `${route}: main navigation is present`);
   const anchors = [...nav[2].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)];
   const label = { '': '服務優勢', '/en': 'Why choose us', '/zh-hans': '服务优势' }[prefix];
-  const matches = anchors.filter(([, , text]) => text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() === label);
+  const matches = anchors.filter(([, , text]) => text.replace(/<span\b[^>]*class=["'][^"']*\bnew-badge\b[^"']*["'][^>]*>GOOD<\/span>/gi, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() === label);
   assert.equal(matches.length, 1, `${route}: exactly one localized benefits link`);
   assert.equal(anchors.indexOf(matches[0]), 2, `${route}: benefits immediately follows Services`);
   const current = new URL(route, base);

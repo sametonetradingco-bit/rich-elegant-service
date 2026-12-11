@@ -102,7 +102,7 @@ for (const edition of editions) for (const page of pages) {
       destination(edition, 'partnerships'),
       destination(edition, 'about') + '#contact',
     ], 'all ten navigation destinations preserve the existing order, with partnerships between About and booking');
-    const benefits = one(links.filter(link => normalizedText(link) === benefitsLabels[edition.code]), 'one localized benefits link');
+    const benefits = one(links.filter(link => normalizedText(link).replace(/\s*GOOD$/, '') === benefitsLabels[edition.code]), 'one localized benefits link');
     assert.equal(links.indexOf(benefits), 2, 'benefits is immediately after Services');
     assert.equal(urls[2].origin, current.origin, 'benefits stays on this site');
     assert.equal(urls[2].search, '', 'benefits has no stray query parameters');
