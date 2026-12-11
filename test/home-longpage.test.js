@@ -30,6 +30,15 @@ test('Homepage content follows the requested long-page order in all three langua
   }
 });
 
+test('Homepage blog/offers section uses the existing warm ivory background in all locales', () => {
+  const css = fs.readFileSync(path.join(root, 'css/fieldbook-v1.css'), 'utf8');
+  assert.match(css, /body > main:not\(\.admin-main\) > #home-articles\s*\{\s*background-color:\s*var\(--fb-bone\);\s*\}/);
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    assert.match(html, /id="home-articles"/, `${page} keeps the tinted blog/offers section hook`);
+  }
+});
+
 test('Homepage keeps every published FAQ topic and separates it from partnership FAQs', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const faqStart = html.indexOf('id="faq"');

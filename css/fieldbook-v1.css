@@ -105,33 +105,7 @@ body > main:not(.admin-main):has(> .page-banner) > .fee-estimator { background-c
 }
 .main-nav .nav-cta:hover { background: #245347 !important; color: #fff !important; transform: none; }
 .main-nav .nav-cta::after { content: none; }
-.new-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-inline-start: 5px;
-  padding: 3px 6px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: .08em;
-  vertical-align: middle;
-  white-space: nowrap;
-  animation: none;
-  transition: background-color .18s ease, border-color .18s ease;
-}
-.new-badge::before {
-  content: '';
-  width: 4px;
-  height: 4px;
-  flex: 0 0 4px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.new-badge--good { background: #e5f0eb; border-color: #bdd5c8; color: #245347; }
-.new-badge--new { background: #fff0e2; border-color: #e6c5a8; color: #87461f; }
+.new-badge { background: #eee3cf; color: #805030; border-radius: 2px; animation: none; letter-spacing: .04em; }
 .menu-toggle { border: 1px solid #bdc7b9; border-radius: 3px; justify-content: center; align-items: center; }
 .menu-toggle span { background: #173c35; border-radius: 0; }
 .language-picker { color: #173c35; }
@@ -300,6 +274,7 @@ body > main:not(.admin-main) #new .card-grid { grid-template-columns: repeat(3,m
 
 /* Homepage lower sections get explicit hooks from the parent. */
 body > main:not(.admin-main) > :is(.fb-services, .fb-process) { background-color: var(--fb-bone); }
+body > main:not(.admin-main) > #home-articles { background-color: var(--fb-bone); }
 body > main:not(.admin-main) .fb-services .card-grid { counter-reset: fb-service; gap: 0; border-block: 1px solid #bdc7b9; }
 body > main:not(.admin-main) .fb-services .card { counter-increment: fb-service; padding: 30px; border: none; border-right: 1px solid #bdc7b9; border-radius: 0; background: var(--fb-bone); }
 body > main:not(.admin-main) .fb-services .card:last-child { border-right: 0; }
@@ -521,8 +496,6 @@ body:has(> .language-utility) > main > a { color: #173c35; text-underline-offset
   .header-inner .brand-mark { width: 32px; height: 31px; flex-basis: 32px; }
   .language-picker > summary { padding-inline: 6px; font-size: 11px; gap: 4px; }
   .language-picker .language-globe { display: none; }
-  .new-badge { margin-inline-start: 4px; padding: 2px 5px; font-size: 8px; }
-  .new-badge::before { width: 3px; height: 3px; flex-basis: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

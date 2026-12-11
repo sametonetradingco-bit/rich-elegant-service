@@ -10,7 +10,7 @@ function attributes(raw) {
   return Object.fromEntries([...raw.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/g)].map(match => [match[1].toLowerCase(), match[3]]));
 }
 
-test('GOOD and NEW use the matching color-coded badge styles in all three locales', () => {
+test('GOOD and NEW stay beside the localized navigation labels in all three locales', () => {
   for (const locale of locales) for (const page of pages) {
     const file = path.join(root, locale, page);
     const html = fs.readFileSync(file, 'utf8');
@@ -31,12 +31,11 @@ test('GOOD and NEW use the matching color-coded badge styles in all three locale
   }
 });
 
-test('The old benefits pulse styling is gone and the shared badge palette is accessible and static', () => {
+test('GOOD and NEW use the earlier compact warm badge style without dots or color variants', () => {
   const css = fs.readFileSync(path.join(root, 'css/fieldbook-v1.css'), 'utf8');
   assert.doesNotMatch(css, /benefits-link-pulse|\.main-nav\s+a\[href\$=["']#why-choose-us["']\]/i);
-  assert.match(css, /\.new-badge\s*\{[^}]*animation:\s*none\s*;/i);
-  assert.match(css, /\.new-badge--good\s*\{[^}]*background:\s*#e5f0eb;[^}]*border-color:\s*#bdd5c8;[^}]*color:\s*#245347;/i);
-  assert.match(css, /\.new-badge--new\s*\{[^}]*background:\s*#fff0e2;[^}]*border-color:\s*#e6c5a8;[^}]*color:\s*#87461f;/i);
+  assert.match(css, /\.new-badge\s*\{\s*background:\s*#eee3cf;\s*color:\s*#805030;\s*border-radius:\s*2px;\s*animation:\s*none;\s*letter-spacing:\s*\.04em;\s*\}/i);
+  assert.doesNotMatch(css, /\.new-badge::before|\.new-badge--good\s*\{|\.new-badge--new\s*\{/i);
 });
 
 test('Pricing cards have no one-sided featured top rule and report cards use a tinted surface in all locales', () => {

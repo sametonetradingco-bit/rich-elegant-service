@@ -72,7 +72,7 @@ def switch(stem, lang):
 
 def decorate(raw, stem, lang):
     # Marked fragments allow builds to update the existing root pages without reformatting them.
-    design = '<link rel="stylesheet" href="/css/fieldbook-v1.css?v=20261211-ui-polish" />\n'
+    design = '<link rel="stylesheet" href="/css/fieldbook-v1.css?v=20261211-badges-blog-bg" />\n'
     if stem == 'index':
         design += '<link rel="stylesheet" href="/css/fieldbook-home-v1.css" />\n'
         design += '<link rel="stylesheet" href="/css/inspection-comparison-v1.css" />\n'

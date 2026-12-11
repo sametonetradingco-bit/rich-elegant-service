@@ -11,7 +11,7 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
       const html = file(prefix + page + '.html');
       const fieldbookCss = html.match(/href="\/css\/fieldbook-v1\.css(?:\?[^\"]*)?"/g) || [];
       assert.equal(fieldbookCss.length,1);
-      assert.match(fieldbookCss[0], /fieldbook-v1\.css\?v=20261211-ui-polish/);
+      assert.match(fieldbookCss[0], /fieldbook-v1\.css\?v=20261211-badges-blog-bg/);
       assert.ok(html.indexOf('href="/css/brand-system-v1.css"') < html.indexOf(fieldbookCss[0]));
       assert.equal(html.includes('href="/css/fieldbook-home-v1.css"'),page==='index');
       assert.equal(html.includes('src="/js/fee-estimator-v1.js"'),page==='pricing');
