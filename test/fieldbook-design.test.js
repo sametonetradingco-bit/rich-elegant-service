@@ -11,7 +11,7 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
       const html = file(prefix + page + '.html');
       const fieldbookCss = html.match(/href="\/css\/fieldbook-v1\.css(?:\?[^\"]*)?"/g) || [];
       assert.equal(fieldbookCss.length,1);
-      assert.match(fieldbookCss[0], /fieldbook-v1\.css\?v=20261211-about-fixes/);
+      assert.match(fieldbookCss[0], /fieldbook-v1\.css\?v=20261212-brand-wordmark/);
       assert.ok(html.indexOf('href="/css/brand-system-v1.css"') < html.indexOf(fieldbookCss[0]));
       assert.equal(html.includes('href="/css/fieldbook-home-v1.css"'),page==='index');
       assert.equal(html.includes('href="/css/fee-estimator-v1.css"'),page==='pricing'||page==='index');
@@ -63,4 +63,14 @@ test('inspection-only artwork retains the full-width, uncropped banner layout', 
   assert.match(heading[1], /width:\s*100%/);
   assert.match(heading[1], /max-width:\s*none/);
   assert.match(css, /\.fb-banner-heading img\s*\{[^}]*max-width:\s*none[^}]*height:\s*auto[^}]*aspect-ratio:\s*16\s*\/\s*9[^}]*object-fit:\s*contain/);
+});
+
+test('header wordmark is slightly larger at desktop and responsive breakpoints', () => {
+  const css = file('css/fieldbook-v1.css');
+  assert.match(css, /html \.header-inner \.logo-text \.zh\s*\{[^}]*font-size:\s*18px/);
+  assert.match(css, /html \.header-inner \.logo-text \.en\s*\{[^}]*font-size:\s*10px/);
+  assert.match(css, /@media \(max-width: 768px\)\s*\{[\s\S]*?html \.header-inner \.logo-text \.zh\s*\{[^}]*font-size:\s*16px/);
+  assert.match(css, /@media \(max-width: 768px\)\s*\{[\s\S]*?html \.header-inner \.logo-text \.en\s*\{[^}]*font-size:\s*8px/);
+  assert.match(css, /@media \(max-width: 374px\)\s*\{[\s\S]*?html \.header-inner \.logo-text \.zh\s*\{[^}]*font-size:\s*14px/);
+  assert.match(css, /@media \(max-width: 374px\)\s*\{[\s\S]*?html \.header-inner \.logo-text \.en\s*\{[^}]*font-size:\s*7px/);
 });

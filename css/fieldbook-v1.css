@@ -68,14 +68,14 @@ body > main:not(.admin-main):has(> .page-banner) > .fee-estimator { background-c
   box-shadow: none;
 }
 .site-header.scrolled { box-shadow: 0 2px 0 rgba(23,60,53,.05); }
-.header-inner { max-width: 1440px; padding-inline: 40px; }
-.header-inner > .logo { gap: 11px; }
-.header-inner .logo-text .zh { color: #173c35; font-weight: 800; letter-spacing: .035em; }
-.header-inner .logo-text .en { color: #526258; font-size: 9px; letter-spacing: .075em; }
-.main-nav { gap: 4px; }
-.main-nav a {
-  position: relative;
-  border-radius: 0;
+  .header-inner { max-width: 1440px; padding-inline: 40px; }
+  .header-inner > .logo { gap: 11px; }
+  html .header-inner .logo-text .zh { color: #173c35; font-size: 18px; font-weight: 800; letter-spacing: .035em; }
+  html .header-inner .logo-text .en { color: #526258; font-size: 10px; letter-spacing: .075em; }
+  .main-nav { gap: 4px; }
+  .main-nav a {
+    position: relative;
+    border-radius: 0;
   background: transparent;
   color: #45574f;
   font-size: 14px;
@@ -451,8 +451,8 @@ body:has(> .language-utility) > main > a { color: #173c35; text-underline-offset
   .container, .header-inner { padding-inline: 20px; }
   .header-inner { column-gap: 8px; }
   .header-inner > .logo { gap: 8px; }
-  .header-inner .logo-text .zh { font-size: 15px; letter-spacing: 0; }
-  .header-inner .logo-text .en { font-size: 7.5px; letter-spacing: .015em; }
+  html .header-inner .logo-text .zh { font-size: 16px; letter-spacing: 0; }
+  html .header-inner .logo-text .en { font-size: 8px; letter-spacing: .015em; }
   body > main:not(.admin-main) .page-banner { padding-top: calc(var(--masthead-height) + 45px); padding-bottom: 40px; }
   body > main:not(.admin-main) .page-banner h1 { font-size: 34px; margin-bottom: 17px; }
   html[lang='en'] body > main:not(.admin-main) .page-banner h1 { font-size: 38px; }
@@ -502,8 +502,8 @@ body:has(> .language-utility) > main > a { color: #173c35; text-underline-offset
 }
 @media (max-width: 374px) {
   .header-inner { padding-inline: 12px; column-gap: 6px; }
-  .header-inner .logo-text .zh { font-size: 13px; }
-  .header-inner .logo-text .en { font-size: 6.5px; white-space: normal; }
+  html .header-inner .logo-text .zh { font-size: 14px; }
+  html .header-inner .logo-text .en { font-size: 7px; white-space: normal; }
   .header-inner .brand-mark { width: 32px; height: 31px; flex-basis: 32px; }
   .language-picker > summary { padding-inline: 6px; font-size: 11px; gap: 4px; }
   .language-picker .language-globe { display: none; }
