@@ -63,7 +63,7 @@ test('Homepage CSS cache keys stay synchronized across all three language editio
   for (const page of pages) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     assert.equal((html.match(/href="\/css\/home-longpage-v1\.css\?v=20261212-partnership-align"/g) || []).length, 1, `${page} loads the updated homepage stylesheet exactly once`);
-    assert.equal((html.match(/href="\/css\/fieldbook-v1\.css\?v=20261212-brand-wordmark"/g) || []).length, 1, `${page} loads the updated About card stylesheet exactly once`);
+    assert.equal((html.match(/href="\/css\/fieldbook-v1\.css\?v=20261212-limited-offer"/g) || []).length, 1, `${page} loads the updated About card stylesheet exactly once`);
     assert.equal((html.match(/href="\/css\/inspection-comparison-v1\.css\?v=20261211-about-fixes"/g) || []).length, 1, `${page} loads the updated comparison stylesheet exactly once`);
   }
 });
@@ -100,7 +100,7 @@ test('Homepage provides the shared fee estimator in all three language editions'
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     assert.match(html, /id="fee-estimator"/, `${page} has the estimator component`);
     assert.match(html, /href="\/css\/fee-estimator-v1\.css"/, `${page} loads estimator styles`);
-    assert.match(html, /src="\/js\/fee-estimator-v1\.js"/, `${page} loads estimator logic`);
+    assert.match(html, /src="\/js\/fee-estimator-v1\.js\?v=20261212-limited-offer"/, `${page} loads estimator logic`);
   }
 });
 
@@ -129,7 +129,10 @@ test('Homepage provides the two published fee rates and preserves the photo-repo
   const pricing = html.slice(pricingStart, processStart);
   assert.match(pricing, /class="price">3\.5/);
   assert.match(pricing, /class="price">4\.0/);
-  assert.match(pricing, /最低消費 \$1,500/);
+  assert.equal((pricing.match(/pricing-badge--limited/g) || []).length, 2);
+  assert.match(pricing, /原價 \$3\.8\/呎 · 原價最低消費 \$1,800/);
+  assert.match(pricing, /原價 \$4\.5\/呎 · 原價最低消費 \$1,800/);
+  assert.match(pricing, /優惠最低消費 \$1,500/);
   assert.match(html, /2 個工作天內交付詳細圖文報告/);
   assert.match(html, /<h3>交付報告<\/h3>/);
 });

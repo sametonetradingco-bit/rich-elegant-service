@@ -311,6 +311,11 @@ body > main:not(.admin-main) .pricing-card h3 { color: #173c35; font-size: 24px;
 body > main:not(.admin-main) .pricing-card .pricing-amount .price { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 76px; color: #173c35; letter-spacing: -.045em; }
 .pricing-amount .currency { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; color: #173c35; }
 body > main:not(.admin-main) :is(.pricing-min, .pricing-amount .unit) { color: #45574f; }
+body > main:not(.admin-main) .pricing-card .pricing-badge--limited { display: inline-flex; align-self: flex-start; width: fit-content; padding: 5px 9px; margin-bottom: 13px; border: 1px solid #d7c39d; border-radius: 2px; background: #ece4d3; color: #725310; font-size: 11px; font-weight: 700; letter-spacing: .04em; line-height: 1.4; }
+body > main:not(.admin-main) .pricing-card h3 { margin-bottom: 10px; }
+body > main:not(.admin-main) .pricing-original { margin: 0 0 8px; color: #77827a; font-size: 13px; line-height: 1.5; }
+body > main:not(.admin-main) .pricing-original del { text-decoration-color: #9aa39d; text-decoration-thickness: 1px; }
+body > main:not(.admin-main) .pricing-min--limited { color: #7e492f; font-weight: 700; }
 body > main:not(.admin-main) .pricing-features { padding-top: 23px; margin-top: 8px; border-top: 1px solid #bdc7b9; flex: 1; }
 body > main:not(.admin-main) .pricing-features li { font-size: 15px; color: #45574f; }
 body > main:not(.admin-main) .pricing-report-grid > .card { border: 1px solid #d4d9cc; background: #ebece2; padding: 24px; }

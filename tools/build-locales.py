@@ -55,12 +55,12 @@ def switch(stem, lang):
 
 def decorate(raw, stem, lang):
     # Marked fragments allow builds to update the existing root pages without reformatting them.
-    design = '<link rel="stylesheet" href="/css/fieldbook-v1.css?v=20261212-brand-wordmark" />\n'
+    design = '<link rel="stylesheet" href="/css/fieldbook-v1.css?v=20261212-limited-offer" />\n'
     if stem == 'index':
         design += '<link rel="stylesheet" href="/css/fieldbook-home-v1.css" />\n'
         design += '<link rel="stylesheet" href="/css/inspection-comparison-v1.css?v=20261211-about-fixes" />\n'
     if stem in ('index', 'pricing'):
-        design += '<link rel="stylesheet" href="/css/fee-estimator-v1.css" />\n<script defer src="/js/fee-estimator-v1.js"></script>\n'
+        design += '<link rel="stylesheet" href="/css/fee-estimator-v1.css" />\n<script defer src="/js/fee-estimator-v1.js?v=20261212-limited-offer"></script>\n'
     head = ('<!-- LANG-HEAD:BEGIN -->\n' + linkset(stem) + f'    <link rel="stylesheet" href="{CSS}" />\n'
             + BRAND_STYLE + design + '    <script defer src="/js/language-picker-v1.js"></script>\n<!-- LANG-HEAD:END -->\n')
     raw = raw.replace('</head>', head + '</head>',1)

@@ -151,10 +151,15 @@ test('all public templates have reciprocal, page-specific language choices; the 
   }
 });
 
-test('localized fees retain currency, minimum and floor-area basis', () => {
+test('localized pricing pages show limited-time and regular rates and minimum fees', () => {
   for (const code of ['en','zh-Hans']) {
     const html = source(code,'pricing');
-    for (const expected of ['HK$3.5','HK$4','HK$1,500','HK$1,750']) assert.ok(html.includes(expected),code+' '+expected);
+    for (const expected of ['HK$3.5','HK$4.0','HK$3.8','HK$4.5','HK$1,500','HK$1,800','1,750']) {
+      assert.ok(html.includes(expected), `${code} missing ${expected}`);
+    }
+    assert.equal((html.match(/pricing-badge--limited/g) || []).length, 2, `${code} marks both services as limited-time offers`);
+    assert.equal((html.match(/pricing-original/g) || []).length, 2, `${code} lists both regular-price rows`);
+    assert.match(html, code==='en' ? /Limited-time offer/i : /限时优惠/);
     assert.match(html, code==='en' ? /saleable/i : /实用面积/);
     assert.match(html, code==='en' ? /no deposit/i : /无需订金/);
   }

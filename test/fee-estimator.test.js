@@ -54,6 +54,8 @@ test('runtime output and validation are localized in all three editions', () => 
     assert.equal(formatted.label, label);
     assert.equal(formatted.amount, 'HK$1,500');
     assert.match(formatted.detail, floor);
+    assert.match(formatted.detail, lang === 'en' ? /limited-time offer/i : /限時優惠|限时优惠/);
+    assert.match(formatted.detail, lang === 'en' ? /regular minimum HK\$1,800/ : /原價最低收費 HK\$1,800|原价最低收费 HK\$1,800/);
     for (const error of ['service', 'empty', 'area']) assert.ok(formatResult({ ok: false, error }, lang).error);
   }
   assert.match(formatResult(calculateFee('new', '500.01'), 'en').amount, /1,750\.04/);

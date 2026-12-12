@@ -19,7 +19,7 @@
       empty: '請輸入單位的實用面積。',
       area: '請輸入大於 0 的有效實用面積（平方呎）。',
       label: '預計驗樓費用',
-      minimum: '按最低收費 HK$1,500 計算。',
+      minimum: '按限時優惠最低收費 HK$1,500 計算（原價最低收費 HK$1,800）。',
       formula: (area, rate, base) => `${area} 平方呎 × HK$${rate} = HK$${base}。`,
       rounded: '估算金額四捨五入至港幣小數點後兩位。'
     },
@@ -28,7 +28,7 @@
       empty: '请输入单位的实用面积。',
       area: '请输入大于 0 的有效实用面积（平方呎）。',
       label: '预计验楼费用',
-      minimum: '按最低收费 HK$1,500 计算。',
+      minimum: '按限时优惠最低收费 HK$1,500 计算（原价最低收费 HK$1,800）。',
       formula: (area, rate, base) => `${area} 平方呎 × HK$${rate} = HK$${base}。`,
       rounded: '估算金额四舍五入至港币小数点后两位。'
     },
@@ -37,7 +37,7 @@
       empty: 'Enter the property’s saleable area.',
       area: 'Enter a valid saleable area greater than 0 in square feet.',
       label: 'Estimated inspection fee',
-      minimum: 'The HK$1,500 minimum fee applies.',
+      minimum: 'Limited-time offer minimum fee of HK$1,500 applied (regular minimum HK$1,800).',
       formula: (area, rate, base) => `${area} sq ft × HK$${rate} = HK$${base}.`,
       rounded: 'Estimates are rounded to the nearest Hong Kong cent.'
     }

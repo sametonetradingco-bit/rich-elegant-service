@@ -11,11 +11,11 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
       const html = file(prefix + page + '.html');
       const fieldbookCss = html.match(/href="\/css\/fieldbook-v1\.css(?:\?[^\"]*)?"/g) || [];
       assert.equal(fieldbookCss.length,1);
-      assert.match(fieldbookCss[0], /fieldbook-v1\.css\?v=20261212-brand-wordmark/);
+      assert.match(fieldbookCss[0], /fieldbook-v1\.css\?v=20261212-limited-offer/);
       assert.ok(html.indexOf('href="/css/brand-system-v1.css"') < html.indexOf(fieldbookCss[0]));
       assert.equal(html.includes('href="/css/fieldbook-home-v1.css"'),page==='index');
       assert.equal(html.includes('href="/css/fee-estimator-v1.css"'),page==='pricing'||page==='index');
-      assert.equal(html.includes('src="/js/fee-estimator-v1.js"'),page==='pricing'||page==='index');
+      assert.equal(html.includes('src="/js/fee-estimator-v1.js?v=20261212-limited-offer"'),page==='pricing'||page==='index');
     }
   });
   test(`${prefix || 'Traditional'} has a single supplied cover image, clear terms and an accessible inspection scope`, () => {
