@@ -101,7 +101,7 @@
 
 .home-partnerships .partner-copy {
   max-width: 900px;
-  margin: 0 auto 36px;
+  margin: 0 0 36px;
   color: var(--text-mid);
   font-size: 16.5px;
   line-height: 1.9;
@@ -120,12 +120,12 @@
 .home-partner-faq .faq-answer-inner p { color: var(--text-mid); line-height: 1.85; }
 .home-partnership-action {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-start;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 16px 22px;
   margin-top: 34px;
-  text-align: center;
+  text-align: left;
 }
 .home-partnership-action p { margin: 0; color: var(--text-mid); }
 
@@ -145,7 +145,8 @@
   .home-process-prep { margin-top: 42px; }
   .home-pricing .home-report-heading { margin-top: 44px; }
   .home-about-values { margin-bottom: 42px; }
-  .home-partnership-action { flex-direction: column; }
+  .home-partnership-action { flex-direction: column; align-items: flex-start; }
+  .home-partnership-action > p { width: 100%; }
 }
 
 @media (max-width: 520px) {
