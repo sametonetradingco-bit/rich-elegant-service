@@ -64,7 +64,7 @@ test('Homepage CSS cache keys stay synchronized across all three language editio
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     assert.equal((html.match(/href="\/css\/home-longpage-v1\.css\?v=20261214-partnership-faq-left"/g) || []).length, 1, `${page} loads the updated homepage stylesheet exactly once`);
     assert.equal((html.match(/href="\/css\/fieldbook-v1\.css\?v=20261214-footer-spacing-price-bold"/g) || []).length, 1, `${page} loads the updated shared stylesheet exactly once`);
-    assert.equal((html.match(/href="\/css\/inspection-comparison-v1\.css\?v=20261214-thumbs-up"/g) || []).length, 1, `${page} loads the updated comparison stylesheet exactly once`);
+    assert.equal((html.match(/href="\/css\/inspection-comparison-v1\.css\?v=20261214-thumbs-up-right"/g) || []).length, 1, `${page} loads the updated comparison stylesheet exactly once`);
   }
 });
 

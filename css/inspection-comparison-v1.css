@@ -128,7 +128,7 @@ body > main:not(.admin-main) .fb-why > .container > :is(.section-header, .inspec
 
 .fb-why .inspection-comparison .compare-thumbs-up {
   display: inline-block;
-  margin-inline-end: 0.35em;
+  margin-inline-start: 0.35em;
   font-size: 1.05em;
   line-height: 1;
   vertical-align: -0.08em;

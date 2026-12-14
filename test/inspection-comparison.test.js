@@ -28,6 +28,10 @@ for (const [dir, topics] of Object.entries(labels)) {
       const mobileLabels = cells.map(([, , content]) => content.match(/<span\b[^>]*class="compare-mobile-label"[^>]*>([^<]+)<\/span>/)?.[1]);
       assert.deepEqual(mobileLabels, titles.slice(1));
       assert.match(cells[0][2], /<span\b(?=[^>]*class="compare-thumbs-up")(?=[^>]*aria-hidden="true")[^>]*>👍<\/span>/);
+      const mobileLabelEnd = cells[0][2].indexOf('</span>');
+      const thumbIndex = cells[0][2].indexOf('👍');
+      assert.ok(thumbIndex > mobileLabelEnd + '</span>'.length, 'thumb icon follows the mobile label and offer copy');
+      assert.ok(cells[0][2].slice(mobileLabelEnd + '</span>'.length, thumbIndex).replace(/<[^>]*>/g, '').trim().length > 2, 'offer copy appears before the thumb icon');
       assert.doesNotMatch(cells[1][2], /compare-thumbs-up/);
       const visibleText = content => content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
       assert.doesNotMatch(visibleText(cells[1][2]), /[?？]/u);
@@ -39,7 +43,7 @@ for (const [dir, topics] of Object.entries(labels)) {
     assert.doesNotMatch(table, /<blockquote/);
     const prices = { '': '收費混亂，坐地起價。', 'zh-hans/': '收费混乱，坐地起价。', 'en/': 'Unclear fees and on-the-spot price increases.' };
     assert.ok(rows[4][2].includes(prices[dir]), 'right column includes the owner-supplied pricing comparison');
-    assert.match(html, /href="\/css\/inspection-comparison-v1\.css\?v=20261214-thumbs-up"/);
+    assert.match(html, /href="\/css\/inspection-comparison-v1\.css\?v=20261214-thumbs-up-right"/);
     const css = read('css/inspection-comparison-v1.css');
     const rowHeaderRule = css.match(/\.fb-why \.inspection-comparison \.inspect-compare-table tbody th\[scope="row"\]\s*\{([^}]*)\}/);
     assert.ok(rowHeaderRule, 'comparison row headers have a dedicated style rule');
@@ -47,7 +51,7 @@ for (const [dir, topics] of Object.entries(labels)) {
     assert.match(rowHeaderRule[1], /vertical-align:\s*middle\s*;/, 'comparison row headers are vertically centered');
     const thumbRule = css.match(/\.fb-why \.inspection-comparison \.compare-thumbs-up\s*\{([^}]*)\}/);
     assert.ok(thumbRule, 'thumb icons have a dedicated comparison-table style rule');
-    assert.match(thumbRule[1], /margin-inline-end:\s*0\.35em\s*;/, 'thumb icons have readable spacing before the offer copy');
+    assert.match(thumbRule[1], /margin-inline-start:\s*0\.35em\s*;/, 'thumb icons have readable spacing after the offer copy');
     assert.doesNotMatch(read(dir+'services.html'), /inspection-comparison-v1\.css/);
   });
 }

@@ -58,7 +58,7 @@ def decorate(raw, stem, lang):
     design = '<link rel="stylesheet" href="/css/fieldbook-v1.css?v=20261214-footer-spacing-price-bold" />\n'
     if stem == 'index':
         design += '<link rel="stylesheet" href="/css/fieldbook-home-v1.css" />\n'
-        design += '<link rel="stylesheet" href="/css/inspection-comparison-v1.css?v=20261214-thumbs-up" />\n'
+        design += '<link rel="stylesheet" href="/css/inspection-comparison-v1.css?v=20261214-thumbs-up-right" />\n'
     if stem in ('index', 'pricing'):
         design += '<link rel="stylesheet" href="/css/fee-estimator-v1.css" />\n<script defer src="/js/fee-estimator-v1.js?v=20261212-limited-offer"></script>\n'
     head = ('<!-- LANG-HEAD:BEGIN -->\n' + linkset(stem) + f'    <link rel="stylesheet" href="{CSS}" />\n'
