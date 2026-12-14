@@ -576,8 +576,17 @@
         var cover = estate.photos[0] ? imageHtml(estate.photos[0].image, estate.estateName) : '🏘️';
         var status = estate.status === 'published' ? '<span class="badge badge-success">已公開 ' + estate.publishedPhotoCount + ' 張</span>' : '<span class="badge badge-warning">草稿</span>';
         var oldLabel = estate.hasLegacy ? ' · 包含舊個案相片' : '';
-        return '<article class="estate-card"><div class="thumb-sm">' + cover + '</div><div class="estate-card-info"><h3>' + esc(estate.estateName) + '</h3><p>' + status + '　' + estate.photoCount + ' 張相片' + esc(oldLabel) + '</p></div><div class="estate-card-actions"><button class="btn btn-edit btn-sm" onclick="openEstateAlbum(\'' + jsString(estate.id) + '\')">管理相片</button></div></article>';
+        return '<article class="estate-card"><div class="thumb-sm">' + cover + '</div><div class="estate-card-info"><h3>' + esc(estate.estateName) + '</h3><p>' + status + '　' + estate.photoCount + ' 張相片' + esc(oldLabel) + '</p></div><div class="estate-card-actions"><button class="btn btn-outline btn-sm" onclick="editEstate(\'' + jsString(estate.id) + '\')">修改屋苑</button><button class="btn btn-edit btn-sm" onclick="openEstateAlbum(\'' + jsString(estate.id) + '\')">管理相片</button></div></article>';
       }).join('');
+    }
+
+    function editEstate(id) {
+      openEstateAlbum(id);
+      var input = document.getElementById('estateName');
+      if (input) {
+        input.focus();
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
 
     function openEstateAlbum(id) {
@@ -592,21 +601,22 @@
       var estate = estates.find(function (item) { return item.id === selectedEstateId; });
       if (!detail || !estate) return;
       detail.classList.remove('hidden');
-      var isLegacy = estate.id.indexOf('legacy:') === 0;
       var statusText = estate.status === 'published' ? '已公開' : '草稿';
-      var note = estate.hasLegacy ? '<p class="estate-legacy-note">相簿包含舊有個案相片；舊相片的公開狀態維持原設定。</p>' : '';
+      var note = estate.hasLegacy ? '<p class="estate-legacy-note">相簿包含舊格式檢驗個案；修改屋苑名稱或公開狀態會同步套用至相關舊案例。</p>' : '';
       var photos = estate.photos.map(function (photo) {
         var deleteButton = photo.legacy ? '' : '<button class="estate-photo-delete" aria-label="刪除相片" onclick="deleteEstatePhoto(\'' + jsString(estate.id) + '\',\'' + jsString(photo.id) + '\')">×</button>';
         return '<div class="estate-photo-card">' + imageHtml(photo.image, estate.estateName + ' 驗樓相片') + deleteButton + '<div class="estate-photo-meta">' + (photo.published ? '已公開' : '草稿') + (photo.date ? ' · ' + esc(photo.date) : '') + (photo.legacy ? ' · 舊個案' : '') + '</div></div>';
       }).join('');
-      var statusButton = isLegacy ? '<p class="estate-detail-hint">新增相片會沿用此屋苑現有公開狀態；如需更改新相簿狀態，請先新增相片。</p>' : '<button class="btn btn-sm ' + (estate.status === 'published' ? 'btn-outline' : 'btn-dark') + '" style="' + (estate.status === 'published' ? 'border-color:#e2e8f0;color:#6b7c93;' : '') + '" onclick="toggleEstateStatus()">' + (estate.status === 'published' ? '暫停公開相簿' : '發佈相簿') + '</button>';
-      var descriptionEditor = isLegacy ? '<div class="form-group"><label for="estateDescription">相簿描述（選填）</label><textarea id="estateDescription" maxlength="2000" style="min-height:90px;" readonly>' + esc(estate.description || '') + '</textarea><p class="estate-detail-hint">舊個案描述保留原有記錄；新增相片後可在屋苑相簿中編輯描述。</p></div>' : '<div class="form-group"><label for="estateDescription">相簿描述（選填）</label><textarea id="estateDescription" maxlength="2000" style="min-height:90px;" placeholder="可簡單描述相片或檢驗內容">' + esc(estate.description || '') + '</textarea></div>';
+      var estateNameEditor = '<div class="form-group"><label for="estateName">屋苑名稱 *</label><input type="text" id="estateName" maxlength="120" placeholder="例如：大埔上然（Le Mont）"></div>';
+      var descriptionEditor = '<div class="form-group"><label for="estateDescription">相簿描述（選填）</label><textarea id="estateDescription" maxlength="2000" style="min-height:90px;" placeholder="可簡單描述相片或檢驗內容">' + esc(estate.description || '') + '</textarea></div>';
+      var statusEditor = '<div class="form-group"><label for="estateStatus">相簿狀態</label><select id="estateStatus"><option value="draft"' + (estate.status === 'published' ? '' : ' selected') + '>草稿</option><option value="published"' + (estate.status === 'published' ? ' selected' : '') + '>已公開</option></select><small class="estate-status-note">可自由切換草稿或已公開；沒有相片的相簿不會顯示在網站。</small></div>';
       detail.innerHTML = '<div class="estate-detail-panel"><div class="estate-detail-heading"><div><h3>' + esc(estate.estateName) + '</h3><p>' + statusText + ' · ' + estate.photoCount + ' 張相片</p>' + note + '</div><button class="btn btn-outline btn-sm" style="border-color:#e2e8f0;color:#6b7c93;" onclick="closeEstateAlbum()">返回屋苑列表</button></div>' +
-        descriptionEditor + '<div class="estate-detail-actions">' + (isLegacy ? '' : '<button class="btn btn-edit btn-sm" onclick="saveEstateDescription()">儲存描述</button>') + statusButton + '</div>' +
+        estateNameEditor + descriptionEditor + statusEditor + '<div class="estate-detail-actions"><button class="btn btn-edit btn-sm" onclick="saveEstateDetails()">儲存屋苑修改</button></div>' +
         '<div class="privacy-warning">私隱提示：上載相片會存放於公開網址，即使屋苑相簿仍是草稿，持有網址的人亦可能查看。只上載已獲授權公開的相片；請先遮蓋人臉、門牌、文件及個人資料，並移除 GPS／EXIF 等位置資料。</div>' +
         '<div class="image-upload-area" id="estatePhotoDropZone" onclick="document.getElementById(\'estatePhotoUpload\').click()"><div class="icon">🖼️</div><p>將相片拖放到此處，或點擊選擇圖片</p><p style="font-size:12px;margin-top:4px;">每次最多 10 張；支援 JPG、PNG、GIF、WebP，每張最大 3MB</p></div>' +
         '<input type="file" id="estatePhotoUpload" accept="image/jpeg,image/png,image/gif,image/webp" multiple style="display:none" onchange="uploadEstatePhotos(this)">' +
         (photos ? '<div class="estate-photo-grid">' + photos + '</div>' : '<div class="empty-state"><p>此屋苑暫未有相片，選擇圖片即可新增。</p></div>') + '</div>';
+      document.getElementById('estateName').value = estate.estateName;
       bindFileDropZone(document.getElementById('estatePhotoDropZone'), uploadEstatePhotos);
     }
 
@@ -616,32 +626,22 @@
       document.getElementById('estateList').classList.remove('hidden');
     }
 
-    async function saveEstateDescription() {
+    async function saveEstateDetails() {
       var estate = estates.find(function (item) { return item.id === selectedEstateId; });
-      if (!estate || selectedEstateId.indexOf('legacy:') === 0) return;
+      if (!estate) return;
+      var estateName = document.getElementById('estateName').value.trim();
+      var description = document.getElementById('estateDescription').value.trim();
+      var status = document.getElementById('estateStatus').value;
+      if (!estateName) { showToast('請輸入屋苑名稱。', true); return; }
       try {
-        await apiFetch('/api/estates/' + encodeURIComponent(estate.id), {
+        var result = await apiFetch('/api/estates/' + encodeURIComponent(estate.id), {
           method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ description: document.getElementById('estateDescription').value.trim(), updatedAt: estate.updatedAt })
+          body: JSON.stringify({ estateName: estateName, description: description, status: status, updatedAt: estate.updatedAt || undefined })
         });
-        showToast('相簿描述已儲存。');
+        selectedEstateId = result.album.id;
         await loadEstates();
-      } catch (error) { handleApiError(error, '儲存描述失敗'); }
-    }
-
-    async function toggleEstateStatus() {
-      var estate = estates.find(function (item) { return item.id === selectedEstateId; });
-      if (!estate || selectedEstateId.indexOf('legacy:') === 0) return;
-      var status = estate.status === 'published' ? 'draft' : 'published';
-      if (status === 'draft' && !confirm('暫停公開後，訪客將看不到這個相簿及其新相片。確定繼續？')) return;
-      try {
-        await apiFetch('/api/estates/' + encodeURIComponent(estate.id), {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: status, updatedAt: estate.updatedAt })
-        });
-        showToast(status === 'published' ? '屋苑相簿已公開。' : '屋苑相簿已暫停公開。');
-        await loadEstates();
-      } catch (error) { handleApiError(error, '更新相簿狀態失敗'); }
+        showToast('屋苑資料已更新。');
+      } catch (error) { handleApiError(error, '更新屋苑資料失敗'); }
     }
 
     async function uploadEstatePhotos(input) {

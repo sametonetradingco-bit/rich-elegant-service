@@ -491,28 +491,52 @@ app.put('/api/estates/:id', requireAdmin, requireWritableStorage, asyncRoute(asy
   const description = textValue(body.description, '相簿描述', 2000);
   const status = body.status === undefined ? undefined : estateStatus(body.status);
   const updated = await articleStorage.mutate(function (items) {
-    const album = items.find(function (item) { return item.type === 'inspection_estate' && item.id === req.params.id; });
+    let album = items.find(function (item) { return item.type === 'inspection_estate' && item.id === req.params.id; });
+    if (!album && req.params.id.indexOf('legacy:') === 0) {
+      const legacyKey = normalizeEstateKey(req.params.id.slice('legacy:'.length));
+      const legacyCases = items.filter(function (item) {
+        return item.type === 'inspection_case' && normalizeEstateKey(item.estateName) === legacyKey;
+      });
+      if (!legacyCases.length) throw makeHttpError(404, '屋苑相簿不存在');
+      const timestamp = new Date().toISOString();
+      const first = legacyCases[0];
+      album = {
+        id: crypto.randomUUID(), type: 'inspection_estate', estateName: String(first.estateName || '').trim(), estateKey: legacyKey,
+        description: String((legacyCases.find(function (item) { return item.description; }) || {}).description || '').slice(0, 2000),
+        status: legacyCases.some(function (item) { return item.status === 'published'; }) ? 'published' : 'draft',
+        createdAt: first.createdAt || timestamp, updatedAt: timestamp
+      };
+      items.unshift(album);
+    }
     if (!album) throw makeHttpError(404, '屋苑相簿不存在');
     if (body.updatedAt !== undefined && body.updatedAt !== (album.updatedAt || album.createdAt)) {
       throw makeHttpError(409, '屋苑相簿已被更新，請重新載入後再編輯。');
     }
+    const currentKey = normalizeEstateKey(album.estateName);
+    const legacyCases = items.filter(function (item) {
+      return item.type === 'inspection_case' && normalizeEstateKey(item.estateName) === currentKey;
+    });
     const nextName = estateName === undefined ? album.estateName : estateName;
     if (!nextName) throw makeHttpError(400, '請輸入屋苑名稱');
     const nextKey = normalizeEstateKey(nextName);
     if (items.some(function (item) {
-      return item.id !== album.id && (item.type === 'inspection_estate' || item.type === 'inspection_case') && normalizeEstateKey(item.estateName) === nextKey;
+      const isCurrentLegacyCase = item.type === 'inspection_case' && currentKey && normalizeEstateKey(item.estateName) === currentKey;
+      return item.id !== album.id && !isCurrentLegacyCase && (item.type === 'inspection_estate' || item.type === 'inspection_case') && normalizeEstateKey(item.estateName) === nextKey;
     })) throw makeHttpError(409, '另一個屋苑已使用相同名稱，請先處理重複相簿。');
-    if (status === 'published') {
-      const hasNewPhoto = items.some(function (item) { return item.type === 'inspection_photo' && item.estateId === album.id && seo.safeImageUrl(item.image); });
-      const hasPublicLegacyPhoto = items.some(function (item) {
-        return item.type === 'inspection_case' && item.status === 'published' && normalizeEstateKey(item.estateName) === nextKey && Array.isArray(item.images) && item.images.some(seo.safeImageUrl);
-      });
-      if (!hasNewPhoto && !hasPublicLegacyPhoto) throw makeHttpError(400, '相簿至少加入一張相片後才可發佈。');
-    }
+    const timestamp = new Date().toISOString();
     if (estateName !== undefined) { album.estateName = nextName; album.estateKey = nextKey; }
     if (description !== undefined) album.description = description;
+    legacyCases.forEach(function (item) {
+      if (estateName !== undefined) {
+        item.estateName = nextName;
+        item.estateKey = nextKey;
+        item.title = nextName;
+      }
+      if (status !== undefined) item.status = status;
+      if (estateName !== undefined || status !== undefined) item.updatedAt = timestamp;
+    });
     if (status !== undefined) album.status = status;
-    album.updatedAt = new Date().toISOString();
+    album.updatedAt = timestamp;
     return album;
   });
   res.json({ success: true, album: updated });

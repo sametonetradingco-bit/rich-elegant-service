@@ -297,6 +297,64 @@ test('estate albums follow estate then photo workflow and publish a safe multi-p
   } finally { resetCatalog(); }
 });
 
+test('estate albums can be edited and freely switched between draft and published', async function () {
+  try {
+    resetCatalog();
+    const login = await fetch(base + '/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: 'seo-test-password' })
+    });
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const headers = { Cookie: cookie, 'Content-Type': 'application/json' };
+    const created = await fetch(base + '/api/estates', {
+      method: 'POST', headers,
+      body: JSON.stringify({ estateName: '待修改屋苑', description: '原描述', status: 'draft' })
+    });
+    assert.equal(created.status, 201);
+    const album = (await created.json()).album;
+    const update = function (id, payload) {
+      return fetch(base + '/api/estates/' + encodeURIComponent(id), {
+        method: 'PUT', headers, body: JSON.stringify(payload)
+      });
+    };
+    const adminAlbum = async function () {
+      const albums = await fetch(base + '/api/estates', { headers: { Cookie: cookie } }).then(function (response) { return response.json(); });
+      return albums.find(function (item) { return item.id === album.id; });
+    };
+
+    let current = await adminAlbum();
+    const publishedEmpty = await update(album.id, {
+      estateName: '修改後屋苑', description: '新描述', status: 'published', updatedAt: current.updatedAt
+    });
+    assert.equal(publishedEmpty.status, 200, 'an empty album may switch to published');
+    current = await adminAlbum();
+    assert.equal(current.estateName, '修改後屋苑');
+    assert.equal(current.description, '新描述');
+    assert.equal(current.status, 'published');
+    assert.equal(JSON.parse((await get('/api/articles')).body).some(function (item) { return item.id === 'estate-album:' + album.id; }), false,
+      'an empty published album has no public gallery until it has a photo');
+
+    const photo = await fetch(base + '/api/estates/' + album.id + '/photos', {
+      method: 'POST', headers, body: JSON.stringify({ images: ['https://i.public.blob.vercel-storage.com/editable-estate.jpg'] })
+    });
+    assert.equal(photo.status, 201);
+    let publicAlbum = JSON.parse((await get('/api/articles')).body).find(function (item) { return item.id === 'estate-album:' + album.id; });
+    assert.ok(publicAlbum);
+    assert.equal(publicAlbum.estateName, '修改後屋苑');
+    assert.equal(publicAlbum.description, '新描述');
+
+    current = await adminAlbum();
+    const drafted = await update(album.id, { status: 'draft', updatedAt: current.updatedAt });
+    assert.equal(drafted.status, 200);
+    assert.equal(JSON.parse((await get('/api/articles')).body).some(function (item) { return item.id === 'estate-album:' + album.id; }), false);
+    current = await adminAlbum();
+    const republished = await update(album.id, { status: 'published', updatedAt: current.updatedAt });
+    assert.equal(republished.status, 200);
+    publicAlbum = JSON.parse((await get('/api/articles')).body).find(function (item) { return item.id === 'estate-album:' + album.id; });
+    assert.ok(publicAlbum, 'the album can be switched back to published');
+  } finally { resetCatalog(); }
+});
+
 test('existing published cases appear as estates and can be continued without destructive migration', async function () {
   const legacy = {
     id: 'legacy-case-1', type: 'inspection_case', title: '舊屋苑', estateName: '舊屋苑', description: '',
@@ -325,6 +383,55 @@ test('existing published cases appear as estates and can be continued without de
     const saved = JSON.parse(fs.readFileSync(catalog, 'utf8'));
     assert.ok(saved.some(function (item) { return item.id === 'legacy-case-1'; }), 'legacy case record is retained');
     assert.ok(saved.some(function (item) { return item.type === 'inspection_estate' && item.estateName === '舊屋苑'; }));
+  } finally { resetCatalog(); }
+});
+
+test('legacy estate metadata and publication status can be edited without deleting its cases', async function () {
+  const legacy = {
+    id: 'legacy-edit-case', type: 'inspection_case', title: '舊格式屋苑', estateName: '舊格式屋苑', description: '舊案例描述',
+    content: '舊案例描述', status: 'published', images: ['https://i.public.blob.vercel-storage.com/legacy-edit.jpg'], date: '2026-12-13'
+  };
+  try {
+    resetCatalog(records.concat([legacy]));
+    const login = await fetch(base + '/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: 'seo-test-password' })
+    });
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const headers = { Cookie: cookie, 'Content-Type': 'application/json' };
+    const albums = await fetch(base + '/api/estates', { headers: { Cookie: cookie } }).then(function (response) { return response.json(); });
+    const legacyAlbum = albums.find(function (item) { return item.estateName === '舊格式屋苑'; });
+    const edited = await fetch(base + '/api/estates/' + encodeURIComponent(legacyAlbum.id), {
+      method: 'PUT', headers,
+      body: JSON.stringify({ estateName: '修改後舊屋苑', description: '屋苑相簿描述', status: 'draft' })
+    });
+    assert.equal(edited.status, 200);
+    const promoted = (await edited.json()).album;
+    assert.notEqual(promoted.id, legacyAlbum.id);
+    assert.equal(promoted.estateName, '修改後舊屋苑');
+    assert.equal(promoted.description, '屋苑相簿描述');
+    assert.equal(promoted.status, 'draft');
+
+    let stored = JSON.parse(fs.readFileSync(catalog, 'utf8'));
+    let storedCase = stored.find(function (item) { return item.id === 'legacy-edit-case'; });
+    assert.ok(storedCase, 'legacy case record is retained');
+    assert.equal(storedCase.estateName, '修改後舊屋苑');
+    assert.equal(storedCase.title, '修改後舊屋苑');
+    assert.equal(storedCase.status, 'draft');
+    assert.equal(JSON.parse((await get('/api/articles')).body).some(function (item) { return item.id === 'legacy-edit-case'; }), false);
+
+    const updatedAlbums = await fetch(base + '/api/estates', { headers: { Cookie: cookie } }).then(function (response) { return response.json(); });
+    const current = updatedAlbums.find(function (item) { return item.id === promoted.id; });
+    const republished = await fetch(base + '/api/estates/' + encodeURIComponent(promoted.id), {
+      method: 'PUT', headers,
+      body: JSON.stringify({ status: 'published', updatedAt: current.updatedAt })
+    });
+    assert.equal(republished.status, 200);
+    stored = JSON.parse(fs.readFileSync(catalog, 'utf8'));
+    storedCase = stored.find(function (item) { return item.id === 'legacy-edit-case'; });
+    assert.equal(storedCase.status, 'published');
+    const publicCases = JSON.parse((await get('/api/articles')).body);
+    assert.ok(publicCases.some(function (item) { return item.id === 'legacy-edit-case' && item.estateName === '修改後舊屋苑'; }));
   } finally { resetCatalog(); }
 });
 

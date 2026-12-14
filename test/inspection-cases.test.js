@@ -89,4 +89,10 @@ test('admin exposes only overview, estate creation and estate management, with a
   assert.match(admin, /document\.getElementById\('statPhotos'\)/);
   assert.match(admin, /showPageDirect\('estates'\);[\s\S]*?await loadEstates\(\);[\s\S]*?openEstateAlbum\(result\.album\.id\)/);
   assert.match(admin, /function openEstateAlbum\(id\)[\s\S]*?showPageDirect\('estates'\)/);
+  assert.match(admin, /onclick="editEstate\(/);
+  assert.match(admin, /function editEstate\(id\)/);
+  assert.match(admin, /id="estateName" maxlength="120"/);
+  assert.match(admin, /id="estateStatus"/);
+  assert.match(admin, /function saveEstateDetails\(\)/);
+  assert.match(admin, /JSON\.stringify\(\{ estateName: estateName, description: description, status: status, updatedAt: estate\.updatedAt \|\| undefined \}\)/);
 });
