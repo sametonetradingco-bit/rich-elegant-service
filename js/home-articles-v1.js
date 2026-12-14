@@ -8,43 +8,26 @@
 
   var language = (document.documentElement.lang || '').toLowerCase();
   var labels = language.indexOf('en') === 0 ? {
-    cases: 'Inspection cases', blog: 'Blog', offers: 'Latest offers',
-    viewEstate: 'View estate cases', caseLabel: 'inspection cases', photoLabel: 'photos',
+    viewEstate: 'View estate cases', caseLabel: 'Inspection cases',
     estateCount: function (n) { return n + (n === 1 ? ' estate' : ' estates'); },
     albumSummary: function (albums, photos) { return albums + (albums === 1 ? ' case' : ' cases') + ' · ' + photos + (photos === 1 ? ' photo' : ' photos'); },
-    count: function (n) { return n + (n === 1 ? ' article' : ' articles'); },
     emptyCases: 'No published inspection cases yet. Please check back later.',
-    emptyBlog: 'No articles in this category yet.', emptyOffers: 'No offers in this category yet.',
     error: 'Content is temporarily unavailable. Please visit the inspection cases page.'
   } : language.indexOf('zh-hans') === 0 ? {
-    cases: '验房案例', blog: '博客', offers: '最新优惠',
-    viewEstate: '查看屋苑案例', caseLabel: '验房案例', photoLabel: '张照片',
+    viewEstate: '查看屋苑案例', caseLabel: '验房案例',
     estateCount: function (n) { return '共 ' + n + ' 个屋苑'; },
     albumSummary: function (albums, photos) { return albums + ' 个案例 · ' + photos + ' 张照片'; },
-    count: function (n) { return '共 ' + n + ' 篇'; },
     emptyCases: '暂无已发布验房案例，欢迎稍后再来查看。',
-    emptyBlog: '此分类暂无文章。', emptyOffers: '此分类暂无优惠。',
     error: '内容暂时无法加载，请前往验房案例页面查看。'
   } : {
-    cases: '檢驗個案', blog: '網誌', offers: '最新優惠',
-    viewEstate: '查看屋苑個案', caseLabel: '個案', photoLabel: '張相片',
+    viewEstate: '查看屋苑個案', caseLabel: '個案',
     estateCount: function (n) { return '共 ' + n + ' 個屋苑'; },
     albumSummary: function (albums, photos) { return albums + ' 個案 · ' + photos + ' 張相片'; },
-    count: function (n) { return '共 ' + n + ' 篇'; },
     emptyCases: '暫未有已發佈檢驗個案，歡迎稍後再來查看。',
-    emptyBlog: '此分類暫無網誌。', emptyOffers: '此分類暫無優惠。',
     error: '內容暫時無法載入，請前往檢驗個案頁面查看。'
   };
 
-  var filters = section.querySelector('.article-filters');
-  var buttons = filters ? Array.prototype.slice.call(filters.querySelectorAll('button[data-category]')) : [];
-  var articles = [];
-  var selected = 'cases';
-
-  function isOffer(article) {
-    var category = String(article.category || '').toLowerCase();
-    return ['最新優惠', '最新优惠', 'offers', 'offer'].indexOf(category) !== -1;
-  }
+  var cases = [];
 
   function safeImageUrl(value) {
     if (typeof value !== 'string' || !value.trim()) return '';
@@ -63,7 +46,7 @@
 
   function groupedCases() {
     var groups = new Map();
-    articles.filter(function (article) { return article.type === 'inspection_case'; }).forEach(function (article) {
+    cases.forEach(function (article) {
       var name = String(article.estateName || '').trim();
       var key = String(article.estateKey || name.normalize('NFKC').toLocaleLowerCase().replace(/\s+/gu, ''));
       if (!key || !name) return;
@@ -132,106 +115,20 @@
     return card;
   }
 
-  function createArticleCard(article) {
-    var card = document.createElement('article');
-    card.className = 'article-card';
-    card.dataset.category = isOffer(article) ? '最新優惠' : 'blog';
-
-    var link = document.createElement('a');
-    link.className = 'article-link';
-    link.href = 'articles.html?id=' + encodeURIComponent(String(article.id || ''));
-
-    var thumb = document.createElement('div');
-    thumb.className = 'thumb';
-    var imageUrl = safeImageUrl(article.image);
-    if (imageUrl) {
-      var image = document.createElement('img');
-      image.src = imageUrl;
-      image.alt = String(article.title || '');
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      thumb.appendChild(image);
-    }
-
-    var body = document.createElement('div');
-    body.className = 'body';
-    var tag = document.createElement('span');
-    tag.className = 'tag';
-    tag.textContent = isOffer(article) ? labels.offers : labels.blog;
-    body.appendChild(tag);
-
-    var heading = document.createElement('h3');
-    heading.lang = 'zh-Hant';
-    heading.textContent = String(article.title || '');
-    body.appendChild(heading);
-
-    var excerpt = document.createElement('p');
-    excerpt.lang = 'zh-Hant';
-    excerpt.textContent = String(article.excerpt || article.content || '').slice(0, 220);
-    body.appendChild(excerpt);
-
-    var date = document.createElement('div');
-    date.className = 'date';
-    date.textContent = String(article.date || '');
-    body.appendChild(date);
-
-    var readMore = document.createElement('span');
-    readMore.className = 'read-more';
-    readMore.textContent = language.indexOf('en') === 0 ? 'Read article' : language.indexOf('zh-hans') === 0 ? '阅读文章' : '閱讀文章';
-    body.appendChild(readMore);
-
-    link.appendChild(thumb);
-    link.appendChild(body);
-    card.appendChild(link);
-    return card;
-  }
-
-  function applyFilter(choice) {
-    selected = choice;
-    list.replaceChildren();
-    if (choice === 'cases') {
-      var groups = groupedCases();
-      groups.slice(0, 3).forEach(function (group) { list.appendChild(createEstateCard(group)); });
-      status.textContent = groups.length ? labels.estateCount(groups.length) : labels.emptyCases;
-    } else {
-      var matching = articles.filter(function (article) {
-        return article.type !== 'inspection_case' && (choice === 'offers' ? isOffer(article) : !isOffer(article));
-      }).sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); }).slice(0, 3);
-      matching.forEach(function (article) { list.appendChild(createArticleCard(article)); });
-      status.textContent = matching.length ? labels.count(matching.length) : choice === 'offers' ? labels.emptyOffers : labels.emptyBlog;
-    }
-    buttons.forEach(function (button) {
-      var active = button.dataset.category === selected;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-  }
-
-  buttons.forEach(function (button) {
-    var category = button.dataset.category;
-    button.textContent = category === 'cases' ? labels.cases : category === 'offers' ? labels.offers : labels.blog;
-    button.setAttribute('aria-label', button.textContent);
-  });
-  if (filters) {
-    filters.setAttribute('aria-label', language.indexOf('en') === 0 ? 'Content categories' : language.indexOf('zh-hans') === 0 ? '内容分类' : '內容分類');
-    filters.addEventListener('click', function (event) {
-      var button = event.target.closest('button[data-category]');
-      if (!button || !filters.contains(button)) return;
-      applyFilter(button.dataset.category);
-    });
-  }
-
   fetch('/api/articles', { headers: { Accept: 'application/json' }, cache: 'no-store' })
     .then(function (response) {
-      if (!response.ok) throw new Error('Article request failed: ' + response.status);
+      if (!response.ok) throw new Error('Case request failed: ' + response.status);
       return response.json();
     })
     .then(function (records) {
-      if (!Array.isArray(records)) throw new Error('Invalid article response');
-      articles = records.filter(function (article) {
-        return article && typeof article === 'object' && (!article.status || article.status === 'published') && article.id && article.title;
+      if (!Array.isArray(records)) throw new Error('Invalid case response');
+      cases = records.filter(function (article) {
+        return article && typeof article === 'object' && article.type === 'inspection_case' && (!article.status || article.status === 'published') && article.id && article.title;
       });
-      applyFilter('cases');
+      var groups = groupedCases();
+      list.replaceChildren();
+      groups.slice(0, 3).forEach(function (group) { list.appendChild(createEstateCard(group)); });
+      status.textContent = groups.length ? labels.estateCount(groups.length) : labels.emptyCases;
     })
     .catch(function () {
       status.textContent = labels.error;
