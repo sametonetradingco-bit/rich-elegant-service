@@ -180,7 +180,7 @@ test('listing hreflang is reciprocal across editions; original detail has no fic
   assert.ok(switcher, 'real linked language picker in the original article');
   const items = [...switcher[1].matchAll(/<a [^>]*hreflang="([^"]+)" href="([^"]+)"/g)].map(([, lang, href]) => [lang, href]);
   assert.deepEqual(items, [['zh-Hant', seo.escapeHtml(seo.articlePath(unusualId))], ['en', '/en/articles.html'], ['zh-Hans', '/zh-hans/articles.html']]);
-  assert.match(switcher[1], /本文只有繁體原文/);
+  assert.match(switcher[1], /個案描述以繁體中文提供/);
 });
 
 test('localized published details redirect only to the correctly encoded original ID', async function () {

@@ -3,19 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>香港住宅驗樓文章及優惠｜雅博工程公司</title>
-    <meta name="description" content="雅博網誌分享住宅驗樓及收樓檢查資訊；最新服務收費請參閱收費標準頁。" />
+    <title>香港住宅驗樓個案相簿｜雅博工程公司</title>
+    <meta name="description" content="按屋苑瀏覽香港住宅驗樓個案相片，了解雅博的實地檢驗記錄。" />
     <link rel="canonical" href="https://website-virid-eta-qxoixeg218.vercel.app/articles.html" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_HK" />
     <meta property="og:site_name" content="雅博工程公司" />
-    <meta property="og:title" content="香港住宅驗樓文章及優惠｜雅博工程公司" />
-    <meta property="og:description" content="雅博網誌分享住宅驗樓及收樓檢查資訊；最新服務收費請參閱收費標準頁。" />
+    <meta property="og:title" content="香港住宅驗樓個案相簿｜雅博工程公司" />
+    <meta property="og:description" content="按屋苑瀏覽香港住宅驗樓個案相片，了解雅博的實地檢驗記錄。" />
     <meta property="og:url" content="https://website-virid-eta-qxoixeg218.vercel.app/articles.html" />
     <meta property="og:image" content="https://website-virid-eta-qxoixeg218.vercel.app/assets/logo-full.jpeg" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="香港住宅驗樓文章及優惠｜雅博工程公司" />
-    <meta name="twitter:description" content="雅博網誌分享住宅驗樓及收樓檢查資訊；最新服務收費請參閱收費標準頁。" />
+    <meta name="twitter:title" content="香港住宅驗樓個案相簿｜雅博工程公司" />
+    <meta name="twitter:description" content="按屋苑瀏覽香港住宅驗樓個案相片，了解雅博的實地檢驗記錄。" />
     <meta name="twitter:image" content="https://website-virid-eta-qxoixeg218.vercel.app/assets/logo-full.jpeg" />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <link rel="preload" href="/assets/fonts/noto-tc-e72ae46e9d16.woff2" as="font" type="font/woff2" crossorigin />
@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="/css/languages.css?v=unified-v1" />
     <link rel="stylesheet" href="/css/brand-system-v1.css" />
 <link rel="stylesheet" href="/css/fieldbook-v1.css?v=20261214-footer-spacing-price-bold" />
+<link rel="stylesheet" href="/css/inspection-cases-v1.css?v=20261214-estate-albums" />
     <script defer src="/js/language-picker-v1.js"></script>
 <!-- LANG-HEAD:END -->
 </head>
@@ -71,7 +72,7 @@
       <section class="page-banner">
         <div class="container">
           <h1>檢驗個案</h1>
-          <p>閱讀驗樓資訊、個案分享及屋苑優惠。</p>
+          <p>先選擇屋苑，再查看該屋苑的驗樓個案相片。</p>
         </div>
       </section>
       <section class="section">
@@ -80,10 +81,10 @@
             <button
               type="button"
               class="active"
-              data-category="all"
+              data-category="cases"
               aria-pressed="true"
             >
-              全部</button
+              檢驗個案</button
             ><button type="button" data-category="blog" aria-pressed="false">
               網誌</button
             ><button
@@ -95,9 +96,10 @@
             </button>
           </div>
           <p id="article-status" role="status">正在載入文章…</p>
+          <div id="case-list" class="case-estate-list" aria-label="按屋苑瀏覽檢驗個案"></div>
           <div id="article-list" class="article-grid"></div>
           <div id="article-detail" class="article-detail" hidden></div>
-          <p class="articles-note">新文章及優惠會在此更新，歡迎再次瀏覽。</p>
+          <p class="articles-note">個案相片只會在取得適當授權後公開。</p>
         </div>
       </section>
       <section class="cta-section">
@@ -203,6 +205,6 @@
       </svg>
     </a>
     <script src="js/main.js?v=20261209-i18n1"></script>
-    <script src="js/articles.js?v=20261209-i18n1"></script>
+    <script src="js/articles.js?v=20261214-estate-albums"></script>
   </body>
 </html>

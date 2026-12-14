@@ -101,9 +101,14 @@ app.get(['/articles.html', '/en/articles.html', '/zh-hans/articles.html'], async
     }));
   }
   const hasId = Object.prototype.hasOwnProperty.call(req.query, 'id');
+  const hasEstate = Object.prototype.hasOwnProperty.call(req.query, 'estate');
   const id = typeof req.query.id === 'string' ? req.query.id : null;
-  const article = hasId && id ? articles.find(function (item) { return item.id === id; }) : null;
-  const notFound = hasId && !article;
+  const selectedEstateKey = typeof req.query.estate === 'string' && req.query.estate.length <= 160 ? req.query.estate : null;
+  const article = hasId && !hasEstate && id ? articles.find(function (item) { return item.id === id; }) : null;
+  const estateExists = selectedEstateKey && articles.some(function (item) {
+    return item.type === 'inspection_case' && item.estateKey === selectedEstateKey;
+  });
+  const notFound = hasId ? !article : hasEstate && !estateExists;
   const noindex = notFound || (!article && !articles.length);
   // Localized editions translate site chrome, not editorial article bodies.
   // Only real published records can redirect; never forward arbitrary query data.
@@ -111,7 +116,7 @@ app.get(['/articles.html', '/en/articles.html', '/zh-hans/articles.html'], async
   if (noindex) res.set('X-Robots-Tag', 'noindex, follow');
   res.set('Cache-Control', 'no-store').status(notFound ? 404 : 200).type('html').send(
     seo.renderArticlesPage(template, articles, {
-      locale: localeKey, article, notFound, noindex,
+      locale: localeKey, article, notFound, noindex, selectedEstateKey: estateExists ? selectedEstateKey : '',
       ...(notFound ? { title: locale.notFoundTitle, description: locale.notFoundDescription } : {})
     })
   );
@@ -285,8 +290,13 @@ function imageList(value) {
 }
 
 function validateArticle(article) {
+  const inspectionCase = article.type === 'inspection_case';
+  if (inspectionCase && !article.estateName) throw makeHttpError(400, '請輸入屋苑名稱');
   if (!article.title) throw makeHttpError(400, '請輸入文章標題');
-  if (!article.content) throw makeHttpError(400, '請輸入文章內容');
+  if (!inspectionCase && !article.content) throw makeHttpError(400, '請輸入文章內容');
+  if (inspectionCase && article.status === 'published' && !(Array.isArray(article.images) && article.images.some(seo.safeImageUrl))) {
+    throw makeHttpError(400, '公開檢驗個案前，請至少上傳一張相片');
+  }
   if (article.status !== 'published' && article.status !== 'draft') {
     throw makeHttpError(400, '文章狀態不正確');
   }
@@ -302,6 +312,9 @@ function buildArticle(body, existing) {
   const category = textValue(body.category, '文章分類', 80);
   const excerpt = textValue(body.excerpt, '文章摘要', 1000);
   const content = textValue(body.content, '文章內容', 50000);
+  const type = textValue(body.type, '內容類型', 40);
+  const estateName = textValue(body.estateName, '屋苑名稱', 120);
+  const description = textValue(body.description, '個案描述', 2000);
   const image = textValue(body.image, '封面圖片', 2000);
   const images = imageList(body.images);
   const date = textValue(body.date, '文章日期', 10);
@@ -311,6 +324,9 @@ function buildArticle(body, existing) {
   if (category !== undefined) article.category = category || '知識分享';
   if (excerpt !== undefined) article.excerpt = excerpt;
   if (content !== undefined) article.content = content;
+  if (type !== undefined) article.type = type || 'article';
+  if (estateName !== undefined) article.estateName = estateName;
+  if (description !== undefined) article.description = description;
   if (image !== undefined) article.image = image;
   if (images !== undefined) article.images = images;
   if (date !== undefined) article.date = date;
@@ -318,13 +334,31 @@ function buildArticle(body, existing) {
 
   if (!existing) {
     article.id = crypto.randomUUID();
+    article.type = article.type || 'article';
     article.category = article.category || '知識分享';
     article.excerpt = article.excerpt || '';
     article.image = article.image || '';
     article.images = article.images || [];
     article.date = article.date || new Date().toISOString().slice(0, 10);
-    article.status = article.status || 'published';
+    article.status = article.status || (article.type === 'inspection_case' ? 'draft' : 'published');
     article.createdAt = new Date().toISOString();
+  }
+  if (article.type !== 'article' && article.type !== 'inspection_case') {
+    throw makeHttpError(400, '內容類型不正確');
+  }
+  if (article.type === 'inspection_case') {
+    article.estateName = String(article.estateName || '').trim();
+    article.estateKey = article.estateName.normalize('NFKC').toLocaleLowerCase('zh-Hant').replace(/\s+/gu, '');
+    article.title = article.estateName;
+    article.category = '檢驗個案';
+    article.description = String(article.description || '').trim();
+    article.excerpt = article.description;
+    article.content = article.description;
+    article.image = '';
+  } else if (existing && source.type === 'inspection_case') {
+    delete article.estateName;
+    delete article.estateKey;
+    delete article.description;
   }
   validateArticle(article);
   return article;

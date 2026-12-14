@@ -85,7 +85,7 @@ test('article index has visible crawlable safe published cards and one metadata 
   assert.match(body, /class="article-card" data-category="最新優惠"/);
   assert.ok(body.includes('href="' + seo.escapeHtml(seo.articlePath(unusualId)) + '"'));
   assert.match(body, /驗樓 &lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt; &amp; 資訊/);
-  assert.match(body, /<title>香港住宅驗樓文章及優惠｜雅博工程公司<\/title>/);
+  assert.match(body, /<title>香港住宅驗樓個案相簿｜雅博工程公司<\/title>/);
   assert.equal((body.match(/rel="alternate" hreflang=/g) || []).length, 4);
   assert.ok(body.includes('<link rel="canonical" href="' + seo.CANONICAL_ORIGIN + '/articles.html">'));
   assert.equal((body.match(/<title>/g) || []).length, 1);
@@ -155,6 +155,73 @@ test('public API uses safe published-only projection without arbitrary private p
   assert.equal((await get('/api/articles/draft-secret')).response.status, 404);
 });
 
+test('published inspection cases project only safe fields, group by normalized estate and allow empty descriptions', async function () {
+  const cases = [
+    { id: 'estate-case-1', type: 'inspection_case', title: '青衣花園', estateName: '青衣花園', description: '', content: '', status: 'published', images: ['https://i.public.blob.vercel-storage.com/case-1.jpg', 'javascript:alert(1)'], date: '2026-12-14', privateNote: 'PRIVATE-CASE-NOTE' },
+    { id: 'estate-case-2', type: 'inspection_case', title: '青衣 花園', estateName: '青衣 花園', description: '驗樓相片及位置記錄。', content: '不應以一般文章內容欄公開。', status: 'published', images: ['/uploads/case-2.jpg'], date: '2026-12-13' },
+    { id: 'draft-case', type: 'inspection_case', title: '私人草稿屋苑', estateName: '私人草稿屋苑', description: 'PRIVATE-DRAFT-CASE', status: 'draft', images: [] }
+  ];
+  try {
+    resetCatalog(records.concat(cases));
+    const api = await get('/api/articles');
+    const publicCases = JSON.parse(api.body).filter(function (item) { return item.type === 'inspection_case'; });
+    assert.equal(publicCases.length, 2);
+    assert.deepEqual(publicCases[0].images, ['https://i.public.blob.vercel-storage.com/case-1.jpg']);
+    assert.equal(publicCases[0].description, '');
+    assert.equal(publicCases[0].estateKey, '青衣花園');
+    assert.deepEqual(Object.keys(publicCases[0]).sort(), ['category', 'content', 'date', 'description', 'estateKey', 'estateName', 'excerpt', 'id', 'image', 'images', 'status', 'title', 'type'].sort());
+    assertNoPrivate(api.body);
+
+    const listing = await get('/articles.html');
+    assert.equal(listing.response.status, 200);
+    assert.match(listing.body, /data-estate-key="青衣花園"/);
+    assert.match(listing.body, /2 個案 · 2 張相片/);
+    assert.match(listing.body, /驗樓個案相片/);
+    assert.doesNotMatch(listing.body, /javascript:|PRIVATE-CASE|PRIVATE-DRAFT-CASE/);
+    assert.equal((listing.body.match(/class="case-estate"/g) || []).length, 1, 'spacing and case variants collapse into one estate group');
+
+    const selected = await get('/articles.html?estate=' + encodeURIComponent('青衣花園'));
+    assert.equal(selected.response.status, 200);
+    assert.match(selected.body, /data-estate-key="青衣花園" open/);
+    const detail = await get('/articles.html?id=estate-case-1');
+    assert.equal(detail.response.status, 200);
+    assert.match(detail.body, /class="case-detail-gallery"/);
+    assert.doesNotMatch(detail.body, /class="case-description article-copy"/);
+    const missing = await get('/articles.html?estate=missing-estate');
+    assert.equal(missing.response.status, 404);
+    assert.match(missing.response.headers.get('x-robots-tag'), /noindex/);
+  } finally { resetCatalog(); }
+});
+
+test('admin can save a case with no description, but published cases need a photo', async function () {
+  try {
+    resetCatalog();
+    const login = await fetch(base + '/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: 'seo-test-password' })
+    });
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const send = function (payload) {
+      return fetch(base + '/api/articles', {
+        method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    };
+    const invalid = await send({ type: 'inspection_case', estateName: '晴朗邨', description: '', images: [], status: 'published' });
+    assert.equal(invalid.status, 400);
+    assert.match((await invalid.json()).error, /至少上傳一張相片/);
+
+    const saved = await send({ type: 'inspection_case', estateName: '晴朗邨', description: '', images: ['https://i.public.blob.vercel-storage.com/estate-case.jpg'], status: 'published' });
+    assert.equal(saved.status, 200);
+    const savedBody = await saved.json();
+    assert.equal(savedBody.article.type, 'inspection_case');
+    assert.equal(savedBody.article.estateKey, '晴朗邨');
+    assert.equal(savedBody.article.description, '');
+    const publicList = await get('/api/articles');
+    assert.ok(JSON.parse(publicList.body).some(function (item) { return item.id === savedBody.article.id && item.type === 'inspection_case'; }));
+  } finally { resetCatalog(); }
+});
+
 test('empty and unavailable catalog preserve marketing discovery without indexing an empty list', async function () {
   try {
     resetCatalog(records.filter(function (item) { return item.status !== 'published'; }));
@@ -164,7 +231,7 @@ test('empty and unavailable catalog preserve marketing discovery without indexin
     const empty = await get('/articles.html');
     assert.equal(empty.response.status, 200);
     assert.match(empty.response.headers.get('x-robots-tag'), /noindex/);
-    assert.match(empty.body, /暫無文章或優惠/);
+    assert.match(empty.body, /暫未有已發佈檢驗個案/);
     assert.doesNotMatch(empty.body, /rel="alternate" hreflang=/,
       'an empty noindex article list must not advertise hreflang targets');
     fs.writeFileSync(catalog, '{broken private storage data');

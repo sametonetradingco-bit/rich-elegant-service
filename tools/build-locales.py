@@ -59,6 +59,8 @@ def decorate(raw, stem, lang):
     if stem == 'index':
         design += '<link rel="stylesheet" href="/css/fieldbook-home-v1.css" />\n'
         design += '<link rel="stylesheet" href="/css/inspection-comparison-v1.css?v=20261214-thumbs-up-right" />\n'
+    if stem in ('index', 'articles'):
+        design += '<link rel="stylesheet" href="/css/inspection-cases-v1.css?v=20261214-estate-albums" />\n'
     if stem in ('index', 'pricing'):
         design += '<link rel="stylesheet" href="/css/fee-estimator-v1.css" />\n<script defer src="/js/fee-estimator-v1.js?v=20261212-limited-offer"></script>\n'
     head = ('<!-- LANG-HEAD:BEGIN -->\n' + linkset(stem) + f'    <link rel="stylesheet" href="{CSS}" />\n'
@@ -130,7 +132,7 @@ def main():
     lex={lang:json.loads((ROOT/'locales'/f'{lang.lower()}.json').read_text()) for lang in ('en','zh-Hans')}
     outputs={}
     for stem in PAGES:
-        raw=source(stem); raw=raw.replace('js/main.js?v=20261209-seo','js/main.js?v=20261209-i18n1').replace('js/articles.js?v=20261209-seo','js/articles.js?v=20261209-i18n1')
+        raw=source(stem); raw=raw.replace('js/main.js?v=20261209-seo','js/main.js?v=20261209-i18n1').replace('js/articles.js?v=20261209-i18n1','js/articles.js?v=20261214-estate-albums')
         outputs[ROOT/(stem+'.html')]=decorate(raw,stem,'zh-Hant')
         for lang,dictionary in lex.items(): outputs[ROOT/lang.lower()/(stem+'.html')]=localize(raw,stem,lang,dictionary)
     for path,html in outputs.items():path.parent.mkdir(exist_ok=True);path.write_text(html)

@@ -136,6 +136,7 @@
       cursor: pointer;
     }
     .image-upload-area { font-size: 15px; }
+    .privacy-warning { margin: 14px 0 22px; padding: 14px 16px; border: 1px solid #e9c36a; border-left: 4px solid #bd8120; border-radius: 8px; background: #fff8e8; color: #59451f; font-size: 14px; line-height: 1.75; }
     @media (max-width: 768px) {
       .admin-body { display: block; }
       .admin-nav { width:100%; display:flex; flex-wrap:wrap; padding:8px; gap:4px; border-right:0; border-bottom:1px solid #e2e8f0; }
@@ -180,8 +181,8 @@
     <div class="admin-body">
       <nav class="admin-nav">
         <a href="#" class="active" onclick="showPage('dashboard'); return false;">📊 總覽</a>
-        <a href="#" onclick="showPage('articles'); return false;">📝 文章管理</a>
-        <a href="#" onclick="showPage('editor'); return false;">✏️ 新增文章</a>
+        <a href="#" onclick="showPage('articles'); return false;">📝 內容管理</a>
+        <a href="#" onclick="showPage('editor'); return false;">✏️ 新增內容</a>
       </nav>
       <main class="admin-content">
 
@@ -217,15 +218,33 @@
 
         <!-- Editor -->
         <div id="page-editor" class="hidden">
-          <h2 id="editorTitle">新增文章</h2>
+          <h2 id="editorTitle">新增內容</h2>
           <div class="admin-form">
             <input type="hidden" id="editId" value="">
             <div class="form-group">
+              <label for="editType">內容類型</label>
+              <select id="editType" onchange="updateEditorMode()">
+                <option value="article">文章／優惠</option>
+                <option value="inspection_case">檢驗個案（按屋苑建立相簿）</option>
+              </select>
+            </div>
+            <div class="form-group" id="articleTitleGroup">
               <label>文章標題 *</label>
               <input type="text" id="editTitleInput" placeholder="例如：新樓驗樓必知10大注意事項">
             </div>
-            <div class="editor-meta" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div id="caseFields" class="hidden">
               <div class="form-group">
+                <label for="editEstateName">屋苑名稱 *</label>
+                <input type="text" id="editEstateName" maxlength="120" placeholder="例如：雅博苑">
+              </div>
+              <div class="form-group">
+                <label for="editCaseDescription">個案描述（選填）</label>
+                <textarea id="editCaseDescription" maxlength="2000" style="min-height:100px;" placeholder="可簡單描述檢驗範圍或相片內容；留空亦可"></textarea>
+              </div>
+              <p class="privacy-warning">私隱提示：相片上載後會存放於公開網址，即使案例仍是草稿，持有網址的人亦可能查看。只上載已獲授權公開的相片；請先遮蓋人臉、門牌、文件及個人資料，並移除 GPS／EXIF 等位置資料。</p>
+            </div>
+            <div class="editor-meta" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+              <div class="form-group" id="categoryGroup">
                 <label>分類</label>
                 <select id="editCategory">
                   <option value="知識分享">知識分享</option>
@@ -240,15 +259,15 @@
                 <input type="date" id="editDate">
               </div>
             </div>
-            <div class="form-group">
+            <div class="form-group" id="excerptGroup">
               <label>摘要（顯示於文章列表）</label>
               <textarea id="editExcerpt" style="min-height:80px;" placeholder="簡短描述文章內容，約50-100字"></textarea>
             </div>
-            <div class="form-group">
+            <div class="form-group" id="contentGroup">
               <label>文章內容 *</label><p style="font-size:14px;color:#6b7c93;">可在下方加入相片及宣傳單圖片。優惠請選擇「最新優惠」分類。</p>
               <textarea id="editContent" placeholder="輸入文章內容..."></textarea>
             </div>
-            <div class="form-group">
+            <div class="form-group" id="coverGroup">
               <label>封面圖片</label>
               <div class="image-upload-area" onclick="document.getElementById('coverUpload').click()">
                 <div class="icon">📷</div>
@@ -259,10 +278,10 @@
               <div id="coverPreview" class="image-preview-grid" style="grid-template-columns:repeat(1,1fr);max-width:300px;"></div>
             </div>
             <div class="form-group">
-              <label>文章圖片（可上傳多張）</label>
+              <label id="imagesHeading">文章圖片（可上傳多張）</label>
               <div class="image-upload-area" onclick="document.getElementById('imagesUpload').click()">
                 <div class="icon">🖼️</div>
-                <p>點擊上傳文章圖片（最多10張）</p>
+                <p id="imagesUploadPrompt">點擊上傳文章圖片（最多10張）</p>
                 <p style="font-size:12px;margin-top:4px;">支援 JPG、PNG、GIF、WebP，每張最大 3MB</p>
               </div>
               <input type="file" id="imagesUpload" accept="image/jpeg,image/png,image/gif,image/webp" multiple style="display:none" onchange="uploadImages(this)">
@@ -274,9 +293,10 @@
                 <option value="published">已發佈</option>
                 <option value="draft">草稿</option>
               </select>
+              <p id="casePublishHint" class="hidden" style="font-size:14px;color:#6b7c93;margin-top:8px;">草稿不會出現在個案列表；公開個案前，請確認屋苑名稱、相片授權及私隱內容。</p>
             </div>
             <div style="display:flex;gap:12px;margin-top:8px;">
-              <button class="btn btn-dark" onclick="saveArticle()">💾 儲存文章</button>
+              <button class="btn btn-dark" onclick="saveArticle()">💾 儲存內容</button>
               <button class="btn btn-outline" style="border-color:#e2e8f0;color:#6b7c93;" onclick="resetEditor()">取消</button>
             </div>
           </div>
@@ -383,7 +403,8 @@
       if (page === 'dashboard') renderDashboard();
       if (page === 'articles') renderArticlesList();
       if (page === 'editor' && !document.getElementById('editId').value) {
-        document.getElementById('editorTitle').textContent = '新增文章';
+        document.getElementById('editorTitle').textContent = '新增內容';
+        updateEditorMode();
       }
     }
 
@@ -404,6 +425,22 @@
     // are presented as residential inspection information without rewriting data.
     function categoryLabel(category) {
       return /^(?:驗窗|验窗|窗户检查|window(?: safety)? inspection)/i.test(category || '') ? '住宅驗樓資訊' : category;
+    }
+
+    function updateEditorMode() {
+      var isCase = document.getElementById('editType').value === 'inspection_case';
+      ['articleTitleGroup', 'categoryGroup', 'excerptGroup', 'contentGroup', 'coverGroup'].forEach(function (id) {
+        document.getElementById(id).classList.toggle('hidden', isCase);
+      });
+      document.getElementById('caseFields').classList.toggle('hidden', !isCase);
+      document.getElementById('casePublishHint').classList.toggle('hidden', !isCase);
+      document.getElementById('editTitleInput').required = !isCase;
+      document.getElementById('editEstateName').required = isCase;
+      document.getElementById('imagesHeading').textContent = isCase ? '個案相片（可上傳多張）' : '文章圖片（可上傳多張）';
+      document.getElementById('imagesUploadPrompt').textContent = isCase ? '點擊上傳個案相片（最多10張）' : '點擊上傳文章圖片（最多10張）';
+      if (isCase && !document.getElementById('editId').value && document.getElementById('editStatus').value === 'published') {
+        document.getElementById('editStatus').value = 'draft';
+      }
     }
 
     // ---- Render Dashboard ----
@@ -437,7 +474,7 @@
       } else {
         html = '<table class="admin-table"><thead><tr><th style="width:50%">文章</th><th>分類</th><th>日期</th><th>狀態</th><th>操作</th></tr></thead><tbody>';
         articles.forEach(function (a) {
-          var thumb = imageHtml(a.image, a.title);
+          var thumb = imageHtml(a.image || (a.images && a.images[0]) || '', a.title);
           html += '<tr><td><div class="article-row"><div class="thumb-sm">' + thumb + '</div><div class="info"><h4>' + esc(a.title) + '</h4><div class="meta">' + esc(a.excerpt || '').substring(0, 60) + '</div></div></div></td>';
           html += '<td><span class="badge badge-info">' + esc(categoryLabel(a.category)) + '</span></td>';
           html += '<td>' + esc(a.date) + '</td>';
@@ -480,7 +517,7 @@
       if (!files.length) return;
       input.value = '';
       if (uploadsInProgress) { showToast('請等候目前上傳完成。', true); return; }
-      if (files.length + imageUrls.length > 10) { showToast('每篇文章最多 10 張圖片。', true); return; }
+      if (files.length + imageUrls.length > 10) { showToast('每項內容最多 10 張圖片。', true); return; }
       uploadsInProgress++;
       try {
         for (var i = 0; i < files.length; i++) {
@@ -497,7 +534,7 @@
     function renderImagePreviews() {
       var html = '';
       imageUrls.forEach(function (url, i) {
-        html += '<div class="image-preview-item">' + imageHtml(url, '文章圖片') + '<button class="remove-btn" onclick="removeImage(' + i + ')">✕</button></div>';
+        html += '<div class="image-preview-item">' + imageHtml(url, document.getElementById('editType').value === 'inspection_case' ? '檢驗個案相片' : '文章圖片') + '<button class="remove-btn" onclick="removeImage(' + i + ')">✕</button></div>';
       });
       document.getElementById('imagesPreview').innerHTML = html;
     }
@@ -511,12 +548,32 @@
     function saveArticle() {
       if (saving) return;
       if (uploadsInProgress) { showToast('圖片正在上傳，請等候完成後再儲存。', true); return; }
+      var type = document.getElementById('editType').value;
+      var isCase = type === 'inspection_case';
       var title = document.getElementById('editTitleInput').value.trim();
+      var estateName = document.getElementById('editEstateName').value.trim();
       var content = document.getElementById('editContent').value.trim();
-      if (!title) { showToast('請輸入文章標題', true); return; }
-      if (!content) { showToast('請輸入文章內容', true); return; }
+      var description = document.getElementById('editCaseDescription').value.trim();
+      var status = document.getElementById('editStatus').value;
+      if (isCase && !estateName) { showToast('請輸入屋苑名稱。', true); return; }
+      if (isCase && status === 'published' && !imageUrls.length) { showToast('公開檢驗個案前，請至少上傳一張相片。', true); return; }
+      if (!isCase && !title) { showToast('請輸入文章標題', true); return; }
+      if (!isCase && !content) { showToast('請輸入文章內容', true); return; }
 
-      var data = {
+      var data = isCase ? {
+        type: type,
+        title: estateName,
+        estateName: estateName,
+        description: description,
+        category: '檢驗個案',
+        excerpt: description,
+        content: description,
+        image: '',
+        images: imageUrls,
+        date: document.getElementById('editDate').value || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Hong_Kong' }),
+        status: status
+      } : {
+        type: 'article',
         title: title,
         category: document.getElementById('editCategory').value,
         excerpt: document.getElementById('editExcerpt').value.trim(),
@@ -524,7 +581,7 @@
         image: coverUrl,
         images: imageUrls,
         date: document.getElementById('editDate').value || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Hong_Kong' }),
-        status: document.getElementById('editStatus').value
+        status: status
       };
 
       var editId = document.getElementById('editId').value;
@@ -539,7 +596,7 @@
         body: JSON.stringify(data)
       })
         .then(function (result) {
-          showToast(data.status === 'draft' ? '草稿已儲存！' : (editId ? '文章已更新！' : '文章已發佈！'));
+          showToast(data.status === 'draft' ? '草稿已儲存！' : (editId ? '內容已更新！' : '內容已發佈！'));
           resetEditor();
           loadArticles();
           showPageDirect('articles');
@@ -552,18 +609,22 @@
     function editArticle(id) {
       var a = articles.find(function (x) { return x.id === id; });
       if (!a) return;
+      var isCase = a.type === 'inspection_case';
       document.getElementById('editId').value = a.id;
+      document.getElementById('editType').value = isCase ? 'inspection_case' : 'article';
       document.getElementById('editTitleInput').value = a.title;
+      document.getElementById('editEstateName').value = a.estateName || '';
+      document.getElementById('editCaseDescription').value = a.description || '';
       var categorySelect = document.getElementById('editCategory');
       categorySelect.querySelectorAll('[data-legacy-category]').forEach(function (option) { option.remove(); });
-      if (!Array.from(categorySelect.options).some(function (option) { return option.value === a.category; })) {
+      if (!isCase && !Array.from(categorySelect.options).some(function (option) { return option.value === a.category; })) {
         var legacyOption = document.createElement('option');
         legacyOption.value = a.category;
         legacyOption.textContent = categoryLabel(a.category) + '（原有分類）';
         legacyOption.setAttribute('data-legacy-category', 'true');
         categorySelect.appendChild(legacyOption);
       }
-      categorySelect.value = a.category;
+      categorySelect.value = isCase ? '知識分享' : a.category;
       document.getElementById('editExcerpt').value = a.excerpt || '';
       document.getElementById('editContent').value = a.content || '';
       document.getElementById('editDate').value = a.date || '';
@@ -577,7 +638,8 @@
         document.getElementById('coverPreview').innerHTML = '';
       }
       renderImagePreviews();
-      document.getElementById('editorTitle').textContent = '編輯文章';
+      document.getElementById('editorTitle').textContent = isCase ? '編輯檢驗個案' : '編輯文章';
+      updateEditorMode();
       showPageDirect('editor');
     }
 
@@ -597,7 +659,10 @@
       if (uploadsInProgress) { showToast('請等候圖片上傳完成後再取消。', true); return; }
       document.getElementById('editId').value = '';
       editingVersion = null;
+      document.getElementById('editType').value = 'article';
       document.getElementById('editTitleInput').value = '';
+      document.getElementById('editEstateName').value = '';
+      document.getElementById('editCaseDescription').value = '';
       document.getElementById('editCategory').querySelectorAll('[data-legacy-category]').forEach(function (option) { option.remove(); });
       document.getElementById('editCategory').value = '知識分享';
       document.getElementById('editExcerpt').value = '';
@@ -608,7 +673,8 @@
       imageUrls = [];
       document.getElementById('coverPreview').innerHTML = '';
       document.getElementById('imagesPreview').innerHTML = '';
-      document.getElementById('editorTitle').textContent = '新增文章';
+      document.getElementById('editorTitle').textContent = '新增內容';
+      updateEditorMode();
     }
 
     // ---- Helpers ----
@@ -655,6 +721,7 @@
 
     // Set default date
     document.getElementById('editDate').value = new Date().toISOString().split('T')[0];
+    updateEditorMode();
   </script>
 </body>
 </html>
