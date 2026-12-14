@@ -61,6 +61,21 @@ test('runtime output and validation are localized in all three editions', () => 
   assert.match(formatResult(calculateFee('new', '500.01'), 'en').amount, /1,750\.04/);
 });
 
+test('fee estimator selection labels are clear across every published locale', () => {
+  const pages = [
+    ['index.html', '驗收類型（必選）'],
+    ['pricing.html', '驗收類型（必選）'],
+    ['en/index.html', 'Inspection type (required)'],
+    ['en/pricing.html', 'Inspection type (required)'],
+    ['zh-hans/index.html', '验收类型（必选）'],
+    ['zh-hans/pricing.html', '验收类型（必选）']
+  ];
+  for (const [file, label] of pages) {
+    const html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    assert.ok(html.includes(`<label for="fee-service">${label}</label>`), `${file} should show ${label}`);
+  }
+});
+
 // Minimal DOM harness exercises the ordinary browser wiring without dependencies.
 function fixture(lang = 'en') {
   function element() {
