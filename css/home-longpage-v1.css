@@ -114,7 +114,7 @@
   font-weight: 850;
 }
 .home-partnerships .partner-copy h3:first-child { margin-top: 0; }
-.home-partner-faq { max-width: 920px; margin: 0 auto; }
+.home-partner-faq { max-width: 920px; margin: 0; text-align: left; }
 .home-partner-faq > h3 { margin-bottom: 18px; }
 .home-partner-faq .faq-answer-inner { padding: 0 22px 18px; }
 .home-partner-faq .faq-answer-inner p { color: var(--text-mid); line-height: 1.85; }

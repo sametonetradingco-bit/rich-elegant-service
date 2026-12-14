@@ -62,7 +62,7 @@ test('Homepage About intro is left-aligned and all four value cards use warm bac
 test('Homepage CSS cache keys stay synchronized across all three language editions', () => {
   for (const page of pages) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');
-    assert.equal((html.match(/href="\/css\/home-longpage-v1\.css\?v=20261212-partnership-align"/g) || []).length, 1, `${page} loads the updated homepage stylesheet exactly once`);
+    assert.equal((html.match(/href="\/css\/home-longpage-v1\.css\?v=20261214-partnership-faq-left"/g) || []).length, 1, `${page} loads the updated homepage stylesheet exactly once`);
     assert.equal((html.match(/href="\/css\/fieldbook-v1\.css\?v=20261214-footer-spacing-price-bold"/g) || []).length, 1, `${page} loads the updated shared stylesheet exactly once`);
     assert.equal((html.match(/href="\/css\/inspection-comparison-v1\.css\?v=20261211-about-fixes"/g) || []).length, 1, `${page} loads the updated comparison stylesheet exactly once`);
   }
@@ -71,6 +71,11 @@ test('Homepage CSS cache keys stay synchronized across all three language editio
 test('Homepage payment note stays left-aligned with its pricing section', () => {
   const css = fs.readFileSync(path.join(root, 'css/home-longpage-v1.css'), 'utf8');
   assert.match(css, /\.home-payment-note\s*\{\s*margin-top:\s*34px;\s*margin-right:\s*auto;\s*margin-left:\s*0;\s*\}/);
+});
+
+test('Homepage partnership FAQ heading and content stay left-aligned', () => {
+  const css = fs.readFileSync(path.join(root, 'css/home-longpage-v1.css'), 'utf8');
+  assert.match(css, /\.home-partner-faq\s*\{[^}]*margin:\s*0;[^}]*text-align:\s*left;/);
 });
 
 test('Homepage lists all four declared services and keeps supervision copy in sync with its detail page', () => {
