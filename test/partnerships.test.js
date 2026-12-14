@@ -5,18 +5,18 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const editions = [
-  { directory: '', label: '尋求合作', sectionHeading: '合作對象及安排', collaboration: /合作/, audiences: [/地產|代理/, /清潔/, /滅蟲|除蟲/, /搬運|搬屋|搬家/, /維修|修繕|執修/, /防水|防漏/],
+  { directory: '', label: '尋求合作', sectionHeading: '合作對象及安排', collaboration: /合作/, audiences: [/地產|代理/, /清潔/, /滅蟲|除蟲/, /搬運|搬屋|搬家/, /維修|修繕|執修/, /防水|防漏/, /消防工程/, /室內設計/, /家居保險/],
     incoming: /(?:歡迎|可以)[^。]*雅博[^。]*(?:聯絡方法|聯絡資料|轉介)/,
     outgoing: /(?:雅博|我們|我哋)[^。]*(?:轉介|介紹|推薦)[^。]*(?:夥伴|服務商|你嘅服務)/,
     choice: /(?:客戶|客人)[^。]*(?:選擇|自行決定|自己決定)/, consent: /同意/, independent: /獨立[^。]*報告|報告[^。]*獨立/,
     learning: /學|了解|認識|入行/, inspection: /驗樓|驗房|檢驗/, referral: /轉介|介紹|推薦/ },
-  { directory: 'zh-hans', label: '寻求合作', sectionHeading: '合作对象及安排', collaboration: /合作/, audiences: [/地产|代理|房产中介/, /清洁/, /灭虫|除虫|虫害防治/, /搬运|搬屋|搬家/, /维修|修缮/, /防水/],
+  { directory: 'zh-hans', label: '寻求合作', sectionHeading: '合作对象及安排', collaboration: /合作/, audiences: [/地产|代理|房产中介/, /清洁/, /灭虫|除虫|虫害防治/, /搬运|搬屋|搬家/, /维修|修缮/, /防水/, /消防工程/, /室内设计/, /家居保险/],
     incoming: /(?:欢迎|可以)[^。]*雅博[^。]*(?:联系方式|联系信息|转介)/,
     outgoing: /(?:雅博|我们)[^。]*(?:转介|介绍|推荐)[^。]*(?:伙伴|服务商|你的团队)/,
     choice: /(?:客户|客人)[\s\S]*?(?:选择|自行决定)/, consent: /同意/, independent: /独立[\s\S]*?报告|报告[\s\S]*?独立/,
     learning: /学|了解|认识|入行/, inspection: /验楼|验房|检验/, referral: /转介|介绍|推荐/ },
   { directory: 'en', label: 'Partnerships', sectionHeading: 'Who we work with and how', collaboration: /collaborat|partner/i,
-    audiences: [/agents?/i, /clean/i, /pest/i, /mov(?:er|ing|al)/i, /repair/i, /waterproof/i],
+    audiences: [/agents?/i, /clean/i, /pest/i, /mov(?:er|ing|al)/i, /repair/i, /waterproof/i, /fire(?:-services|-safety)?/i, /interior\s+design/i, /home\s+insur/i],
     incoming: /(?:client|customer)[^.]*inspection[^.]*pass on our contact details/i,
     outgoing: /(?:we|Rich Elegant)[^.]*(?:refer|introduc)[^.]*(?:partners?|providers?|your team)/i,
     choice: /(?:clients?|customers?)[\s\S]*?(?:choos|choice|decid|select)/i, consent: /consent|permission|agree/i,
@@ -168,6 +168,20 @@ for (const edition of editions) {
     assert.doesNotMatch(about, /<section\b(?=[^>]*\bid=["']partnerships["'])/i, 'About has no embedded partnership section');
     assert.doesNotMatch(about, /id=["']partnership-faq["']/, 'About has no embedded partnership FAQ');
     assert.match(about, /href=["'][^"']*partnerships\.html["']/, 'main navigation leads to the standalone partnerships page');
+  });
+
+  test(`${filename}: updated partners appear in metadata and both entry points`, () => {
+    const html = source(edition);
+    const description = [...html.matchAll(/<meta\b[^>]*>/gi)].find(([tag]) => attr(tag, 'name') === 'description');
+    assert.ok(description, 'localized meta description exists');
+    for (const audience of edition.audiences.slice(-3)) assert.match(attr(description[0], 'content') || '', audience, 'meta description includes each new partner audience');
+    const homepagePath = path.join(root, edition.directory, 'index.html');
+    const homepage = fs.readFileSync(homepagePath, 'utf8');
+    const homeSection = elementById(homepage, 'section', 'home-partnerships').inner;
+    for (const audience of edition.audiences) {
+      assert.match(text(homeSection), audience, 'homepage includes each partner audience');
+      assert.match(text(html), audience, 'standalone page includes each partner audience');
+    }
   });
 }
 
