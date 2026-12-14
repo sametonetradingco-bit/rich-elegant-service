@@ -20,12 +20,14 @@ test('inspection-case listings show estate albums without blog or offer filters 
     assert.match(html, /<div\b(?=[^>]*\bid="case-list")(?=[^>]*\bclass="case-estate-list")[^>]*>/);
     assert.match(html, new RegExp('<h1>.*' + caseLabel + '.*<\\/h1>'));
     assert.match(html, /inspection-cases-v1\.css\?v=20261214-case-surface/);
+    assert.doesNotMatch(html, /class="articles-note"/, file + ' has no case-photo permission note');
   }
 
   for (const file of ['index.html', 'en/index.html', 'zh-hans/index.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     assert.doesNotMatch(html, /class="article-filters"/, file + ' has no homepage category controls');
     assert.match(html, /id="home-article-list"/);
+    assert.doesNotMatch(html, /class="articles-note"/, file + ' has no case-photo permission note');
   }
 });
 

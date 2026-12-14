@@ -185,6 +185,8 @@ test('published inspection cases project only safe fields, group by normalized e
     assert.match(selected.body, /data-estate-key="青衣花園" open/);
     const detail = await get('/articles.html?id=estate-case-1');
     assert.equal(detail.response.status, 200);
+    assert.match(detail.body, /<meta name="description" content="按屋苑瀏覽香港住宅驗樓個案相片，了解雅博的實地檢驗記錄。">/);
+    assert.doesNotMatch(detail.body, /相片只展示已獲授權公開的住宅檢驗個案/);
     assert.match(detail.body, /class="case-detail-gallery"/);
     assert.doesNotMatch(detail.body, /class="case-description article-copy"/);
     const missing = await get('/articles.html?estate=missing-estate');
