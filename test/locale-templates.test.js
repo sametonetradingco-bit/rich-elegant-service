@@ -21,7 +21,7 @@ test('English homepage contains one local service H1 and all ten primary section
   assert.ok(heroImage);
   assert.match(attr(heroImage[1], 'alt'), /(?:home|property|residential).*inspection/i);
   const headingKeys = ['新樓、二手樓及裝修驗收', '住宅驗樓檢查清單', '點解揀雅博獨立驗樓師？',
-    '驗樓服務收費', '驗樓流程：由預約到收報告', '網誌／最新優惠', '常見問題', '雅博工程公司',
+    '驗樓服務收費', '驗樓流程：由預約到收報告', '檢驗個案', '常見問題', '雅博工程公司',
     '尋求合作', '預約上門驗樓'];
   assert.equal(Object.keys(copy.h2).length, 10, 'only current primary heading keys remain');
   const expected = headingKeys.map(key => copy.h2[key]);
@@ -31,7 +31,7 @@ test('English homepage contains one local service H1 and all ten primary section
     'Why choose our independent home inspectors?',
     'Home inspection fees',
     'From booking to your inspection report',
-    'Blog / latest offers',
+    'Inspection cases',
     'Frequently asked questions',
     'About Rich Elegant Service Co.',
     'Partner with Rich Elegant',

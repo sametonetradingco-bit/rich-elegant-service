@@ -105,7 +105,7 @@ test('published detail is visible before JS with item metadata, canonical and sa
   assert.ok(body.includes('<h1>' + seo.escapeHtml(records[0].title) + '</h1>'));
   assert.equal((body.match(/<h1>/g) || []).length, 1);
   assert.ok(!body.includes('<h2>' + seo.escapeHtml(records[0].title) + '</h2>'));
-  assert.match(body, /href="articles.html">← 返回網誌／最新優惠/);
+  assert.match(body, /href="articles.html">← 返回檢驗個案/);
   assert.match(body, /第二段：窗戶檢查。/);
   assert.match(body, /第一段 &lt;img src=x onerror=alert\(1\)&gt;/);
   assert.ok(body.includes('<link rel="canonical" href="' + seo.escapeHtml(seo.CANONICAL_ORIGIN + seo.articlePath(unusualId)) + '">'));
