@@ -120,6 +120,8 @@
     .article-row .info .meta { font-size: 14px; color: #6b7c93; }
     .article-row .actions { display: flex; gap: 8px; }
     .estate-intro { color: #526579; line-height: 1.7; margin: -12px 0 22px; }
+    .dashboard-help { margin: 16px 0 22px; }
+    .estate-status-note { display: block; margin-top: 8px; color: #6b7c93; font-size: 13px; line-height: 1.6; }
     .estate-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 16px; }
     .estate-card .thumb-sm { width: 72px; height: 72px; border-radius: 9px; background: #e8f0f8; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .estate-card .thumb-sm img { width: 100%; height: 100%; object-fit: cover; }
@@ -231,7 +233,7 @@
             <button class="btn btn-dark" onclick="showPage('estate-create')">＋ 新增屋苑</button>
             <button class="btn btn-edit" onclick="showPage('estates')">🏘️ 管理屋苑</button>
           </div>
-          <p class="estate-intro">建立屋苑後會直接進入相簿新增相片；管理屋苑可再次查看及更新屋苑相片。</p>
+          <p class="estate-intro dashboard-help">建立屋苑後會直接進入相簿新增相片；管理屋苑可再次查看及更新屋苑相片。</p>
         </div>
 
         <!-- Create Estate -->
@@ -241,6 +243,7 @@
           <div id="estateCreateForm" class="estate-create-form">
             <div class="form-group"><label for="newEstateName">屋苑名稱 *</label><input type="text" id="newEstateName" maxlength="120" placeholder="例如：大埔上然（Le Mont）"></div>
             <div class="form-group"><label for="newEstateDescription">相簿描述（選填）</label><textarea id="newEstateDescription" maxlength="2000" style="min-height:90px;" placeholder="可簡單描述相片或檢驗內容"></textarea></div>
+            <div class="form-group"><label for="newEstateStatus">相簿狀態</label><select id="newEstateStatus"><option value="draft" selected>草稿</option><option value="published">已公開</option></select><small class="estate-status-note">如選「已公開」，之後新增的相片會公開顯示；未完成時可選「草稿」。</small></div>
             <div class="estate-detail-actions"><button class="btn btn-dark btn-sm" onclick="createEstateAlbum()">建立屋苑</button><button class="btn btn-outline btn-sm" style="border-color:#e2e8f0;color:#6b7c93;" onclick="showPage('estates')">取消</button></div>
           </div>
         </div>
@@ -544,14 +547,16 @@
     async function createEstateAlbum() {
       var estateName = document.getElementById('newEstateName').value.trim();
       var description = document.getElementById('newEstateDescription').value.trim();
+      var status = document.getElementById('newEstateStatus').value;
       if (!estateName) { showToast('請輸入屋苑名稱。', true); return; }
       try {
         var result = await apiFetch('/api/estates', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ estateName: estateName, description: description, status: 'draft' })
+          body: JSON.stringify({ estateName: estateName, description: description, status: status })
         });
         document.getElementById('newEstateName').value = '';
         document.getElementById('newEstateDescription').value = '';
+        document.getElementById('newEstateStatus').value = 'draft';
         selectedEstateId = '';
         showPageDirect('estates');
         await loadEstates();

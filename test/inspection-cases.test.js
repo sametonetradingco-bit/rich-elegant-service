@@ -77,6 +77,11 @@ test('admin exposes only overview, estate creation and estate management, with a
   assert.match(nav[1], /新增屋苑/);
   assert.match(nav[1], /管理屋苑/);
   assert.match(admin, /<div id="page-estate-create" class="hidden">[\s\S]*?id="newEstateName"/);
+  assert.match(admin, /id="newEstateStatus"[\s\S]*?<option value="draft" selected>草稿<\/option><option value="published">已公開<\/option>/);
+  assert.match(admin, /var status = document\.getElementById\('newEstateStatus'\)\.value/);
+  assert.match(admin, /JSON\.stringify\(\{ estateName: estateName, description: description, status: status \}\)/);
+  assert.match(admin, /class="estate-intro dashboard-help"/);
+  assert.match(admin, /\.dashboard-help \{ margin: 16px 0 22px; \}/);
   assert.match(admin, /function showPage\(page\)[\s\S]*?var visiblePages = \['dashboard', 'estate-create', 'estates'\]/);
   assert.match(admin, /function showPageDirect\(page\)[\s\S]*?var visiblePages = \['dashboard', 'estate-create', 'estates'\]/);
   assert.match(admin, /document\.getElementById\('statEstates'\)/);
