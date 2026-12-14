@@ -145,6 +145,23 @@ test('all public templates have reciprocal, page-specific language choices; the 
   }
 });
 
+test('all home and process flows use the revised report wording and omit inspection-day preparation', () => {
+  const reportCopy = {
+    'zh-Hant': '驗樓完成後 2 個工作天內交付詳細圖文報告，列出問題及位置標示。驗樓完成並收到報告後才支付全費。',
+    en: 'Within 2 working days after the home inspection is completed, we will deliver a detailed report with photos that lists the issues and marks their locations. Full payment is due only after the inspection is complete and you have received the report.',
+    'zh-Hans': '验房完成后 2 个工作日内交付详细图文报告，列出问题及位置标注。验房完成并收到报告后才支付全部费用。',
+  };
+  const preparationCopy = /驗樓當日準備|準備鑰匙及門禁|確認已接通水電|提供平面圖|Preparing for inspection day|Prepare the keys and access cards|Confirm that water and electricity are connected|Provide a floor plan|验房当日准备|准备钥匙及门禁|确认已接通水电|提供平面图/;
+  for (const code of Object.keys(editions)) {
+    for (const page of ['index', 'process']) {
+      const html = source(code, page);
+      assert.ok(html.includes(reportCopy[code]), `${code}/${page} uses the revised report wording`);
+      assert.doesNotMatch(html, /列出問題及改善建議|listing the issues and recommendations for improvement|列出问题及改善建议/);
+    }
+    assert.doesNotMatch(source(code, 'process'), preparationCopy, `${code} removes the full inspection-day preparation section`);
+  }
+});
+
 test('localized pricing pages show limited-time and regular rates and minimum fees', () => {
   for (const code of ['en','zh-Hans']) {
     const html = source(code,'pricing');
