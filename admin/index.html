@@ -182,7 +182,7 @@
   <div id="loginScreen" class="admin-login">
     <div class="login-box">
       <h1>雅博工程公司</h1>
-      <p class="sub">文章及屋苑相簿管理</p>
+      <p class="sub">屋苑相簿管理</p>
       <div id="loginError" class="login-error">密碼錯誤，請再試一次</div>
       <div class="form-group">
         <label for="loginPassword">管理員密碼</label>
@@ -203,10 +203,9 @@
     </div>
     <div class="admin-body">
       <nav class="admin-nav">
-        <a href="#" class="active" onclick="showPage('dashboard'); return false;">📊 總覽</a>
-        <a href="#" onclick="showPage('articles'); return false;">📝 內容管理</a>
-        <a href="#" onclick="showPage('estates'); return false;">🏘️ 屋苑相簿</a>
-        <a href="#" onclick="showPage('editor'); return false;">✏️ 新增內容</a>
+        <a href="#" class="active" data-page="dashboard" onclick="showPage('dashboard'); return false;">📊 總覽</a>
+        <a href="#" data-page="estate-create" onclick="showPage('estate-create'); return false;">＋ 新增屋苑</a>
+        <a href="#" data-page="estates" onclick="showPage('estates'); return false;">🏘️ 管理屋苑</a>
       </nav>
       <main class="admin-content">
 
@@ -215,20 +214,35 @@
           <h2>總覽</h2>
           <div class="stat-cards">
             <div class="stat-card">
-              <div class="num" id="statTotal">0</div>
-              <div class="lbl">內容總數</div>
+              <div class="num" id="statEstates">0</div>
+              <div class="lbl">屋苑總數</div>
             </div>
             <div class="stat-card">
-              <div class="num" id="statPublished">0</div>
-              <div class="lbl">已發佈內容</div>
+              <div class="num" id="statPublishedEstates">0</div>
+              <div class="lbl">已公開屋苑</div>
             </div>
             <div class="stat-card">
-              <div class="num" id="statDraft">0</div>
-              <div class="lbl">草稿內容</div>
+              <div class="num" id="statPhotos">0</div>
+              <div class="lbl">屋苑相片總數</div>
             </div>
           </div>
-          <h3 style="font-size:18px;font-weight:700;color:#0f2b46;margin-bottom:16px;">最近更新內容</h3>
-          <div id="recentArticles"></div>
+          <h3 style="font-size:18px;font-weight:700;color:#0f2b46;margin:24px 0 12px;">快捷入口</h3>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-dark" onclick="showPage('estate-create')">＋ 新增屋苑</button>
+            <button class="btn btn-edit" onclick="showPage('estates')">🏘️ 管理屋苑</button>
+          </div>
+          <p class="estate-intro">建立屋苑後會直接進入相簿新增相片；管理屋苑可再次查看及更新屋苑相片。</p>
+        </div>
+
+        <!-- Create Estate -->
+        <div id="page-estate-create" class="hidden">
+          <h2>新增屋苑</h2>
+          <p class="estate-intro">填寫屋苑名稱及選填描述。建立後會直接打開相簿，讓你新增驗樓相片。</p>
+          <div id="estateCreateForm" class="estate-create-form">
+            <div class="form-group"><label for="newEstateName">屋苑名稱 *</label><input type="text" id="newEstateName" maxlength="120" placeholder="例如：大埔上然（Le Mont）"></div>
+            <div class="form-group"><label for="newEstateDescription">相簿描述（選填）</label><textarea id="newEstateDescription" maxlength="2000" style="min-height:90px;" placeholder="可簡單描述相片或檢驗內容"></textarea></div>
+            <div class="estate-detail-actions"><button class="btn btn-dark btn-sm" onclick="createEstateAlbum()">建立屋苑</button><button class="btn btn-outline btn-sm" style="border-color:#e2e8f0;color:#6b7c93;" onclick="showPage('estates')">取消</button></div>
+          </div>
         </div>
 
         <!-- Articles List -->
@@ -243,15 +257,9 @@
         <!-- Estate Albums -->
         <div id="page-estates" class="hidden">
           <div class="toolbar">
-            <h2 style="margin-bottom:0;">屋苑相簿</h2>
-            <button class="btn btn-dark btn-sm" onclick="toggleEstateCreateForm(true)">＋ 新增屋苑</button>
+            <h2 style="margin-bottom:0;">管理屋苑</h2>
           </div>
-          <p class="estate-intro">先建立屋苑，再進入屋苑分次上傳驗樓相片；每次最多 10 張，每張上限 3MB。舊有檢驗個案所屬屋苑亦會列在這裏，新增相片時會保留原有資料。</p>
-          <div id="estateCreateForm" class="estate-create-form hidden">
-            <div class="form-group"><label for="newEstateName">屋苑名稱 *</label><input type="text" id="newEstateName" maxlength="120" placeholder="例如：大埔上然（Le Mont）"></div>
-            <div class="form-group"><label for="newEstateDescription">相簿描述（選填）</label><textarea id="newEstateDescription" maxlength="2000" style="min-height:90px;" placeholder="可簡單描述相片或檢驗內容"></textarea></div>
-            <div class="estate-detail-actions"><button class="btn btn-dark btn-sm" onclick="createEstateAlbum()">建立屋苑</button><button class="btn btn-outline btn-sm" style="border-color:#e2e8f0;color:#6b7c93;" onclick="toggleEstateCreateForm(false)">取消</button></div>
-          </div>
+          <p class="estate-intro">選擇屋苑進入相簿，可查看、上傳或刪除該屋苑的驗樓相片。</p>
           <div id="estateList"></div>
           <div id="estateDetail" class="hidden"></div>
         </div>
@@ -409,7 +417,6 @@
         .then(function () {
           document.getElementById('loginPassword').value = '';
           showAdminPanel();
-          loadArticles();
           loadEstates();
         })
         .catch(function (error) {
@@ -427,7 +434,6 @@
     apiFetch('/api/auth/session')
       .then(function () {
         showAdminPanel();
-        loadArticles();
         loadEstates();
       })
       .catch(function (error) {
@@ -437,19 +443,22 @@
     // ---- Navigation ----
     function showPage(page) {
       if (uploadsInProgress) { showToast('請等候圖片上傳完成後再切換頁面。', true); return; }
-      ['dashboard', 'articles', 'estates', 'editor'].forEach(function (p) {
-        document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
+      var visiblePages = ['dashboard', 'estate-create', 'estates'];
+      if (visiblePages.indexOf(page) === -1) return;
+      ['dashboard', 'estate-create', 'estates', 'articles', 'editor'].forEach(function (p) {
+        var pageNode = document.getElementById('page-' + p);
+        if (pageNode) pageNode.classList.toggle('hidden', p !== page);
       });
       document.querySelectorAll('.admin-nav a').forEach(function (a) {
-        a.classList.remove('active');
+        a.classList.toggle('active', a.getAttribute('data-page') === page);
       });
-      document.querySelectorAll('.admin-nav a')[['dashboard', 'articles', 'estates', 'editor'].indexOf(page)].classList.add('active');
       if (page === 'dashboard') renderDashboard();
-      if (page === 'articles') renderArticlesList();
-      if (page === 'estates') loadEstates();
-      if (page === 'editor' && !document.getElementById('editId').value) {
-        document.getElementById('editorTitle').textContent = '新增內容';
-        updateEditorMode();
+      if (page === 'estate-create') document.getElementById('newEstateName').focus();
+      if (page === 'estates') {
+        selectedEstateId = '';
+        document.getElementById('estateList').classList.remove('hidden');
+        document.getElementById('estateDetail').classList.add('hidden');
+        loadEstates();
       }
     }
 
@@ -492,26 +501,12 @@
 
     // ---- Render Dashboard ----
     function renderDashboard() {
-      var content = contentArticles();
-      var total = content.length;
-      var published = content.filter(function (a) { return a.status === 'published'; }).length;
-      var draft = total - published;
-      document.getElementById('statTotal').textContent = total;
-      document.getElementById('statPublished').textContent = published;
-      document.getElementById('statDraft').textContent = draft;
-
-      var recent = content.slice(0, 5);
-      var html = '';
-      if (recent.length === 0) {
-        html = '<div class="empty-state"><div class="icon">📝</div><p>暫無內容，點擊「新增內容」開始建立！</p></div>';
-      } else {
-        html = '<table class="admin-table"><thead><tr><th>標題</th><th>分類</th><th>日期</th><th>狀態</th></tr></thead><tbody>';
-        recent.forEach(function (a) {
-          html += '<tr><td>' + esc(a.title) + '</td><td>' + esc(categoryLabel(a.category)) + '</td><td>' + esc(a.date) + '</td><td><span class="badge ' + (a.status === 'published' ? 'badge-success' : 'badge-warning') + '">' + (a.status === 'published' ? '已發佈' : '草稿') + '</span></td></tr>';
-        });
-        html += '</tbody></table>';
-      }
-      document.getElementById('recentArticles').innerHTML = html;
+      var estateCount = estates.length;
+      var publishedCount = estates.filter(function (estate) { return estate.status === 'published'; }).length;
+      var photoCount = estates.reduce(function (total, estate) { return total + (Number(estate.photoCount) || 0); }, 0);
+      document.getElementById('statEstates').textContent = estateCount;
+      document.getElementById('statPublishedEstates').textContent = publishedCount;
+      document.getElementById('statPhotos').textContent = photoCount;
     }
 
     // ---- Render Articles List ----
@@ -539,17 +534,11 @@
       return apiFetch('/api/estates')
         .then(function (data) {
           estates = data;
+          renderDashboard();
           renderEstateList();
           if (selectedEstateId) renderEstateDetail();
         })
         .catch(function (error) { handleApiError(error, '載入屋苑相簿失敗'); });
-    }
-
-    function toggleEstateCreateForm(show) {
-      document.getElementById('estateCreateForm').classList.toggle('hidden', !show);
-      document.getElementById('estateList').classList.toggle('hidden', show);
-      document.getElementById('estateDetail').classList.add('hidden');
-      if (show) document.getElementById('newEstateName').focus();
     }
 
     async function createEstateAlbum() {
@@ -563,7 +552,8 @@
         });
         document.getElementById('newEstateName').value = '';
         document.getElementById('newEstateDescription').value = '';
-        toggleEstateCreateForm(false);
+        selectedEstateId = '';
+        showPageDirect('estates');
         await loadEstates();
         openEstateAlbum(result.album.id);
         showToast('屋苑已建立，現在可以新增相片。');
@@ -587,7 +577,7 @@
 
     function openEstateAlbum(id) {
       selectedEstateId = id;
-      document.getElementById('estateCreateForm').classList.add('hidden');
+      showPageDirect('estates');
       document.getElementById('estateList').classList.add('hidden');
       renderEstateDetail();
     }
@@ -919,16 +909,14 @@
     }
 
     function showPageDirect(page) {
-      ['dashboard', 'articles', 'estates', 'editor'].forEach(function (p) {
-        document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
+      var visiblePages = ['dashboard', 'estate-create', 'estates'];
+      if (visiblePages.indexOf(page) === -1) return;
+      ['dashboard', 'estate-create', 'estates', 'articles', 'editor'].forEach(function (p) {
+        var pageNode = document.getElementById('page-' + p);
+        if (pageNode) pageNode.classList.toggle('hidden', p !== page);
       });
-      document.querySelectorAll('.admin-nav a').forEach(function (a, i) {
-        a.classList.toggle('active',
-          (page === 'dashboard' && i === 0) ||
-          (page === 'articles' && i === 1) ||
-          (page === 'estates' && i === 2) ||
-          (page === 'editor' && i === 3)
-        );
+      document.querySelectorAll('.admin-nav a').forEach(function (a) {
+        a.classList.toggle('active', a.getAttribute('data-page') === page);
       });
     }
 

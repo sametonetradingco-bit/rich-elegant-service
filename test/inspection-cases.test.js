@@ -54,7 +54,7 @@ test('admin form separates case fields and warns public photo URLs are not priva
   assert.match(admin, /即使案例仍是草稿，持有網址的人亦可能查看/);
   assert.match(admin, /移除 GPS／EXIF 等位置資料/);
   assert.match(admin, /公開檢驗個案前，請至少上傳一張相片/);
-  assert.match(admin, /onclick="showPage\('estates'\); return false;">🏘️ 屋苑相簿/);
+  assert.match(admin, /onclick="showPage\('estates'\); return false;">🏘️ 管理屋苑/);
   assert.match(admin, /id="newEstateName" maxlength="120"/);
   assert.match(admin, /function createEstateAlbum\(/);
   assert.match(admin, /function uploadEstatePhotos\(/);
@@ -63,4 +63,25 @@ test('admin form separates case fields and warns public photo URLs are not priva
   assert.match(admin, /addEventListener\('drop'/);
   assert.match(admin, /is-drag-over/);
   assert.match(admin, /Array\.isArray\(input\) \? input : Array\.from\(input\.files \|\| \[\]\)/);
+});
+
+test('admin exposes only overview, estate creation and estate management, with album flow', function () {
+  const admin = fs.readFileSync(path.join(root, 'admin/index.html'), 'utf8');
+  const nav = admin.match(/<nav class="admin-nav">([\s\S]*?)<\/nav>/);
+  assert.ok(nav, 'admin navigation exists');
+  assert.equal((nav[1].match(/<a\b/g) || []).length, 3, 'navigation has exactly three entries');
+  assert.deepEqual(Array.from(nav[1].matchAll(/data-page="([^"]+)"/g), match => match[1]), [
+    'dashboard', 'estate-create', 'estates'
+  ]);
+  assert.match(nav[1], /總覽/);
+  assert.match(nav[1], /新增屋苑/);
+  assert.match(nav[1], /管理屋苑/);
+  assert.match(admin, /<div id="page-estate-create" class="hidden">[\s\S]*?id="newEstateName"/);
+  assert.match(admin, /function showPage\(page\)[\s\S]*?var visiblePages = \['dashboard', 'estate-create', 'estates'\]/);
+  assert.match(admin, /function showPageDirect\(page\)[\s\S]*?var visiblePages = \['dashboard', 'estate-create', 'estates'\]/);
+  assert.match(admin, /document\.getElementById\('statEstates'\)/);
+  assert.match(admin, /document\.getElementById\('statPublishedEstates'\)/);
+  assert.match(admin, /document\.getElementById\('statPhotos'\)/);
+  assert.match(admin, /showPageDirect\('estates'\);[\s\S]*?await loadEstates\(\);[\s\S]*?openEstateAlbum\(result\.album\.id\)/);
+  assert.match(admin, /function openEstateAlbum\(id\)[\s\S]*?showPageDirect\('estates'\)/);
 });
