@@ -115,7 +115,7 @@ test('Homepage keeps service FAQs and omits the requested optional home-only blo
   const process = html.slice(html.indexOf('id="home-process"'), html.indexOf('id="home-articles"'));
   assert.doesNotMatch(process, /home-process-prep|驗樓當日準備/);
   const partnerships = html.slice(html.indexOf('id="home-partnerships"'), html.indexOf('</main>'));
-  assert.doesNotMatch(partnerships, /home-partner-faq|合作與學驗樓常見問題/);
+  assert.doesNotMatch(partnerships, /home-partner-faq|合作常見問題/);
   for (const page of pages) {
     const localized = fs.readFileSync(path.join(root, page), 'utf8');
     assert.doesNotMatch(localized, /home-process-prep|home-partner-faq/, `${page} omits both optional home-only blocks`);

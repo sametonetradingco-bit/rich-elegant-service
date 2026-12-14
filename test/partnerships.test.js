@@ -5,18 +5,18 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const editions = [
-  { directory: '', label: '尋求合作', sectionHeading: '合作對象及安排', collaboration: /合作/, audiences: [/地產|代理/, /清潔/, /滅蟲|除蟲/, /搬運|搬屋|搬家/, /維修|修繕|執修/, /防水|防漏/, /消防工程/, /室內設計/, /家居保險/],
+  { directory: '', label: '尋求合作', sectionHeading: '合作對象及安排', faqHeading: '合作常見問題', learningQuestion: '我想學驗樓，可以搵雅博嗎？', serviceAudience: /服務對象包括個人、團體、企業、政府、學校等。/, collaboration: /合作/, audiences: [/地產|代理/, /清潔/, /滅蟲|除蟲/, /搬運|搬屋|搬家/, /消防工程/, /室內設計/, /家居保險/],
     incoming: /(?:歡迎|可以)[^。]*雅博[^。]*(?:聯絡方法|聯絡資料|轉介)/,
     outgoing: /(?:雅博|我們|我哋)[^。]*(?:轉介|介紹|推薦)[^。]*(?:夥伴|服務商|你嘅服務)/,
     choice: /(?:客戶|客人)[^。]*(?:選擇|自行決定|自己決定)/, consent: /同意/, independent: /獨立[^。]*報告|報告[^。]*獨立/,
     learning: /學|了解|認識|入行/, inspection: /驗樓|驗房|檢驗/, referral: /轉介|介紹|推薦/ },
-  { directory: 'zh-hans', label: '寻求合作', sectionHeading: '合作对象及安排', collaboration: /合作/, audiences: [/地产|代理|房产中介/, /清洁/, /灭虫|除虫|虫害防治/, /搬运|搬屋|搬家/, /维修|修缮/, /防水/, /消防工程/, /室内设计/, /家居保险/],
+  { directory: 'zh-hans', label: '寻求合作', sectionHeading: '合作对象及安排', faqHeading: '合作常见问题', learningQuestion: '我想学习验房，可以联系雅博吗？', serviceAudience: /服务对象包括个人、团体、企业、政府、学校等。/, collaboration: /合作/, audiences: [/地产|代理|房产中介/, /清洁/, /灭虫|除虫|虫害防治/, /搬运|搬屋|搬家/, /消防工程/, /室内设计/, /家居保险/],
     incoming: /(?:欢迎|可以)[^。]*雅博[^。]*(?:联系方式|联系信息|转介)/,
     outgoing: /(?:雅博|我们)[^。]*(?:转介|介绍|推荐)[^。]*(?:伙伴|服务商|你的团队)/,
     choice: /(?:客户|客人)[\s\S]*?(?:选择|自行决定)/, consent: /同意/, independent: /独立[\s\S]*?报告|报告[\s\S]*?独立/,
     learning: /学|了解|认识|入行/, inspection: /验楼|验房|检验/, referral: /转介|介绍|推荐/ },
-  { directory: 'en', label: 'Partnerships', sectionHeading: 'Who we work with and how', collaboration: /collaborat|partner/i,
-    audiences: [/agents?/i, /clean/i, /pest/i, /mov(?:er|ing|al)/i, /repair/i, /waterproof/i, /fire(?:-services|-safety)?/i, /interior\s+design/i, /home\s+insur/i],
+  { directory: 'en', label: 'Partnerships', sectionHeading: 'Who we work with and how', faqHeading: 'Partnership FAQs', learningQuestion: 'I’d like to learn home inspection. Can I contact Rich Elegant Service Co.?', serviceAudience: /Our services are for individuals, groups, businesses, government bodies, schools and more\./, collaboration: /collaborat|partner/i,
+    audiences: [/agents?/i, /clean/i, /pest/i, /mov(?:er|ing|al)/i, /fire(?:-services|-safety)?/i, /interior\s+design/i, /home\s+insur/i],
     incoming: /(?:client|customer)[^.]*inspection[^.]*pass on our contact details/i,
     outgoing: /(?:we|Rich Elegant)[^.]*(?:refer|introduc)[^.]*(?:partners?|providers?|your team)/i,
     choice: /(?:clients?|customers?)[\s\S]*?(?:choos|choice|decid|select)/i, consent: /consent|permission|agree/i,
@@ -122,7 +122,7 @@ for (const edition of editions) {
     assert.notEqual(learning, referral, 'learning and referral actions have distinct prefilled messages');
   });
 
-  test(`${filename}: FAQ has a localized H3 and five native questions, with only the first answer initially open`, () => {
+  test(`${filename}: FAQ has a localized H3 and two native questions, with only the first answer initially open`, () => {
     const html = source(edition);
     assert.equal([...html.matchAll(/<[a-z][a-z0-9:-]*\b([^>]*)>/gi)].filter(([, attrs]) => attr(attrs, 'id') === 'partnership-faq').length, 1, 'FAQ fragment ID is unique in the whole document');
     const faq = faqIn(partnerships(edition));
@@ -130,9 +130,10 @@ for (const edition of editions) {
     assert.equal(headings.length, 1, 'FAQ adds one H3 instead of replacing the section H2');
     assert.ok(text(headings[0][1]), 'FAQ heading has visible text');
     localized(text(headings[0][1]), edition, 'FAQ heading');
+    assert.equal(text(headings[0][1]), edition.faqHeading, 'FAQ heading uses the requested localized wording');
     const items = [...faq.inner.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details\s*>/gi)];
-    assert.equal(items.length, 5, 'FAQ contains exactly five native details elements');
-    assert.equal([...faq.inner.matchAll(/<details\b/gi)].length, 5, 'FAQ questions are not nested details');
+    assert.equal(items.length, 2, 'FAQ contains exactly two native details elements');
+    assert.equal([...faq.inner.matchAll(/<details\b/gi)].length, 2, 'FAQ questions are not nested details');
     assert.ok(headings[0].index < items[0].index, 'FAQ heading precedes its questions');
     items.forEach(([, attrs, inner], index) => {
       assert.equal(hasAttr(attrs, 'open'), index === 0, `question ${index + 1} has the intended initial disclosure state`);
@@ -149,6 +150,7 @@ for (const edition of editions) {
       }
       localized(text(inner), edition, `FAQ question ${index + 1}`);
       if (index === 0) {
+        assert.equal(text(summaries[0][1]), edition.learningQuestion, 'first question uses the approved wording');
         const answer = answers.map(([, paragraph]) => paragraph).join(' ');
         assert.match(text(answer), edition.learning, 'first answer invites readers interested in learning');
         assert.match(text(answer), edition.inspection, 'first answer discusses inspection');
@@ -182,6 +184,14 @@ for (const edition of editions) {
       assert.match(text(homeSection), audience, 'homepage includes each partner audience');
       assert.match(text(html), audience, 'standalone page includes each partner audience');
     }
+  });
+
+  test(`${filename}: About identifies the requested service audiences`, () => {
+    const about = text(aboutSource(edition));
+    assert.match(about, edition.serviceAudience, 'About page lists individuals, organizations and institutions');
+    const homepage = fs.readFileSync(path.join(root, edition.directory, 'index.html'), 'utf8');
+    const homeAbout = elementById(homepage, 'section', 'home-about').inner;
+    assert.match(text(homeAbout), edition.serviceAudience, 'homepage About section uses the same audience sentence');
   });
 }
 
