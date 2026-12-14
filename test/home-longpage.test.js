@@ -104,7 +104,7 @@ test('Homepage provides the shared fee estimator in all three language editions'
   }
 });
 
-test('Homepage keeps service FAQs and omits the requested optional home-only blocks', () => {
+test('Homepage keeps service FAQs, omits preparation details and shows the partnership FAQ in all locales', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const faqStart = html.indexOf('id="faq"');
   const aboutStart = html.indexOf('id="home-about"', faqStart);
@@ -115,10 +115,39 @@ test('Homepage keeps service FAQs and omits the requested optional home-only blo
   const process = html.slice(html.indexOf('id="home-process"'), html.indexOf('id="home-articles"'));
   assert.doesNotMatch(process, /home-process-prep|驗樓當日準備/);
   const partnerships = html.slice(html.indexOf('id="home-partnerships"'), html.indexOf('</main>'));
-  assert.doesNotMatch(partnerships, /home-partner-faq|合作常見問題/);
+  assert.match(partnerships, /class="home-partner-faq"/);
+  assert.match(partnerships, /<h3>合作常見問題<\/h3>/);
   for (const page of pages) {
     const localized = fs.readFileSync(path.join(root, page), 'utf8');
-    assert.doesNotMatch(localized, /home-process-prep|home-partner-faq/, `${page} omits both optional home-only blocks`);
+    assert.doesNotMatch(localized, /home-process-prep/, `${page} omits the removed preparation block`);
+    assert.match(localized, /class="home-partner-faq"/, `${page} shows the partnership FAQ on the homepage`);
+  }
+});
+
+test('Homepage mirrors both localized partnership questions and answers from the dedicated page', () => {
+  const editions = [
+    {home: 'index.html', page: 'partnerships.html', heading: '合作常見問題'},
+    {home: 'en/index.html', page: 'en/partnerships.html', heading: 'Partnership FAQs'},
+    {home: 'zh-hans/index.html', page: 'zh-hans/partnerships.html', heading: '合作常见问题'}
+  ];
+  const details = markup => [...markup.matchAll(/<details\b[\s\S]*?<\/details\s*>/g)].map(([item]) => item.replace(/\s+/g, ' ').trim());
+  for (const edition of editions) {
+    const home = fs.readFileSync(path.join(root, edition.home), 'utf8');
+    const homeStart = home.indexOf('id="home-partnerships"');
+    const homeEnd = home.indexOf('</section>', homeStart);
+    const section = home.slice(homeStart, homeEnd);
+    const faqStart = section.indexOf('id="home-partner-faq"');
+    assert.ok(faqStart >= 0, `${edition.home} places the FAQ inside the partnerships section`);
+    const faq = section.slice(faqStart);
+    assert.ok(faq.includes(`<h3>${edition.heading}</h3>`), `${edition.home} uses the localized FAQ heading`);
+    const homeItems = details(faq);
+    assert.equal(homeItems.length, 2, `${edition.home} shows both partnership questions`);
+
+    const standalone = fs.readFileSync(path.join(root, edition.page), 'utf8');
+    const standaloneStart = standalone.indexOf('id="partnership-faq"');
+    const standaloneEnd = standalone.indexOf('</section>', standaloneStart);
+    const standaloneItems = details(standalone.slice(standaloneStart, standaloneEnd));
+    assert.deepEqual(homeItems, standaloneItems, `${edition.home} keeps both FAQ answers and links in sync`);
   }
 });
 
