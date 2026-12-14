@@ -4,14 +4,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const file = f => fs.readFileSync(path.join(root, f),'utf8');
-const pages = ['index','services','pricing','process','faq','about','articles','not-found'];
+const pages = ['index','services','pricing','process','faq','about','partnerships','articles','not-found'];
 for (const prefix of ['', 'en/', 'zh-hans/']) {
   test(`${prefix || 'Traditional'} uses the public field guide on every page, loads page assets only as needed`, () => {
     for(const page of pages) {
       const html = file(prefix + page + '.html');
       const fieldbookCss = html.match(/href="\/css\/fieldbook-v1\.css(?:\?[^\"]*)?"/g) || [];
       assert.equal(fieldbookCss.length,1);
-      assert.match(fieldbookCss[0], /fieldbook-v1\.css\?v=20261214-pricing-badge-size/);
+      if (page !== 'not-found') assert.match(html, /class="footer-contact-copy"/);
+      assert.match(fieldbookCss[0], /fieldbook-v1\.css\?v=20261214-footer-spacing-price-bold/);
       assert.ok(html.indexOf('href="/css/brand-system-v1.css"') < html.indexOf(fieldbookCss[0]));
       assert.equal(html.includes('href="/css/fieldbook-home-v1.css"'),page==='index');
       assert.equal(html.includes('href="/css/fee-estimator-v1.css"'),page==='pricing'||page==='index');
@@ -31,6 +32,9 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
     assert.doesNotMatch(html,/class="fb-facts|class="fb-fact|class="fb-fee-link"/);
     assert.match(file('css/fieldbook-v1.css'),/\.pricing-original\s*\{[^}]*font-size:\s*16px/);
     assert.match(file('css/fieldbook-v1.css'),/\.pricing-card\s+\.pricing-badge--limited\s*\{[^}]*font-size:\s*13px/);
+    assert.match(file('css/fieldbook-v1.css'),/\.pricing-card\s+\.pricing-amount\s+\.price\s*\{[^}]*font-weight:\s*700/);
+    assert.match(file('css/fieldbook-v1.css'),/\.footer-contact-copy\s*\{[^}]*gap:\s*10px/);
+    assert.match(html,/class="footer-contact-copy"/);
     assert.match(html,/HK\$1,500/); assert.match(html,/id="inspection-scope"/);
     assert.match(html,/id="field-scope-title"/); assert.doesNotMatch(html,/class="hero-stats"|id="inspection-examples"/);
     assert.ok(html.includes('https://wa.me/85291843154'));

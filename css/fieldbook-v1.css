@@ -308,7 +308,7 @@ body > main:not(.admin-main) .pricing-card.featured { border: none; padding-top:
 body > main:not(.admin-main) .pricing-card.featured::before { content: none; }
 body > main:not(.admin-main) .pricing-badge { background: transparent; color: #965537; padding: 0; margin-bottom: 13px; border-radius: 0; font-size: 11px; letter-spacing: .08em; }
 body > main:not(.admin-main) .pricing-card h3 { color: #173c35; font-size: 24px; font-weight: 700; margin-bottom: 26px; }
-body > main:not(.admin-main) .pricing-card .pricing-amount .price { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 76px; color: #173c35; letter-spacing: -.045em; }
+body > main:not(.admin-main) .pricing-card .pricing-amount .price { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 76px; color: #173c35; letter-spacing: -.045em; }
 .pricing-amount .currency { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; color: #173c35; }
 body > main:not(.admin-main) :is(.pricing-min, .pricing-amount .unit) { color: #45574f; }
 body > main:not(.admin-main) .pricing-card .pricing-badge--limited { display: inline-flex; align-self: flex-start; width: fit-content; padding: 6px 10px; margin-bottom: 13px; border: 1px solid #d7c39d; border-radius: 2px; background: #ece4d3; color: #725310; font-size: 13px; font-weight: 700; letter-spacing: .04em; line-height: 1.4; }
@@ -414,6 +414,7 @@ body > .site-footer .footer-col h4 { color: #fff; font-size: 13px; letter-spacin
 body > .site-footer .footer-col a { padding-block: 5px; }
 body > .site-footer .footer-col a:hover { color: #e9c99c; }
 body > .site-footer .footer-contact a { padding: 0; }
+body > .site-footer .footer-contact-copy { display: grid; gap: 10px; }
 body > .site-footer .footer-contact .icon { display: none; }
 body > .site-footer .footer-bottom { color: #bdcbbf; text-align: left; border-top: 1px solid #496357; padding-top: 22px; font-size: 11px; letter-spacing: .025em; padding-right: 65px; }
 body > .site-footer a:focus-visible { outline: 2px solid #e9c99c; outline-offset: 4px; box-shadow: none; }
