@@ -11,7 +11,7 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
       const html = file(prefix + page + '.html');
       const fieldbookCss = html.match(/href="\/css\/fieldbook-v1\.css(?:\?[^\"]*)?"/g) || [];
       assert.equal(fieldbookCss.length,1);
-      assert.match(fieldbookCss[0], /fieldbook-v1\.css\?v=20261212-limited-offer/);
+      assert.match(fieldbookCss[0], /fieldbook-v1\.css\?v=20261214-original-price-size/);
       assert.ok(html.indexOf('href="/css/brand-system-v1.css"') < html.indexOf(fieldbookCss[0]));
       assert.equal(html.includes('href="/css/fieldbook-home-v1.css"'),page==='index');
       assert.equal(html.includes('href="/css/fee-estimator-v1.css"'),page==='pricing'||page==='index');
@@ -28,7 +28,8 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
     assert.doesNotMatch(html, /home-inspection-(?:640|1280|2048)\.webp/, 'no retired banner in src, srcset or zoom link');
     assert.match(html, /<section\b[^>]*class="[^"]*fb-banner\b[^"]*"[^>]*>\s*<h1\b[^>]*class="fb-banner-heading"/, 'banner heading is not constrained inside a container');
     assert.match(html,/home-inspection-only-640\.webp 640w, \/assets\/fieldbook\/home-inspection-only-1280\.webp 1280w, \/assets\/fieldbook\/home-inspection-only-2048\.webp 2048w/);
-    assert.equal((html.match(/class="fb-fact"/g)||[]).length,3);
+    assert.doesNotMatch(html,/class="fb-facts|class="fb-fact|class="fb-fee-link"/);
+    assert.match(file('css/fieldbook-v1.css'),/\.pricing-original\s*\{[^}]*font-size:\s*16px/);
     assert.match(html,/HK\$1,500/); assert.match(html,/id="inspection-scope"/);
     assert.match(html,/id="field-scope-title"/); assert.doesNotMatch(html,/class="hero-stats"|id="inspection-examples"/);
     assert.ok(html.includes('https://wa.me/85291843154'));

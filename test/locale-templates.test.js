@@ -90,11 +90,10 @@ for (const code of Object.keys(editions)) {
     assert.ok([...hero.matchAll(/<[a-z][a-z0-9:-]*\b([^>]*)>/gi)]
       .every(([, raw]) => !hasClass(raw, 'hero-actions')), 'no empty or hidden hero action row');
     const heroLinks = links(hero);
-    assert.equal(heroLinks.length, 2, 'only the banner image and fee-detail links remain');
+    assert.equal(heroLinks.length, 1, 'only the banner image link remains');
     assert.ok(heroLinks.every(([, raw]) => !hasClass(raw, 'btn')), 'neither hero CTA button remains');
     for (const [name, expected] of [
       ['fb-banner-link', '/assets/fieldbook/home-inspection-only-2048.webp'],
-      ['fb-fee-link', route(code, 'pricing')],
     ]) {
       const matches = heroLinks.filter(([, raw]) => hasClass(raw, name));
       assert.equal(matches.length, 1, `${code}: preserved ${name}`);
@@ -102,13 +101,8 @@ for (const code of Object.keys(editions)) {
     }
     const facts = [...hero.matchAll(/<div\b([^>]*)>(?=\s*<strong\b)([\s\S]*?)<\/div\s*>/gi)]
       .filter(([, raw]) => hasClass(raw, 'fb-fact')).map(([, , inner]) => inner);
-    const expectedFacts = {
-      'zh-Hant': [['HK$1,500', '住宅驗樓最低收費'], ['免訂金', '收到報告後才付款'], ['2 個工作天內', '驗樓後交付 PDF 圖文報告']],
-      en: [['HK$1,500', 'Minimum home inspection fee'], ['No deposit', 'Pay when you receive your report'], ['Within 2 working days', 'PDF photo report after inspection']],
-      'zh-Hans': [['HK$1,500', '住宅验房最低收费'], ['免订金', '收到报告后再付款'], ['2 个工作日内', '验房后交付 PDF 图文报告']],
-    };
-    assert.deepEqual(facts.map(fact => [fact.match(/<strong\b[^>]*>([^<]*)<\/strong>/)[1],
-      fact.match(/<span\b[^>]*>([^<]*)<\/span>/)[1]]), expectedFacts[code], 'localized fee/payment facts remain; report deadline is within two working days');
+    assert.equal(facts.length, 0, `${code}: fee, payment and report fact strip is removed`);
+    assert.doesNotMatch(hero, /class="fb-facts|class="fb-fact|class="fb-fee-link"/);
     const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
     const nav = [...header.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/gi)]
       .find(([, raw]) => hasClass(raw, 'main-nav'));
