@@ -19,7 +19,7 @@ test('inspection-case listings show estate albums without blog or offer filters 
     assert.doesNotMatch(html, /data-category="(?:cases|blog|offers|最新優惠)"/, file + ' has no category filter buttons');
     assert.match(html, /<div\b(?=[^>]*\bid="case-list")(?=[^>]*\bclass="case-estate-list")[^>]*>/);
     assert.match(html, new RegExp('<h1>.*' + caseLabel + '.*<\\/h1>'));
-    assert.match(html, /inspection-cases-v1\.css\?v=20261214-estate-albums/);
+    assert.match(html, /inspection-cases-v1\.css\?v=20261214-case-surface/);
   }
 
   for (const file of ['index.html', 'en/index.html', 'zh-hans/index.html']) {
@@ -52,4 +52,9 @@ test('admin form separates case fields and warns public photo URLs are not priva
   assert.match(admin, /即使案例仍是草稿，持有網址的人亦可能查看/);
   assert.match(admin, /移除 GPS／EXIF 等位置資料/);
   assert.match(admin, /公開檢驗個案前，請至少上傳一張相片/);
+  assert.match(admin, /onclick="showPage\('estates'\); return false;">🏘️ 屋苑相簿/);
+  assert.match(admin, /id="newEstateName" maxlength="120"/);
+  assert.match(admin, /function createEstateAlbum\(/);
+  assert.match(admin, /function uploadEstatePhotos\(/);
+  assert.match(admin, /進入此屋苑新增驗樓相片/);
 });

@@ -222,6 +222,110 @@ test('admin can save a case with no description, but published cases need a phot
   } finally { resetCatalog(); }
 });
 
+test('estate albums follow estate then photo workflow and publish a safe multi-photo gallery', async function () {
+  try {
+    resetCatalog();
+    const login = await fetch(base + '/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: 'seo-test-password' })
+    });
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const headers = { Cookie: cookie, 'Content-Type': 'application/json' };
+    assert.equal((await fetch(base + '/api/estates')).status, 401, 'estate management is admin-only');
+
+    const created = await fetch(base + '/api/estates', {
+      method: 'POST', headers, body: JSON.stringify({ estateName: '測試屋苑', description: '相簿說明', status: 'draft' })
+    });
+    assert.equal(created.status, 201);
+    const album = (await created.json()).album;
+    assert.equal(album.type, 'inspection_estate');
+
+    const firstBatch = await fetch(base + '/api/estates/' + album.id + '/photos', {
+      method: 'POST', headers,
+      body: JSON.stringify({ images: ['https://i.public.blob.vercel-storage.com/test-1.jpg', 'https://i.public.blob.vercel-storage.com/test-2.jpg'] })
+    });
+    assert.equal(firstBatch.status, 201);
+    assert.equal((await firstBatch.json()).photos.length, 2);
+    let publicItems = JSON.parse((await get('/api/articles')).body);
+    assert.equal(publicItems.some(function (item) { return item.estateName === '測試屋苑'; }), false, 'draft albums and photos stay private');
+    assert.equal(publicItems.some(function (item) { return item.type === 'inspection_estate' || item.type === 'inspection_photo'; }), false);
+
+    let adminAlbums = await fetch(base + '/api/estates', { headers: { Cookie: cookie } }).then(function (response) { return response.json(); });
+    let adminAlbum = adminAlbums.find(function (item) { return item.id === album.id; });
+    assert.equal(adminAlbum.photoCount, 2);
+    const published = await fetch(base + '/api/estates/' + album.id, {
+      method: 'PUT', headers,
+      body: JSON.stringify({ status: 'published', updatedAt: adminAlbum.updatedAt })
+    });
+    assert.equal(published.status, 200);
+
+    publicItems = JSON.parse((await get('/api/articles')).body);
+    let projected = publicItems.find(function (item) { return item.id === 'estate-album:' + album.id; });
+    assert.ok(projected);
+    assert.equal(projected.description, '相簿說明');
+    assert.deepEqual(projected.images, ['https://i.public.blob.vercel-storage.com/test-1.jpg', 'https://i.public.blob.vercel-storage.com/test-2.jpg']);
+    assert.deepEqual(Object.keys(projected).sort(), ['category', 'content', 'date', 'description', 'estateKey', 'estateName', 'excerpt', 'id', 'image', 'images', 'status', 'title', 'type'].sort());
+    assertNoPrivate(JSON.stringify(projected));
+    const listing = await get('/articles.html?estate=' + encodeURIComponent('測試屋苑'));
+    assert.equal(listing.response.status, 200);
+    assert.match(listing.body, /data-estate-key="測試屋苑" open/);
+    assert.match(listing.body, /相簿說明/);
+    assert.equal((listing.body.match(/class="case-photo-grid"/g) || []).length, 1);
+    const detail = await get('/articles.html?id=' + encodeURIComponent(projected.id));
+    assert.equal(detail.response.status, 200);
+    assert.match(detail.body, /class="case-detail-gallery"/);
+    assert.match(detail.body, /test-1\.jpg/);
+    assert.match(detail.body, /相簿說明/);
+
+    const secondBatch = await fetch(base + '/api/estates/' + album.id + '/photos', {
+      method: 'POST', headers, body: JSON.stringify({ images: ['https://i.public.blob.vercel-storage.com/test-3.jpg'] })
+    });
+    assert.equal(secondBatch.status, 201);
+    projected = JSON.parse((await get('/api/articles')).body).find(function (item) { return item.id === 'estate-album:' + album.id; });
+    assert.equal(projected.images.length, 3, 'later uploads append to the same estate album');
+
+    adminAlbums = await fetch(base + '/api/estates', { headers: { Cookie: cookie } }).then(function (response) { return response.json(); });
+    adminAlbum = adminAlbums.find(function (item) { return item.id === album.id; });
+    const paused = await fetch(base + '/api/estates/' + album.id, {
+      method: 'PUT', headers,
+      body: JSON.stringify({ status: 'draft', updatedAt: adminAlbum.updatedAt })
+    });
+    assert.equal(paused.status, 200);
+    assert.equal(JSON.parse((await get('/api/articles')).body).some(function (item) { return item.id === 'estate-album:' + album.id; }), false);
+  } finally { resetCatalog(); }
+});
+
+test('existing published cases appear as estates and can be continued without destructive migration', async function () {
+  const legacy = {
+    id: 'legacy-case-1', type: 'inspection_case', title: '舊屋苑', estateName: '舊屋苑', description: '',
+    content: '', status: 'published', images: ['https://i.public.blob.vercel-storage.com/legacy-1.jpg'], date: '2026-12-13'
+  };
+  try {
+    resetCatalog(records.concat([legacy]));
+    const login = await fetch(base + '/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: 'seo-test-password' })
+    });
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const headers = { Cookie: cookie, 'Content-Type': 'application/json' };
+    const estates = await fetch(base + '/api/estates', { headers: { Cookie: cookie } }).then(function (response) { return response.json(); });
+    const legacyAlbum = estates.find(function (item) { return item.estateName === '舊屋苑'; });
+    assert.equal(legacyAlbum.id, 'legacy:舊屋苑');
+    assert.equal(legacyAlbum.photoCount, 1);
+    const appended = await fetch(base + '/api/estates/' + encodeURIComponent(legacyAlbum.id) + '/photos', {
+      method: 'POST', headers, body: JSON.stringify({ images: ['https://i.public.blob.vercel-storage.com/legacy-2.jpg'] })
+    });
+    assert.equal(appended.status, 201);
+    const list = await get('/articles.html?estate=' + encodeURIComponent('舊屋苑'));
+    assert.equal(list.response.status, 200);
+    assert.equal((list.body.match(/class="case-estate"/g) || []).length, 1);
+    assert.match(list.body, /2 張相片/);
+    const saved = JSON.parse(fs.readFileSync(catalog, 'utf8'));
+    assert.ok(saved.some(function (item) { return item.id === 'legacy-case-1'; }), 'legacy case record is retained');
+    assert.ok(saved.some(function (item) { return item.type === 'inspection_estate' && item.estateName === '舊屋苑'; }));
+  } finally { resetCatalog(); }
+});
+
 test('empty and unavailable catalog preserve marketing discovery without indexing an empty list', async function () {
   try {
     resetCatalog(records.filter(function (item) { return item.status !== 'published'; }));

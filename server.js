@@ -394,6 +394,180 @@ function cleanupRemovedImages(removed, remainingArticles) {
   });
 }
 
+function normalizeEstateKey(value) {
+  return String(value || '').trim().normalize('NFKC').toLocaleLowerCase('zh-Hant').replace(/\s+/gu, '');
+}
+
+function buildEstateAlbums(items) {
+  const albums = new Map();
+  function getAlbum(key, estateName) {
+    if (!albums.has(key)) albums.set(key, {
+      id: 'legacy:' + key, estateName, estateKey: key, description: '', status: 'draft',
+      createdAt: '', updatedAt: '', hasLegacy: false, photos: [], parentIds: []
+    });
+    return albums.get(key);
+  }
+  items.forEach(function (item) {
+    if (!item || item.type !== 'inspection_estate') return;
+    const estateName = String(item.estateName || '').trim();
+    const key = normalizeEstateKey(estateName);
+    if (!key) return;
+    const album = getAlbum(key, estateName);
+    if (album.id.indexOf('legacy:') === 0) album.id = item.id;
+    album.estateName = estateName;
+    album.description = String(item.description || '').slice(0, 2000);
+    album.status = item.status === 'published' ? 'published' : 'draft';
+    album.createdAt = item.createdAt || '';
+    album.updatedAt = item.updatedAt || item.createdAt || '';
+    album.parentIds.push(item.id);
+  });
+  items.forEach(function (item) {
+    if (!item || item.type !== 'inspection_photo' || typeof item.estateId !== 'string') return;
+    const parent = items.find(function (candidate) { return candidate && candidate.type === 'inspection_estate' && candidate.id === item.estateId; });
+    if (!parent) return;
+    const key = normalizeEstateKey(parent.estateName);
+    const image = seo.safeImageUrl(item.image);
+    if (!key || !image) return;
+    const album = getAlbum(key, parent.estateName);
+    album.photos.push({ id: item.id, image, date: item.date || '', createdAt: item.createdAt || '', legacy: false, published: parent.status === 'published' });
+  });
+  items.forEach(function (item) {
+    if (!item || item.type !== 'inspection_case' || !item.estateName) return;
+    const key = normalizeEstateKey(item.estateName);
+    if (!key) return;
+    const album = getAlbum(key, item.estateName);
+    album.hasLegacy = true;
+    if (!album.description && item.description) album.description = String(item.description).slice(0, 2000);
+    if (album.id.indexOf('legacy:') === 0 && item.status === 'published') album.status = 'published';
+    (Array.isArray(item.images) ? item.images : []).forEach(function (image, index) {
+      const safeImage = seo.safeImageUrl(image);
+      if (!safeImage) return;
+      album.photos.push({
+        id: 'legacy:' + String(item.id) + ':' + index, image: safeImage, date: item.date || '',
+        createdAt: item.createdAt || '', legacy: true, published: item.status === 'published'
+      });
+    });
+  });
+  return Array.from(albums.values()).map(function (album) {
+    album.photos.sort(function (a, b) { return String(b.date || b.createdAt).localeCompare(String(a.date || a.createdAt)); });
+    album.photoCount = album.photos.length;
+    album.publishedPhotoCount = album.photos.filter(function (photo) { return photo.published; }).length;
+    album.canPublish = album.photos.some(function (photo) { return !photo.legacy; }) || album.photos.some(function (photo) { return photo.legacy && photo.published; });
+    delete album.parentIds;
+    return album;
+  }).sort(function (a, b) { return a.estateName.localeCompare(b.estateName, 'zh-Hant'); });
+}
+
+function estateStatus(value) {
+  if (value !== 'published' && value !== 'draft') throw makeHttpError(400, '屋苑相簿狀態不正確');
+  return value;
+}
+
+app.get('/api/estates', requireAdmin, asyncRoute(async function (req, res) {
+  res.json(buildEstateAlbums(await articleStorage.read()));
+}));
+app.post('/api/estates', requireAdmin, requireWritableStorage, asyncRoute(async function (req, res) {
+  const body = req.body || {};
+  const estateName = textValue(body.estateName, '屋苑名稱', 120);
+  const description = textValue(body.description, '相簿描述', 2000);
+  if (!estateName) throw makeHttpError(400, '請輸入屋苑名稱');
+  const estateKey = normalizeEstateKey(estateName);
+  const album = {
+    id: crypto.randomUUID(), type: 'inspection_estate', estateName, estateKey,
+    description: description || '', status: estateStatus(body.status || 'draft'),
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+  };
+  await articleStorage.mutate(function (items) {
+    if (items.some(function (item) {
+      return (item.type === 'inspection_estate' || item.type === 'inspection_case') && normalizeEstateKey(item.estateName) === estateKey;
+    })) throw makeHttpError(409, '這個屋苑已存在，請到屋苑相簿列表管理現有相簿。');
+    items.unshift(album);
+  });
+  res.status(201).json({ success: true, album });
+}));
+app.put('/api/estates/:id', requireAdmin, requireWritableStorage, asyncRoute(async function (req, res) {
+  const body = req.body || {};
+  const estateName = textValue(body.estateName, '屋苑名稱', 120);
+  const description = textValue(body.description, '相簿描述', 2000);
+  const status = body.status === undefined ? undefined : estateStatus(body.status);
+  const updated = await articleStorage.mutate(function (items) {
+    const album = items.find(function (item) { return item.type === 'inspection_estate' && item.id === req.params.id; });
+    if (!album) throw makeHttpError(404, '屋苑相簿不存在');
+    if (body.updatedAt !== undefined && body.updatedAt !== (album.updatedAt || album.createdAt)) {
+      throw makeHttpError(409, '屋苑相簿已被更新，請重新載入後再編輯。');
+    }
+    const nextName = estateName === undefined ? album.estateName : estateName;
+    if (!nextName) throw makeHttpError(400, '請輸入屋苑名稱');
+    const nextKey = normalizeEstateKey(nextName);
+    if (items.some(function (item) {
+      return item.id !== album.id && (item.type === 'inspection_estate' || item.type === 'inspection_case') && normalizeEstateKey(item.estateName) === nextKey;
+    })) throw makeHttpError(409, '另一個屋苑已使用相同名稱，請先處理重複相簿。');
+    if (status === 'published') {
+      const hasNewPhoto = items.some(function (item) { return item.type === 'inspection_photo' && item.estateId === album.id && seo.safeImageUrl(item.image); });
+      const hasPublicLegacyPhoto = items.some(function (item) {
+        return item.type === 'inspection_case' && item.status === 'published' && normalizeEstateKey(item.estateName) === nextKey && Array.isArray(item.images) && item.images.some(seo.safeImageUrl);
+      });
+      if (!hasNewPhoto && !hasPublicLegacyPhoto) throw makeHttpError(400, '相簿至少加入一張相片後才可發佈。');
+    }
+    if (estateName !== undefined) { album.estateName = nextName; album.estateKey = nextKey; }
+    if (description !== undefined) album.description = description;
+    if (status !== undefined) album.status = status;
+    album.updatedAt = new Date().toISOString();
+    return album;
+  });
+  res.json({ success: true, album: updated });
+}));
+app.post('/api/estates/:id/photos', requireAdmin, requireWritableStorage, asyncRoute(async function (req, res) {
+  const value = req.body && req.body.images;
+  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_ARTICLE_IMAGES) {
+    throw makeHttpError(400, '每次請選擇 1 至 10 張相片');
+  }
+  const images = value.map(function (image) {
+    if (typeof image !== 'string' || image.length > 2000 || !seo.safeImageUrl(image)) throw makeHttpError(400, '相片連結不正確');
+    return image;
+  });
+  const date = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Hong_Kong' });
+  const added = await articleStorage.mutate(function (items) {
+    let album = items.find(function (item) { return item.type === 'inspection_estate' && item.id === req.params.id; });
+    if (!album && req.params.id.indexOf('legacy:') === 0) {
+      const key = normalizeEstateKey(req.params.id.slice('legacy:'.length));
+      const legacy = items.filter(function (item) { return item.type === 'inspection_case' && normalizeEstateKey(item.estateName) === key; });
+      if (!legacy.length) throw makeHttpError(404, '屋苑相簿不存在');
+      const estateName = String(legacy[0].estateName || '').trim();
+      const timestamp = new Date().toISOString();
+      album = {
+        id: crypto.randomUUID(), type: 'inspection_estate', estateName, estateKey: key,
+        description: String(legacy.find(function (item) { return item.description; })?.description || '').slice(0, 2000),
+        status: legacy.some(function (item) { return item.status === 'published'; }) ? 'published' : 'draft',
+        createdAt: timestamp, updatedAt: timestamp
+      };
+      items.unshift(album);
+    }
+    if (!album) throw makeHttpError(404, '屋苑相簿不存在');
+    const timestamp = new Date().toISOString();
+    const photos = images.map(function (image) {
+      return { id: crypto.randomUUID(), type: 'inspection_photo', estateId: album.id, image, date, createdAt: timestamp };
+    });
+    items.push(...photos);
+    album.updatedAt = timestamp;
+    return { albumId: album.id, photos };
+  });
+  res.status(201).json({ success: true, albumId: added.albumId, photos: added.photos });
+}));
+app.delete('/api/estates/:id/photos/:photoId', requireAdmin, requireWritableStorage, asyncRoute(async function (req, res) {
+  const deleted = await articleStorage.mutate(function (items) {
+    const album = items.find(function (item) { return item.type === 'inspection_estate' && item.id === req.params.id; });
+    if (!album) throw makeHttpError(404, '屋苑相簿不存在');
+    const index = items.findIndex(function (item) { return item.type === 'inspection_photo' && item.estateId === album.id && item.id === req.params.photoId; });
+    if (index === -1) throw makeHttpError(404, '相片不存在');
+    const removed = items.splice(index, 1)[0];
+    album.updatedAt = new Date().toISOString();
+    return { removed, remaining: items.slice() };
+  });
+  if (!IS_VERCEL) cleanupRemovedImages(deleted.removed, deleted.remaining);
+  res.json({ success: true });
+}));
+
 app.get('/api/articles', asyncRoute(async function (req, res) {
   const articles = await getVisibleArticles(req);
   res.json(articles);
