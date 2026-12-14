@@ -23,22 +23,31 @@ for (const [dir, topics] of Object.entries(labels)) {
     const rows = [...table.matchAll(/<tr\b[^>]*>\s*<th\b[^>]*scope="row"[^>]*>([^<]+)<\/th>([\s\S]*?)<\/tr>/g)];
     assert.deepEqual(rows.map(m => m[1]), topics);
     for (const [, , body] of rows) {
-      const cells = [...body.matchAll(/<td\b[^>]*>\s*<span\b[^>]*>([^<]+)<\/span>\s*([^<]+)<\/td>/g)];
-      assert.deepEqual(cells.map(m => m[1]), titles.slice(1));
-      assert.doesNotMatch(cells[1][2].trim(), /[?？]/u);
-      assert.ok(cells[1][2].trim().length > 2);
+      const cells = [...body.matchAll(/<td\b([^>]*)>([\s\S]*?)<\/td>/g)];
+      assert.equal(cells.length, 2);
+      const mobileLabels = cells.map(([, , content]) => content.match(/<span\b[^>]*class="compare-mobile-label"[^>]*>([^<]+)<\/span>/)?.[1]);
+      assert.deepEqual(mobileLabels, titles.slice(1));
+      assert.match(cells[0][2], /<span\b(?=[^>]*class="compare-thumbs-up")(?=[^>]*aria-hidden="true")[^>]*>👍<\/span>/);
+      assert.doesNotMatch(cells[1][2], /compare-thumbs-up/);
+      const visibleText = content => content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      assert.doesNotMatch(visibleText(cells[1][2]), /[?？]/u);
+      assert.ok(visibleText(cells[0][2]).length > 2);
+      assert.ok(visibleText(cells[1][2]).length > 2);
     }
     assert.match(rows[1][2], /15/); assert.match(rows[2][2], /10/); assert.match(rows[2][2], /1,000/);
     assert.ok(html.indexOf('class="inspection-comparison"') < html.indexOf('id="home-pricing"'));
     assert.doesNotMatch(table, /<blockquote/);
     const prices = { '': '收費混亂，坐地起價。', 'zh-hans/': '收费混乱，坐地起价。', 'en/': 'Unclear fees and on-the-spot price increases.' };
     assert.ok(rows[4][2].includes(prices[dir]), 'right column includes the owner-supplied pricing comparison');
-    assert.match(html, /href="\/css\/inspection-comparison-v1\.css\?v=20261211-about-fixes"/);
+    assert.match(html, /href="\/css\/inspection-comparison-v1\.css\?v=20261214-thumbs-up"/);
     const css = read('css/inspection-comparison-v1.css');
     const rowHeaderRule = css.match(/\.fb-why \.inspection-comparison \.inspect-compare-table tbody th\[scope="row"\]\s*\{([^}]*)\}/);
     assert.ok(rowHeaderRule, 'comparison row headers have a dedicated style rule');
     assert.match(rowHeaderRule[1], /text-align:\s*center\s*;/, 'comparison row headers are centered');
     assert.match(rowHeaderRule[1], /vertical-align:\s*middle\s*;/, 'comparison row headers are vertically centered');
+    const thumbRule = css.match(/\.fb-why \.inspection-comparison \.compare-thumbs-up\s*\{([^}]*)\}/);
+    assert.ok(thumbRule, 'thumb icons have a dedicated comparison-table style rule');
+    assert.match(thumbRule[1], /margin-inline-end:\s*0\.35em\s*;/, 'thumb icons have readable spacing before the offer copy');
     assert.doesNotMatch(read(dir+'services.html'), /inspection-comparison-v1\.css/);
   });
 }

@@ -126,6 +126,14 @@ body > main:not(.admin-main) .fb-why > .container > :is(.section-header, .inspec
   display: none;
 }
 
+.fb-why .inspection-comparison .compare-thumbs-up {
+  display: inline-block;
+  margin-inline-end: 0.35em;
+  font-size: 1.05em;
+  line-height: 1;
+  vertical-align: -0.08em;
+}
+
 /* Stack each criterion with both answers, in DOM reading order. Explicit HTML
  * roles preserve the table relationships when Safari sees block formatting.
  * Keep column headers accessible: never display:none or visibility:hidden.
