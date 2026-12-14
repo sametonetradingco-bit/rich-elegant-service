@@ -154,6 +154,7 @@
       cursor: pointer;
     }
     .image-upload-area { font-size: 15px; }
+    .image-upload-area.is-drag-over { border-color: var(--primary); background: var(--primary-ghost); color: var(--primary); transform: scale(1.01); }
     .privacy-warning { margin: 14px 0 22px; padding: 14px 16px; border: 1px solid #e9c36a; border-left: 4px solid #bd8120; border-radius: 8px; background: #fff8e8; color: #59451f; font-size: 14px; line-height: 1.75; }
     @media (max-width: 768px) {
       .admin-body { display: block; }
@@ -310,7 +311,7 @@
               <label>封面圖片</label>
               <div class="image-upload-area" onclick="document.getElementById('coverUpload').click()">
                 <div class="icon">📷</div>
-                <p>點擊上傳封面圖片</p>
+                <p>拖放一張封面圖片到此處，或點擊選擇</p>
                 <p style="font-size:12px;margin-top:4px;">支援 JPG、PNG、GIF、WebP，最大 3MB</p>
               </div>
               <input type="file" id="coverUpload" accept="image/jpeg,image/png,image/gif,image/webp" style="display:none" onchange="uploadCover(this)">
@@ -320,7 +321,7 @@
               <label id="imagesHeading">文章圖片（可上傳多張）</label>
               <div class="image-upload-area" onclick="document.getElementById('imagesUpload').click()">
                 <div class="icon">🖼️</div>
-                <p id="imagesUploadPrompt">點擊上傳文章圖片（最多10張）</p>
+                <p id="imagesUploadPrompt">拖放圖片到此處，或點擊選擇文章圖片（最多10張）</p>
                 <p style="font-size:12px;margin-top:4px;">支援 JPG、PNG、GIF、WebP，每張最大 3MB</p>
               </div>
               <input type="file" id="imagesUpload" accept="image/jpeg,image/png,image/gif,image/webp" multiple style="display:none" onchange="uploadImages(this)">
@@ -483,7 +484,7 @@
       document.getElementById('editTitleInput').required = !isCase;
       document.getElementById('editEstateName').required = isCase;
       document.getElementById('imagesHeading').textContent = isCase ? '個案相片（可上傳多張）' : '文章圖片（可上傳多張）';
-      document.getElementById('imagesUploadPrompt').textContent = isCase ? '點擊上傳個案相片（最多10張）' : '點擊上傳文章圖片（最多10張）';
+      document.getElementById('imagesUploadPrompt').textContent = isCase ? '拖放相片到此處，或點擊選擇個案相片（最多10張）' : '拖放圖片到此處，或點擊選擇文章圖片（最多10張）';
       if (isCase && !document.getElementById('editId').value && document.getElementById('editStatus').value === 'published') {
         document.getElementById('editStatus').value = 'draft';
       }
@@ -608,9 +609,10 @@
       detail.innerHTML = '<div class="estate-detail-panel"><div class="estate-detail-heading"><div><h3>' + esc(estate.estateName) + '</h3><p>' + statusText + ' · ' + estate.photoCount + ' 張相片</p>' + note + '</div><button class="btn btn-outline btn-sm" style="border-color:#e2e8f0;color:#6b7c93;" onclick="closeEstateAlbum()">返回屋苑列表</button></div>' +
         descriptionEditor + '<div class="estate-detail-actions">' + (isLegacy ? '' : '<button class="btn btn-edit btn-sm" onclick="saveEstateDescription()">儲存描述</button>') + statusButton + '</div>' +
         '<div class="privacy-warning">私隱提示：上載相片會存放於公開網址，即使屋苑相簿仍是草稿，持有網址的人亦可能查看。只上載已獲授權公開的相片；請先遮蓋人臉、門牌、文件及個人資料，並移除 GPS／EXIF 等位置資料。</div>' +
-        '<div class="image-upload-area" onclick="document.getElementById(\'estatePhotoUpload\').click()"><div class="icon">🖼️</div><p>進入此屋苑新增驗樓相片</p><p style="font-size:12px;margin-top:4px;">每次最多 10 張；支援 JPG、PNG、GIF、WebP，每張最大 3MB</p></div>' +
+        '<div class="image-upload-area" id="estatePhotoDropZone" onclick="document.getElementById(\'estatePhotoUpload\').click()"><div class="icon">🖼️</div><p>將相片拖放到此處，或點擊選擇圖片</p><p style="font-size:12px;margin-top:4px;">每次最多 10 張；支援 JPG、PNG、GIF、WebP，每張最大 3MB</p></div>' +
         '<input type="file" id="estatePhotoUpload" accept="image/jpeg,image/png,image/gif,image/webp" multiple style="display:none" onchange="uploadEstatePhotos(this)">' +
         (photos ? '<div class="estate-photo-grid">' + photos + '</div>' : '<div class="empty-state"><p>此屋苑暫未有相片，選擇圖片即可新增。</p></div>') + '</div>';
+      bindFileDropZone(document.getElementById('estatePhotoDropZone'), uploadEstatePhotos);
     }
 
     function closeEstateAlbum() {
@@ -648,8 +650,8 @@
     }
 
     async function uploadEstatePhotos(input) {
-      var files = Array.from(input.files || []);
-      input.value = '';
+      var files = Array.isArray(input) ? input : Array.from(input.files || []);
+      if (!Array.isArray(input)) input.value = '';
       if (!files.length) return;
       if (uploadsInProgress) { showToast('請等候目前上傳完成。', true); return; }
       if (files.length > 10) { showToast('每次最多上傳 10 張相片，可分次新增。', true); return; }
@@ -688,9 +690,9 @@
       return apiFetch('/api/upload', { method: 'POST', body: form });
     }
     function uploadCover(input) {
-      if (!input.files || !input.files[0]) return;
-      if (uploadsInProgress) { showToast('請等候目前上傳完成。', true); input.value = ''; return; }
-      var file = input.files[0];
+      var file = Array.isArray(input) ? input[0] : (input.files && input.files[0]);
+      if (!file) return;
+      if (uploadsInProgress) { showToast('請等候目前上傳完成。', true); if (!Array.isArray(input)) input.value = ''; return; }
       uploadsInProgress++;
       showToast('正在上傳封面圖片…');
       uploadOne(file).then(function (data) {
@@ -699,7 +701,7 @@
         showToast('封面圖片上傳成功！');
       }).catch(function (error) { handleApiError(error, '上傳失敗'); })
         .finally(function () { uploadsInProgress--; });
-      input.value = '';
+      if (!Array.isArray(input)) input.value = '';
     }
 
     function removeCover() {
@@ -708,9 +710,9 @@
     }
 
     async function uploadImages(input) {
-      var files = Array.from(input.files || []);
+      var files = Array.isArray(input) ? input : Array.from(input.files || []);
       if (!files.length) return;
-      input.value = '';
+      if (!Array.isArray(input)) input.value = '';
       if (uploadsInProgress) { showToast('請等候目前上傳完成。', true); return; }
       if (files.length + imageUrls.length > 10) { showToast('每項內容最多 10 張圖片。', true); return; }
       uploadsInProgress++;
@@ -873,6 +875,34 @@
     }
 
     // ---- Helpers ----
+    function bindFileDropZone(zone, handler) {
+      if (!zone || zone.dataset.fileDropBound === 'true') return;
+      zone.dataset.fileDropBound = 'true';
+      zone.setAttribute('role', 'button');
+      zone.setAttribute('tabindex', '0');
+      zone.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); zone.click(); }
+      });
+      ['dragenter', 'dragover'].forEach(function (eventName) {
+        zone.addEventListener(eventName, function (event) {
+          event.preventDefault();
+          if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+          zone.classList.add('is-drag-over');
+        });
+      });
+      zone.addEventListener('dragleave', function (event) {
+        if (event.relatedTarget && zone.contains(event.relatedTarget)) return;
+        zone.classList.remove('is-drag-over');
+      });
+      zone.addEventListener('drop', function (event) {
+        event.preventDefault();
+        zone.classList.remove('is-drag-over');
+        var files = Array.from(event.dataTransfer && event.dataTransfer.files || []);
+        if (!files.length) { showToast('請拖放圖片檔案到上傳區。', true); return; }
+        handler(files);
+      });
+    }
+
     function safeImageUrl(url) {
       if (typeof url !== 'string') return '';
       if (url.indexOf('/uploads/') === 0 || /^https?:\/\//i.test(url)) return url;
@@ -918,6 +948,13 @@
     // Set default date
     document.getElementById('editDate').value = new Date().toISOString().split('T')[0];
     updateEditorMode();
+    var coverDropInput = document.getElementById('coverUpload');
+    var imageDropInput = document.getElementById('imagesUpload');
+    bindFileDropZone(coverDropInput.previousElementSibling, function (files) {
+      if (files.length > 1) { showToast('封面一次只可上傳一張圖片。', true); return; }
+      uploadCover(files);
+    });
+    bindFileDropZone(imageDropInput.previousElementSibling, uploadImages);
   </script>
 </body>
 </html>

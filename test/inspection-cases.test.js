@@ -58,5 +58,9 @@ test('admin form separates case fields and warns public photo URLs are not priva
   assert.match(admin, /id="newEstateName" maxlength="120"/);
   assert.match(admin, /function createEstateAlbum\(/);
   assert.match(admin, /function uploadEstatePhotos\(/);
-  assert.match(admin, /進入此屋苑新增驗樓相片/);
+  assert.match(admin, /將相片拖放到此處，或點擊選擇圖片/);
+  assert.match(admin, /function bindFileDropZone\(/);
+  assert.match(admin, /addEventListener\('drop'/);
+  assert.match(admin, /is-drag-over/);
+  assert.match(admin, /Array\.isArray\(input\) \? input : Array\.from\(input\.files \|\| \[\]\)/);
 });
