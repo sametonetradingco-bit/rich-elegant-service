@@ -159,7 +159,7 @@
   <div id="loginScreen" class="admin-login">
     <div class="login-box">
       <h1>雅博工程公司</h1>
-      <p class="sub">網誌及最新優惠管理</p>
+      <p class="sub">文章、優惠及檢驗個案管理</p>
       <div id="loginError" class="login-error">密碼錯誤，請再試一次</div>
       <div class="form-group">
         <label for="loginPassword">管理員密碼</label>
@@ -192,26 +192,26 @@
           <div class="stat-cards">
             <div class="stat-card">
               <div class="num" id="statTotal">0</div>
-              <div class="lbl">文章總數</div>
+              <div class="lbl">內容總數</div>
             </div>
             <div class="stat-card">
               <div class="num" id="statPublished">0</div>
-              <div class="lbl">已發佈</div>
+              <div class="lbl">已發佈內容</div>
             </div>
             <div class="stat-card">
               <div class="num" id="statDraft">0</div>
-              <div class="lbl">草稿</div>
+              <div class="lbl">草稿內容</div>
             </div>
           </div>
-          <h3 style="font-size:18px;font-weight:700;color:#0f2b46;margin-bottom:16px;">最近文章</h3>
+          <h3 style="font-size:18px;font-weight:700;color:#0f2b46;margin-bottom:16px;">最近更新內容</h3>
           <div id="recentArticles"></div>
         </div>
 
         <!-- Articles List -->
         <div id="page-articles" class="hidden">
           <div class="toolbar">
-            <h2 style="margin-bottom:0;">文章管理</h2>
-            <button class="btn btn-dark btn-sm" onclick="showPage('editor')">＋ 新增文章</button>
+            <h2 style="margin-bottom:0;">內容管理</h2>
+            <button class="btn btn-dark btn-sm" onclick="showPage('editor')">＋ 新增內容</button>
           </div>
           <div id="articlesList"></div>
         </div>
@@ -455,7 +455,7 @@
       var recent = articles.slice(0, 5);
       var html = '';
       if (recent.length === 0) {
-        html = '<div class="empty-state"><div class="icon">📝</div><p>暫無文章，點擊「新增文章」開始創作！</p></div>';
+        html = '<div class="empty-state"><div class="icon">📝</div><p>暫無內容，點擊「新增內容」開始建立！</p></div>';
       } else {
         html = '<table class="admin-table"><thead><tr><th>標題</th><th>分類</th><th>日期</th><th>狀態</th></tr></thead><tbody>';
         recent.forEach(function (a) {
@@ -470,9 +470,9 @@
     function renderArticlesList() {
       var html = '';
       if (articles.length === 0) {
-        html = '<div class="empty-state"><div class="icon">📝</div><p>暫無文章</p><button class="btn btn-dark btn-sm" style="margin-top:16px;" onclick="showPage(\'editor\')">＋ 新增第一篇文章</button></div>';
+        html = '<div class="empty-state"><div class="icon">📝</div><p>暫無內容</p><button class="btn btn-dark btn-sm" style="margin-top:16px;" onclick="showPage(\'editor\')">＋ 新增內容</button></div>';
       } else {
-        html = '<table class="admin-table"><thead><tr><th style="width:50%">文章</th><th>分類</th><th>日期</th><th>狀態</th><th>操作</th></tr></thead><tbody>';
+        html = '<table class="admin-table"><thead><tr><th style="width:50%">內容</th><th>分類</th><th>日期</th><th>狀態</th><th>操作</th></tr></thead><tbody>';
         articles.forEach(function (a) {
           var thumb = imageHtml(a.image || (a.images && a.images[0]) || '', a.title);
           html += '<tr><td><div class="article-row"><div class="thumb-sm">' + thumb + '</div><div class="info"><h4>' + esc(a.title) + '</h4><div class="meta">' + esc(a.excerpt || '').substring(0, 60) + '</div></div></div></td>';
