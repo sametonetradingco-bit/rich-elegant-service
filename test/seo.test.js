@@ -180,6 +180,11 @@ test('published inspection cases project only safe fields, group by normalized e
     assert.doesNotMatch(listing.body, /javascript:|PRIVATE-CASE|PRIVATE-DRAFT-CASE/);
     assert.equal((listing.body.match(/class="case-estate"/g) || []).length, 1, 'spacing and case variants collapse into one estate group');
 
+    const sitemap = await get('/sitemap.xml');
+    assert.equal(sitemap.response.status, 200);
+    assert.match(sitemap.body, /\/articles\.html<\/loc>/, 'keep the case album listing URL');
+    assert.doesNotMatch(sitemap.body, /estate-case-1|estate-case-2/, 'omit thin inspection-case detail URLs');
+
     const selected = await get('/articles.html?estate=' + encodeURIComponent('青衣花園'));
     assert.equal(selected.response.status, 200);
     assert.match(selected.body, /data-estate-key="青衣花園" open/);
@@ -465,11 +470,11 @@ test('empty and unavailable catalog preserve marketing discovery without indexin
 
 test('three dedicated inspection service pages are crawlable in all locales with localized metadata, links and Service schema', async function () {
   const pages = [
-    ['/new-flat-inspection.html', '新樓收樓驗樓', 'new flat handover inspection', '新房交付验楼'],
-    ['/resale-property-inspection.html', '二手樓驗樓', 'resale property inspection', '二手房验房'],
-    ['/renovation-inspection.html', '裝修完工驗收', 'renovation completion inspection', '装修完工验收']
+    ['/new-flat-inspection.html', '新樓收樓驗樓', 'new flat handover inspection', '新楼验楼', '新楼验楼'],
+    ['/resale-property-inspection.html', '二手樓驗樓', 'resale property inspection', '二手楼验楼', '二手楼验楼'],
+    ['/renovation-inspection.html', '裝修完工驗收', 'renovation completion inspection', '装修验收', '装修验收']
   ];
-  for (const [path, traditionalIntent, englishIntent, simplifiedIntent] of pages) {
+  for (const [path, traditionalIntent, englishIntent, simplifiedIntent, simplifiedServiceType] of pages) {
     for (const [prefix, intent] of [['', traditionalIntent], ['/en', englishIntent], ['/zh-hans', simplifiedIntent]]) {
       const route = prefix + path;
       const { response, body } = await get(route);
@@ -486,6 +491,7 @@ test('three dedicated inspection service pages are crawlable in all locales with
       assert.ok(service, route + ': Service schema exists');
       assert.equal(service.url, seo.CANONICAL_ORIGIN + route);
       assert.equal(service.name, body.match(/<h1>([\s\S]*?)<\/h1>/)[1]);
+      if (prefix === '/zh-hans') assert.equal(service.serviceType, simplifiedServiceType);
       assert.ok(service.description);
       assert.ok(body.includes('pricing.html'));
       assert.ok(body.includes('wa.me/85291843154'));

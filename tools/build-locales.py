@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://website-virid-eta-qxoixeg218.vercel.app'
 PAGES = ('index', 'services', 'pricing', 'process', 'faq', 'about', 'partnerships', 'articles', 'not-found', 'new-flat-inspection', 'resale-property-inspection', 'renovation-inspection')
 SERVICE_TYPES = {
-    'new-flat-inspection': {'zh-Hant': '新樓收樓驗樓', 'zh-Hans': '新房交付验楼', 'en': 'New flat handover inspection'},
-    'resale-property-inspection': {'zh-Hant': '二手樓驗樓', 'zh-Hans': '二手房验房', 'en': 'Resale property inspection'},
-    'renovation-inspection': {'zh-Hant': '裝修完工驗收', 'zh-Hans': '装修完工验收', 'en': 'Renovation completion inspection'},
+    'new-flat-inspection': {'zh-Hant': '新樓收樓驗樓', 'zh-Hans': '新楼验楼', 'en': 'New flat handover inspection'},
+    'resale-property-inspection': {'zh-Hant': '二手樓驗樓', 'zh-Hans': '二手楼验楼', 'en': 'Resale property inspection'},
+    'renovation-inspection': {'zh-Hant': '裝修完工驗收', 'zh-Hans': '装修验收', 'en': 'Renovation completion inspection'},
 }
 LANGS = {'zh-Hant': ('', '繁體中文', '選擇語言'), 'en': ('/en', 'English', 'Choose language'), 'zh-Hans': ('/zh-hans', '简体中文', '选择语言')}
 HAN = re.compile(r'[\u3400-\u9fff]')
