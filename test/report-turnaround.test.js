@@ -26,7 +26,7 @@ const editions = [
   },
   {
     prefix: 'zh-hans/', label: 'zh-Hans', days: /2\s*个工作日/,
-    deadline: /2\s*个工作日内/, inspection: /验房(?:完成)?后/,
+    deadline: /2\s*个工作日内/, inspection: /验楼(?:完成)?后/,
     why: /为什么|为何/, inspector: /验房师|验楼师/,
     manual: /人工|人手|手动|亲自/, each: /逐项|每项|每个/,
     check: /核对|复核|检查|核实/, notes: /现场(?:记录|笔记)/,

@@ -470,7 +470,7 @@ test('empty and unavailable catalog preserve marketing discovery without indexin
 
 test('three dedicated inspection service pages are crawlable in all locales with localized metadata, links and Service schema', async function () {
   const pages = [
-    ['/new-flat-inspection.html', '新樓收樓驗樓', 'new flat handover inspection', '新楼验楼', '新楼验楼'],
+    ['/new-flat-inspection.html', '新樓驗樓服務', 'new flat handover inspection', '新楼验楼', '新楼验楼'],
     ['/resale-property-inspection.html', '二手樓驗樓', 'resale property inspection', '二手楼验楼', '二手楼验楼'],
     ['/renovation-inspection.html', '裝修完工驗收', 'renovation completion inspection', '装修验收', '装修验收']
   ];
