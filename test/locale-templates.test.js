@@ -62,7 +62,7 @@ test('English homepage links each service card and the pricing section to the ri
   const cards = main.match(/<div class="card-grid">([\s\S]+?)<\/section>/)[1];
   const services = source('en','services');
   for (const [id,label] of Object.entries({new:'New flat handover inspection',secondhand:'Resale home inspection',renovation:'Renovation inspection'})) {
-    assert.ok(cards.includes(`href="/en/services.html#${id}">${label}</a>`));
+    assert.ok(cards.includes(`href="/en/${({new:'new-flat-inspection',secondhand:'resale-property-inspection',renovation:'renovation-inspection'})[id]}.html">${label}</a>`));
     assert.ok(services.includes(`id="${id}"`));
   }
   const pricing = main.match(/<section\b[^>]*id="home-pricing"[^>]*>([\s\S]*?)<\/section>/)[1];

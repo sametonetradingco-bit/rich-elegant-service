@@ -91,18 +91,22 @@ for (const prefix of editions) {
       assert.ok(footer, `${page}: footer is present`);
       const serviceLinks = [...footer[1].matchAll(/<a\b([^>]*)>/gi)]
         .map(([, raw]) => new URL(attributes(raw).href, `https://inspection.test/${prefix}${page}`))
-        .filter(url => url.pathname.endsWith('/services.html') && url.hash);
-      assert.deepEqual(serviceLinks.map(url => url.hash.slice(1)), categories, `${page}: three residential footer services`);
-      for (const url of serviceLinks) assert.equal(url.pathname, `/${prefix}services.html`, `${page}: footer stays in its language`);
+        .filter(url => ['new-flat-inspection.html', 'resale-property-inspection.html', 'renovation-inspection.html'].some(name => url.pathname.endsWith('/' + name)));
+      assert.deepEqual(serviceLinks.map(url => url.pathname.split('/').pop()),
+        ['new-flat-inspection.html', 'resale-property-inspection.html', 'renovation-inspection.html'], `${page}: three residential footer service pages`);
+      for (const url of serviceLinks) assert.equal(url.pathname, `/${prefix}${url.pathname.split('/').pop()}`, `${page}: footer stays in its language`);
     }
     const home = fs.readFileSync(path.join(root, prefix, 'index.html'), 'utf8');
     const homeMain = home.match(/<main\b[^>]*>([\s\S]*?)<\/main\s*>/i);
     assert.ok(homeMain, 'home main is present');
-    const homeServices = [...homeMain[1].matchAll(/<a\b([^>]*)>/gi)]
-      .map(([, raw]) => new URL(attributes(raw).href, `https://inspection.test/${prefix}index.html`))
-      .filter(url => url.pathname.endsWith('/services.html') && url.hash);
-    assert.deepEqual(homeServices.map(url => url.hash.slice(1)), homeCategories, 'home advertises three standard inspections and a separate supervision enquiry');
-    for (const url of homeServices) assert.equal(url.pathname, `/${prefix}services.html`, 'home service links stay localized');
+    const homeLinks = [...homeMain[1].matchAll(/<a\b([^>]*)>/gi)]
+      .map(([, raw]) => new URL(attributes(raw).href, `https://inspection.test/${prefix}index.html`));
+    const homeServices = homeLinks.filter(url => ['new-flat-inspection.html', 'resale-property-inspection.html', 'renovation-inspection.html'].some(name => url.pathname.endsWith('/' + name)));
+    assert.deepEqual(homeServices.map(url => url.pathname.split('/').pop()),
+      ['new-flat-inspection.html', 'resale-property-inspection.html', 'renovation-inspection.html'], 'home advertises each priced inspection on its own page');
+    const supervision = homeLinks.find(url => url.pathname.endsWith('/services.html') && url.hash === '#supervision');
+    assert.ok(supervision, 'home keeps supervision as a separate enquiry');
+    for (const url of [...homeServices, supervision]) assert.equal(url.pathname.startsWith(`/${prefix}`), true, 'home service links stay localized');
     const pricing = fs.readFileSync(path.join(root, prefix, 'pricing.html'), 'utf8');
     assert.doesNotMatch(text(pricing), /裝修監督|装修监理|renovation supervision/i, 'pricing: supervision is not presented as a priced inspection type');
     assert.doesNotMatch(pricing, /(?:id=["']supervision["']|services\.html#supervision)/i, 'pricing: no fourth estimate destination');

@@ -146,7 +146,8 @@ for (const edition of editions) {
     cards.slice(0, ids.length).forEach((card, index) => {
       assert.equal(elements(card.inner, 'a').length, ids[index].length, 'card has its expected detail links');
       ids[index].forEach((id, linkIndex) => {
-        expectLink(card.inner, edition.cardLabels[index][linkIndex], edition, `${edition.route}services.html#${id}`);
+        const detail = { new: 'new-flat-inspection.html', secondhand: 'resale-property-inspection.html', renovation: 'renovation-inspection.html' }[id];
+        expectLink(card.inner, edition.cardLabels[index][linkIndex], edition, `${edition.route}${detail}`);
         assert.equal(serviceIds.filter(value => value === id).length, 1, `${id} exists once in this edition's services page`);
       });
     });

@@ -90,8 +90,13 @@ test('Homepage lists all four declared services and keeps supervision copy in sy
     const homeStart = home.indexOf('id="home-services"');
     const homeEnd = home.indexOf('</section>', homeStart);
     const serviceSection = home.slice(homeStart, homeEnd);
-    const destinations = [...serviceSection.matchAll(/href="(?:\/(?:en|zh-hans)\/)?services\.html#([^"]+)"/g)].map(([, id]) => id);
-    assert.deepEqual(destinations, ['new', 'secondhand', 'renovation', 'supervision'], `${edition.home}: four service detail links stay ordered and localized`);
+    const prefix = edition.home.startsWith('en/') ? '/en/' : edition.home.startsWith('zh-hans/') ? '/zh-hans/' : '/';
+    const destinations = [...serviceSection.matchAll(/href="([^"]+)"/g)].map(([, href]) => new URL(href, `https://inspection.test${prefix}`).pathname);
+    assert.deepEqual(destinations, [
+      `${prefix}new-flat-inspection.html`, `${prefix}resale-property-inspection.html`,
+      `${prefix}renovation-inspection.html`, `${prefix}services.html`
+    ], `${edition.home}: three intent pages and localized supervision link stay ordered`);
+    assert.match(serviceSection, /services\.html#supervision/, `${edition.home}: supervision remains a separate enquiry`);
     assert.ok(serviceSection.includes(edition.label), `${edition.home}: supervision service is visible`);
     assert.ok(serviceSection.includes(edition.copy), `${edition.home}: supervision enquiry copy is present`);
     const detailStart = servicePage.indexOf('id="supervision"');

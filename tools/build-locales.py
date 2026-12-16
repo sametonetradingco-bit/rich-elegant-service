@@ -12,7 +12,12 @@ from bs4 import BeautifulSoup, Comment
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://website-virid-eta-qxoixeg218.vercel.app'
-PAGES = ('index', 'services', 'pricing', 'process', 'faq', 'about', 'partnerships', 'articles', 'not-found')
+PAGES = ('index', 'services', 'pricing', 'process', 'faq', 'about', 'partnerships', 'articles', 'not-found', 'new-flat-inspection', 'resale-property-inspection', 'renovation-inspection')
+SERVICE_TYPES = {
+    'new-flat-inspection': {'zh-Hant': '新樓收樓驗樓', 'zh-Hans': '新房交付验楼', 'en': 'New flat handover inspection'},
+    'resale-property-inspection': {'zh-Hant': '二手樓驗樓', 'zh-Hans': '二手房验房', 'en': 'Resale property inspection'},
+    'renovation-inspection': {'zh-Hant': '裝修完工驗收', 'zh-Hans': '装修完工验收', 'en': 'Renovation completion inspection'},
+}
 LANGS = {'zh-Hant': ('', '繁體中文', '選擇語言'), 'en': ('/en', 'English', 'Choose language'), 'zh-Hans': ('/zh-hans', '简体中文', '选择语言')}
 HAN = re.compile(r'[\u3400-\u9fff]')
 ATTRS = ('aria-label', 'alt', 'title', 'placeholder', 'content')
@@ -121,7 +126,11 @@ def localize(raw, stem, lang, lex):
         data=json.loads(tag.string); org,site=data['@graph'][:2]; site['inLanguage']=['zh-Hant','zh-Hans','en']
         if lang=='en':
             org['name']='Rich Elegant Service Co.';org['alternateName']='雅博工程公司';org['areaServed']['name']='Hong Kong';site['name']='Rich Elegant Service Co.';site['alternateName']='雅博工程公司'
-        data['@graph'].append({'@type':'WebPage','@id':ORIGIN+url(stem,lang)+'#webpage','url':ORIGIN+url(stem,lang),'name':s.title.get_text(strip=True),'inLanguage':lang,'isPartOf':{'@id':site['@id']}});tag.string=json.dumps(data,ensure_ascii=False,separators=(',',':'))
+        service=next((node for node in data['@graph'] if node.get('@type')=='Service'),None)
+        webpage={'@type':'WebPage','@id':ORIGIN+url(stem,lang)+'#webpage','url':ORIGIN+url(stem,lang),'name':s.title.get_text(strip=True),'inLanguage':lang,'isPartOf':{'@id':site['@id']}}
+        if service:
+            service['@id']=ORIGIN+url(stem,lang)+'#service';service['url']=ORIGIN+url(stem,lang);service['name']=s.select_one('h1').get_text(' ',strip=True);service['description']=s.select_one('meta[name=description]')['content'];service['serviceType']=SERVICE_TYPES[stem][lang];webpage['mainEntity']={'@id':service['@id']}
+        data['@graph'].append(webpage);tag.string=json.dumps(data,ensure_ascii=False,separators=(',',':'))
     return decorate(str(s),stem,lang).rstrip()+'\n'
 
 def main():

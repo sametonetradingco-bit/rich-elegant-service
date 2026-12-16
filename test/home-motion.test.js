@@ -20,8 +20,9 @@ for (const prefix of ['', 'en/', 'zh-hans/']) {
           const links = [...heading.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)];
           assert.equal(links.length, 1, 'each card describes one service, not a bundled pair');
           const url = new URL(links[0][1], `https://inspection.test/${prefix}`);
-          assert.equal(url.pathname, `/${prefix}services.html`);
-          assert.equal(url.hash, '#' + ['new', 'secondhand', 'renovation', 'supervision'][index]);
+          const detailPaths = ['new-flat-inspection.html', 'resale-property-inspection.html', 'renovation-inspection.html', 'services.html'];
+          assert.equal(url.pathname, `/${prefix}${detailPaths[index]}`);
+          assert.equal(url.hash, index === 3 ? '#supervision' : '');
         });
       }
     }

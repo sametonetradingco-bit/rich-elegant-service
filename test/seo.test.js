@@ -71,7 +71,7 @@ test('valid escaped sitemap includes precisely marketing and substantive publish
   const locations = Array.from(body.matchAll(/<loc>([^<]+)<\/loc>/g), function (match) { return match[1]; });
   const marketing = ['', '/zh-hans', '/en'].flatMap(function (prefix) { return seo.MARKETING_PATHS.map(function (route) { return prefix + route; }); });
   assert.deepEqual(locations, marketing.concat(['/articles.html', '/zh-hans/articles.html', '/en/articles.html', seo.articlePath(unusualId), seo.articlePath('offer-1')]).map(function (route) { return seo.escapeHtml(seo.CANONICAL_ORIGIN + route); }));
-  assert.equal((body.match(/<url>/g) || []).length, 26);
+  assert.equal((body.match(/<url>/g) || []).length, seo.MARKETING_PATHS.length * 3 + 5);
   assertNoPrivate(body);
   assert.doesNotMatch(body, /untrusted\.example|index\.html|admin|\/api\//);
 });
@@ -439,7 +439,7 @@ test('empty and unavailable catalog preserve marketing discovery without indexin
   try {
     resetCatalog(records.filter(function (item) { return item.status !== 'published'; }));
     let sitemap = await get('/sitemap.xml');
-    assert.equal((sitemap.body.match(/<url>/g) || []).length, 21);
+    assert.equal((sitemap.body.match(/<url>/g) || []).length, seo.MARKETING_PATHS.length * 3);
     assert.doesNotMatch(sitemap.body, /articles\.html/);
     const empty = await get('/articles.html');
     assert.equal(empty.response.status, 200);
@@ -450,7 +450,7 @@ test('empty and unavailable catalog preserve marketing discovery without indexin
     fs.writeFileSync(catalog, '{broken private storage data');
     sitemap = await get('/sitemap.xml');
     assert.equal(sitemap.response.status, 200);
-    assert.equal((sitemap.body.match(/<url>/g) || []).length, 21);
+    assert.equal((sitemap.body.match(/<url>/g) || []).length, seo.MARKETING_PATHS.length * 3);
     assert.doesNotMatch(sitemap.body, /broken|private storage/);
     for (const route of ['/articles.html', '/articles.html?id=offer-1']) {
       const unavailable = await get(route);
@@ -460,6 +460,37 @@ test('empty and unavailable catalog preserve marketing discovery without indexin
       assert.doesNotMatch(unavailable.body, /broken|private storage/);
     }
   } finally { resetCatalog(); }
+});
+
+
+test('three dedicated inspection service pages are crawlable in all locales with localized metadata, links and Service schema', async function () {
+  const pages = [
+    ['/new-flat-inspection.html', '新樓收樓驗樓', 'new flat handover inspection', '新房交付验楼'],
+    ['/resale-property-inspection.html', '二手樓驗樓', 'resale property inspection', '二手房验房'],
+    ['/renovation-inspection.html', '裝修完工驗收', 'renovation completion inspection', '装修完工验收']
+  ];
+  for (const [path, traditionalIntent, englishIntent, simplifiedIntent] of pages) {
+    for (const [prefix, intent] of [['', traditionalIntent], ['/en', englishIntent], ['/zh-hans', simplifiedIntent]]) {
+      const route = prefix + path;
+      const { response, body } = await get(route);
+      assert.equal(response.status, 200, route);
+      assert.match(body, new RegExp('<title>[^<]*' + intent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^<]*</title>', 'i'));
+      assert.match(body, /<h1>[\s\S]+?<\/h1>/);
+      assert.match(body, /<link\b(?=[^>]*rel="canonical")(?=[^>]*href="https:\/\/website-virid-eta-qxoixeg218\.vercel\.app)/);
+      assert.match(body, /property="og:title"/);
+      assert.match(body, /name="twitter:description"/);
+      const graphMatch = body.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      assert.ok(graphMatch, route + ': JSON-LD exists');
+      const graph = JSON.parse(graphMatch[1])['@graph'];
+      const service = graph.find(node => node['@type'] === 'Service');
+      assert.ok(service, route + ': Service schema exists');
+      assert.equal(service.url, seo.CANONICAL_ORIGIN + route);
+      assert.equal(service.name, body.match(/<h1>([\s\S]*?)<\/h1>/)[1]);
+      assert.ok(service.description);
+      assert.ok(body.includes('pricing.html'));
+      assert.ok(body.includes('wa.me/85291843154'));
+    }
+  }
 });
 
 test('admin/API and all 404 responses carry noindex, without blocking marketing', async function () {

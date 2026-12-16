@@ -213,7 +213,7 @@ test('localized empty lists stay 200/noindex and catalog failure stays translate
   try {
     reset([]);
     const sitemap = await get('/sitemap.xml');
-    assert.equal((sitemap.body.match(/<url>/g) || []).length, 21);
+    assert.equal((sitemap.body.match(/<url>/g) || []).length, seo.MARKETING_PATHS.length * 3);
     assert.doesNotMatch(sitemap.body, /articles\.html/);
     for (const key of ['en', 'zh-hans']) {
       const locale = getLocale(key);

@@ -59,7 +59,7 @@ app.use(function (req, res, next) {
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 // Serve only the public assets; data, source, tests and environment files remain private.
-const publicFiles = new Set(['index.html', 'services.html', 'pricing.html', 'process.html', 'articles.html', 'faq.html', 'about.html', 'partnerships.html', 'not-found.html']);
+const publicFiles = new Set(['index.html', 'services.html', 'pricing.html', 'process.html', 'articles.html', 'faq.html', 'about.html', 'partnerships.html', 'not-found.html', 'new-flat-inspection.html', 'resale-property-inspection.html', 'renovation-inspection.html']);
 app.use('/assets', express.static(path.join(__dirname, 'assets'), {
   dotfiles: 'deny',
   setHeaders: function (res, file) {
